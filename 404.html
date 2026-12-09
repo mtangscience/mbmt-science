@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found</title>
+<meta name="description" content="Page not found">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cpath d=%27M12 3h8M13 3v9L6 26a2 2 0 0 0 2 3h16a2 2 0 0 0 2-3l-7-14V3%27 fill=%27none%27 stroke=%27%232550C0%27 stroke-width=%272.5%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27M9 21h14l3 5a2 2 0 0 1-2 3H8a2 2 0 0 1-2-3z%27 fill=%27%232550C0%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --bg:#F2F4F6; --surface:#FFFFFF; --ink:#17202A; --muted:#566271; --line:#D5DBE2;
+  --accent:#2550C0; --accent-soft:#E8EEFC; --stage:#F7F9FB;
+  --cyto:#FFF3E6; --mem:#D9805A; --nuc:#EFE8FA; --env:#8E7CC3; --c1:#3F6FD1; --c2:#22968C; --cq:#E3902F; --hplus:#F5C518;
+  --atomO:#D9534F; --atomH:#8FA3B8; --ok:#1C7347; --ok-soft:#EAF6EE;
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --f-body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",Consolas,"Courier New",monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10151B; --surface:#18202A; --ink:#E5EAF0; --muted:#9AA6B3; --line:#2B3644;
+  --accent:#8AA8FF; --accent-soft:#1E2A47; --stage:#141B22;
+  --cyto:#2E241B; --nuc:#251E33; --env:#9C8AD6; --c1:#5C8BEA; --c2:#33B5AA; --cq:#EFA445;
+  --atomO:#E2706C; --atomH:#9FB2C6; --ok:#62C792; --ok-soft:#173022;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10151B; --surface:#18202A; --ink:#E5EAF0; --muted:#9AA6B3; --line:#2B3644;
+  --accent:#8AA8FF; --accent-soft:#1E2A47; --stage:#141B22;
+  --cyto:#2E241B; --nuc:#251E33; --env:#9C8AD6; --c1:#5C8BEA; --c2:#33B5AA; --cq:#EFA445;
+  --atomO:#E2706C; --atomH:#9FB2C6; --ok:#62C792; --ok-soft:#173022;
+  color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 40px}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+.eyebrow{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(2.1rem,6vw,3rem);margin:0;letter-spacing:-.01em;line-height:1.02;text-wrap:balance}
+.sub{color:var(--muted);margin:8px 0 0;max-width:60ch;font-size:1.05rem}
+a{color:var(--accent)}
+a:focus-visible,.choice:focus-visible,.card:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+/* home: two big course choices */
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media (max-width:760px){.choices{grid-template-columns:minmax(0,1fr)}}
+.choice{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;
+  color:inherit;text-decoration:none;transition:border-color .15s, transform .15s, box-shadow .15s}
+.choice:hover{border-color:var(--ink);transform:translateY(-2px);box-shadow:0 12px 28px rgba(15,25,40,.12)}
+.preview{background:var(--stage);border-bottom:1px solid var(--line);aspect-ratio:16/8}
+.preview svg{display:block;width:100%;height:100%}
+.body{display:flex;flex-direction:column;gap:10px;padding:20px 22px 22px;flex:1}
+.kind{font-family:var(--f-mono);font-size:.74rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.choice h2{font-family:var(--f-display);font-weight:800;font-size:1.9rem;line-height:1.05;margin:0}
+.choice p{margin:0;color:var(--muted);max-width:52ch}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-family:var(--f-mono);font-size:.72rem;font-weight:600;padding:3px 8px;border-radius:10px;border:1px solid var(--line);color:var(--ink);background:var(--bg)}
+.go{margin-top:auto;padding-top:10px}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:var(--surface);border-radius:8px;padding:10px 16px;font-weight:700;font-size:.95rem}
+.choice:hover .btn{background:var(--accent)}
+.btn svg{width:16px;height:16px}
+
+/* course pages: sections of cards */
+section.group{display:flex;flex-direction:column;gap:12px;scroll-margin-top:12px}
+.group-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px 16px;flex-wrap:wrap}
+.group h2{font-family:var(--f-display);font-weight:800;font-size:1.5rem;line-height:1.1;margin:0}
+.note{color:var(--muted);margin:0;max-width:70ch}
+.more{font-family:var(--f-mono);font-size:.8rem;font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.card{display:flex;flex-direction:column;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;color:inherit;text-decoration:none;
+  transition:border-color .15s, transform .15s, box-shadow .15s}
+.card:hover{border-color:var(--ink);transform:translateY(-2px);box-shadow:0 10px 24px rgba(15,25,40,.10)}
+.card .unit{font-family:var(--f-mono);font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.card h3{font-family:var(--f-display);font-weight:800;font-size:1.25rem;line-height:1.15;margin:0}
+.card p{margin:0;color:var(--muted)}
+.card .chips{margin-top:auto;padding-top:4px}
+footer{font-size:.84rem;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}.choice:hover,.card:hover{transform:none}}
+</style>
+<style>
+.site-nav{--sn-ink:var(--ink,var(--text-main,var(--head,#17202A)));--sn-muted:var(--muted,var(--text-muted,var(--mute,#566271)));--sn-line:var(--line,var(--border-color,#D5DBE2));--sn-accent:var(--accent,var(--primary,var(--a,#2550C0)));
+  display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;width:100%;box-sizing:border-box;margin:0 auto 14px;padding:0 0 10px;border-bottom:1px solid var(--sn-line);font-family:"JetBrains Mono",Consolas,monospace;font-size:.8rem;letter-spacing:.04em;text-align:left}
+.site-nav a{color:var(--sn-muted);text-decoration:none;padding:4px 2px;border-bottom:2px solid transparent}
+.site-nav a:hover{color:var(--sn-ink)}
+.site-nav a[aria-current="page"]{color:var(--sn-ink);border-bottom-color:var(--sn-accent)}
+.site-nav .site-brand{font-weight:600;color:var(--sn-ink);text-transform:uppercase;letter-spacing:.08em}
+.site-nav .site-links,.site-nav .site-sub{display:flex;gap:16px;flex-wrap:wrap}
+.site-nav .site-sub{flex-basis:100%;font-size:.76rem}
+.site-nav a:focus-visible{outline:3px solid var(--sn-accent);outline-offset:2px}
+</style>
+<div class="wrap">
+<nav class="site-nav" aria-label="Site"><a class="site-brand" href="/">Science Classes</a><span class="site-links"><a href="/ap-biology">AP Biology</a><a href="/chemistry">Chemistry</a></span></nav>
+<header><h1>Page not found</h1><p class="sub">That page doesn't exist. Go to the <a href="/">home page</a>, <a href="/ap-biology">AP Biology</a> or <a href="/chemistry">Chemistry</a>.</p></header>
+</div>
