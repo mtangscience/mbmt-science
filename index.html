@@ -87,6 +87,50 @@ footer{font-size:.84rem;color:var(--muted)}
 .site-nav .site-sub{flex-basis:100%;font-size:.76rem}
 .site-nav a:focus-visible{outline:3px solid var(--sn-accent);outline-offset:2px}
 </style>
+<script>(function(){try{if(sessionStorage.getItem('sc-unlocked')==='1')return}catch(e){}document.documentElement.classList.add('sc-locked')})()</script>
+<style>
+html.sc-locked body{display:none!important}
+#sc-lock{--l-bg:#F2F4F6;--l-card:#FFFFFF;--l-ink:#17202A;--l-muted:#566271;--l-line:#D5DBE2;--l-accent:#2550C0;--l-bad:#AE3427;
+  position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:16px;background:var(--l-bg);color:var(--l-ink);
+  font-family:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;font-size:16px;line-height:1.45}
+@media (prefers-color-scheme: dark){#sc-lock{--l-bg:#10151B;--l-card:#18202A;--l-ink:#E5EAF0;--l-muted:#9AA6B3;--l-line:#2B3644;--l-accent:#8AA8FF;--l-bad:#F08A7E}}
+#sc-lock *{box-sizing:border-box}
+#sc-lock form{width:100%;max-width:380px;background:var(--l-card);border:1px solid var(--l-line);border-radius:14px;padding:28px 26px 26px;box-shadow:0 12px 28px rgba(15,25,40,.10)}
+#sc-lock .sc-eyebrow{font-family:"JetBrains Mono",Consolas,monospace;font-size:.74rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--l-muted);margin:0 0 6px}
+#sc-lock h1{font-family:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;font-weight:800;font-size:1.8rem;line-height:1.05;margin:0 0 8px}
+#sc-lock p{margin:0 0 18px;color:var(--l-muted)}
+#sc-lock label{display:block;font-weight:700;margin-bottom:6px}
+#sc-lock input{width:100%;font:inherit;color:var(--l-ink);background:var(--l-bg);border:2px solid var(--l-line);border-radius:8px;padding:10px 12px}
+#sc-lock input:focus-visible,#sc-lock button:focus-visible{outline:3px solid var(--l-accent);outline-offset:2px}
+#sc-lock button{width:100%;margin-top:14px;font:inherit;font-weight:700;color:var(--l-card);background:var(--l-ink);border:0;border-radius:8px;padding:11px 16px;cursor:pointer}
+#sc-lock button:hover{background:var(--l-accent)}
+#sc-lock .sc-err{min-height:1.4em;margin:10px 0 0;color:var(--l-bad);font-weight:700}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  var root=document.documentElement;
+  if(!root.classList.contains('sc-locked'))return;
+  var HASH='8193ff3443e6502b4a0e8c977ed37022d5bd735b2e5f6ac60f445ec3eea66efa';
+  var box=document.createElement('div');box.id='sc-lock';
+  box.innerHTML='<form autocomplete="off"><p class="sc-eyebrow">Science Classes</p><h1>Enter password</h1><p>This site is for students. Type the class password to continue.</p>'+
+    '<label for="sc-pw">Password</label><input id="sc-pw" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required>'+
+    '<button type="submit">Unlock</button><p class="sc-err" role="alert" aria-live="assertive"></p></form>';
+  root.appendChild(box);
+  var form=box.querySelector('form'),pw=box.querySelector('input'),err=box.querySelector('.sc-err');
+  pw.focus();
+  function hex(buf){return Array.prototype.map.call(new Uint8Array(buf),function(b){return('0'+b.toString(16)).slice(-2)}).join('')}
+  form.addEventListener('submit',function(e){
+    e.preventDefault();err.textContent='';
+    if(!(window.crypto&&crypto.subtle)){err.textContent='This browser cannot check the password. Try Chrome.';return}
+    crypto.subtle.digest('SHA-256',new TextEncoder().encode(pw.value)).then(function(buf){
+      if(hex(buf)===HASH){
+        try{sessionStorage.setItem('sc-unlocked','1')}catch(x){}
+        root.classList.remove('sc-locked');box.remove();
+      }else{err.textContent='That password is not correct.';pw.select()}
+    });
+  });
+});
+</script>
 <div class="wrap">
 <nav class="site-nav" aria-label="Site"><a class="site-brand" href="/">Science Classes</a><span class="site-links"><a href="/ap-biology">AP Biology</a><a href="/chemistry">Chemistry</a></span></nav>
 <header>
