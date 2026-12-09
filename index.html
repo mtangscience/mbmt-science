@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Science Classes</title>
+<title>The Hub</title>
 <meta name="description" content="Interactive simulations, study pages and practice problems for AP Biology and Chemistry.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cpath d=%27M12 3h8M13 3v9L6 26a2 2 0 0 0 2 3h16a2 2 0 0 0 2-3l-7-14V3%27 fill=%27none%27 stroke=%27%232550C0%27 stroke-width=%272.5%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27M9 21h14l3 5a2 2 0 0 1-2 3H8a2 2 0 0 1-2-3z%27 fill=%27%232550C0%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -41,8 +41,7 @@ a{color:var(--accent)}
 a:focus-visible,.choice:focus-visible,.card:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 
 /* home: two big course choices */
-.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-@media (max-width:760px){.choices{grid-template-columns:minmax(0,1fr)}}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
 .choice{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;
   color:inherit;text-decoration:none;transition:border-color .15s, transform .15s, box-shadow .15s}
 .choice:hover{border-color:var(--ink);transform:translateY(-2px);box-shadow:0 12px 28px rgba(15,25,40,.12)}
@@ -112,7 +111,7 @@ document.addEventListener('DOMContentLoaded',function(){
   if(!root.classList.contains('sc-locked'))return;
   var HASH='8193ff3443e6502b4a0e8c977ed37022d5bd735b2e5f6ac60f445ec3eea66efa';
   var box=document.createElement('div');box.id='sc-lock';
-  box.innerHTML='<form autocomplete="off"><p class="sc-eyebrow">Science Classes</p><h1>Enter password</h1><p>This site is for students. Type the class password to continue.</p>'+
+  box.innerHTML='<form autocomplete="off"><p class="sc-eyebrow">The Hub</p><h1>Enter password</h1><p>This site is for students. Type the class password to continue.</p>'+
     '<label for="sc-pw">Password</label><input id="sc-pw" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required>'+
     '<button type="submit">Unlock</button><p class="sc-err" role="alert" aria-live="assertive"></p></form>';
   root.appendChild(box);
@@ -132,15 +131,17 @@ document.addEventListener('DOMContentLoaded',function(){
 });
 </script>
 <div class="wrap">
-<nav class="site-nav" aria-label="Site"><a class="site-brand" href="/">Science Classes</a><span class="site-links"><a href="/ap-biology">AP Biology</a><a href="/chemistry">Chemistry</a></span></nav>
+<nav class="site-nav" aria-label="Site"><a class="site-brand" href="/">The Hub</a><span class="site-links"><a href="/ap-biology">AP Biology</a><a href="/chemistry">Chemistry</a><a href="/small-to-big">Small to Big</a><a href="/systematic-theology">Theology</a></span></nav>
 <header>
   <p class="eyebrow">Home</p>
-  <h1>Science Classes</h1>
+  <h1>The Hub</h1>
   <p class="sub">Interactive simulations, study pages and practice problems. Pick your class.</p>
 </header>
 <main class="choices">
 <a class="choice" href="/ap-biology"><div class="preview" aria-hidden="true"><svg viewBox="0 0 480 240"><circle cx="240" cy="130" r="92" fill="var(--cyto)" stroke="var(--mem)" stroke-width="7"/><circle cx="262" cy="122" r="32" fill="var(--nuc)" stroke="var(--env)" stroke-width="3"/><rect x="140" y="104" width="22" height="46" rx="8" fill="var(--c1)"/><g fill="var(--c2)"><circle cx="96" cy="96" r="7"/><circle cx="72" cy="150" r="7"/><circle cx="120" cy="190" r="7"/><circle cx="196" cy="160" r="6"/></g><g fill="var(--cq)"><circle cx="380" cy="70" r="7"/><circle cx="408" cy="150" r="7"/><circle cx="360" cy="196" r="7"/><circle cx="300" cy="176" r="6"/></g><g fill="var(--hplus)"><circle cx="60" cy="60" r="5"/><circle cx="430" cy="210" r="5"/><circle cx="210" cy="70" r="5"/></g><path d="M104 127h30" stroke="var(--c1)" stroke-width="3" stroke-linecap="round"/><path d="M126 119l9 8-9 8" fill="none" stroke="var(--c1)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="body"><span class="kind">AP course</span><h2>AP Biology</h2><p>Virtual labs on membranes, energetics, cell signaling and the cell cycle, plus the Study Hub for AP-style practice.</p><div class="chips"><span class="chip">Simulations</span><span class="chip">Study Hub</span><span class="chip">Review stations</span></div><div class="go"><span class="btn">Open AP Biology <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></div></div></a>
 <a class="choice" href="/chemistry"><div class="preview" aria-hidden="true"><svg viewBox="0 0 480 240"><g stroke="var(--muted)" stroke-width="7" stroke-linecap="round"><path d="M240 112L170 168"/><path d="M240 112L310 168"/></g><circle cx="240" cy="112" r="44" fill="var(--atomO)"/><circle cx="170" cy="168" r="26" fill="var(--atomH)"/><circle cx="310" cy="168" r="26" fill="var(--atomH)"/><path d="M212 150a38 38 0 0 0 56 0" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 4" opacity=".6"/><g fill="var(--hplus)"><circle cx="90" cy="70" r="5"/><circle cx="400" cy="60" r="5"/><circle cx="420" cy="190" r="5"/><circle cx="60" cy="190" r="5"/></g><g fill="none" stroke="var(--c1)" stroke-width="2" opacity=".7"><ellipse cx="400" cy="60" rx="24" ry="9" transform="rotate(-25 400 60)"/><ellipse cx="90" cy="70" rx="24" ry="9" transform="rotate(25 90 70)"/></g></svg></div><div class="body"><span class="kind">Chemistry</span><h2>Chemistry</h2><p>Simulations for the periodic table and Lewis structures, plus a study and practice page for every unit.</p><div class="chips"><span class="chip">Simulations</span><span class="chip">Unit practice</span><span class="chip">Learning targets</span></div><div class="go"><span class="btn">Open Chemistry <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></div></div></a>
+<a class="choice" href="/small-to-big"><div class="preview" aria-hidden="true"><svg viewBox="0 0 480 240"><g fill="none" stroke="var(--line)" stroke-width="3"><circle cx="240" cy="120" r="108"/><circle cx="240" cy="120" r="78"/><circle cx="240" cy="120" r="48"/></g><circle cx="240" cy="120" r="16" fill="var(--cq)"/><circle cx="288" cy="120" r="8" fill="var(--c1)"/><circle cx="240" cy="42" r="10" fill="var(--c2)"/><circle cx="144" cy="130" r="13" fill="var(--atomO)"/><circle cx="352" cy="64" r="14" fill="var(--env)"/><circle cx="330" cy="190" r="9" fill="var(--hplus)"/></svg></div><div class="body"><span class="kind">Kids science</span><h2>Small to Big Science</h2><p>A kid-friendly tour from atoms and elements up to the world around us.</p><div class="chips"><span class="chip">Atoms &amp; elements</span><span class="chip">Kids</span></div><div class="go"><span class="btn">Open Small to Big <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></div></div></a>
+<a class="choice" href="/systematic-theology"><div class="preview" aria-hidden="true"><svg viewBox="0 0 480 240"><path d="M240 60C200 40 150 40 110 56v130c40-16 90-16 130 4z" fill="var(--surface)" stroke="var(--line)" stroke-width="3"/><path d="M240 60c40-20 90-20 130-4v130c-40-16-90-16-130 4z" fill="var(--surface)" stroke="var(--line)" stroke-width="3"/><g stroke="var(--muted)" stroke-width="5" stroke-linecap="round" opacity=".5"><path d="M135 92h82M135 114h82M135 136h60"/><path d="M263 92h82M263 114h82M263 136h60"/></g><path d="M240 60v130" stroke="var(--accent)" stroke-width="4"/></svg></div><div class="body"><span class="kind">Reader</span><h2>Systematic Theology</h2><p>A searchable reader for studying systematic theology, with verses and your own notes.</p><div class="chips"><span class="chip">Reader</span><span class="chip">Search</span><span class="chip">Notes</span></div><div class="go"><span class="btn">Open the Reader <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></div></div></a>
 </main>
 <footer>Everything runs in your browser; no sign-in needed.</footer>
 </div>

@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AP Biology &#183; Science Classes</title>
+<title>AP Biology &#183; The Hub</title>
 <meta name="description" content="Interactive virtual labs, plus the Study Hub for CED review and AP-style practice questions.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cpath d=%27M12 3h8M13 3v9L6 26a2 2 0 0 0 2 3h16a2 2 0 0 0 2-3l-7-14V3%27 fill=%27none%27 stroke=%27%232550C0%27 stroke-width=%272.5%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27M9 21h14l3 5a2 2 0 0 1-2 3H8a2 2 0 0 1-2-3z%27 fill=%27%232550C0%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -41,8 +41,7 @@ a{color:var(--accent)}
 a:focus-visible,.choice:focus-visible,.card:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 
 /* home: two big course choices */
-.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-@media (max-width:760px){.choices{grid-template-columns:minmax(0,1fr)}}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
 .choice{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;
   color:inherit;text-decoration:none;transition:border-color .15s, transform .15s, box-shadow .15s}
 .choice:hover{border-color:var(--ink);transform:translateY(-2px);box-shadow:0 12px 28px rgba(15,25,40,.12)}
@@ -89,7 +88,7 @@ footer{font-size:.84rem;color:var(--muted)}
 </style>
 
 <div class="wrap">
-<nav class="site-nav" aria-label="Site"><a class="site-brand" href="/">Science Classes</a><span class="site-links"><a href="/ap-biology" aria-current="page">AP Biology</a><a href="/chemistry">Chemistry</a></span><span class="site-sub"><a href="/ap-biology/simulations">Simulations</a><a href="/ap-biology/study-hub">Study Hub</a><a href="/ap-biology#review">Review stations</a></span></nav>
+<nav class="site-nav" aria-label="Site"><a class="site-brand" href="/">The Hub</a><span class="site-links"><a href="/ap-biology" aria-current="page">AP Biology</a><a href="/chemistry">Chemistry</a><a href="/small-to-big">Small to Big</a><a href="/systematic-theology">Theology</a></span><span class="site-sub"><a href="/ap-biology/simulations">Simulations</a><a href="/ap-biology/study-hub">Study Hub</a><a href="/ap-biology#review">Review stations</a></span></nav>
 <header>
   <p class="eyebrow">AP Biology &#183; Course page</p>
   <h1>AP Biology</h1>

@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Small to Big Science</title>
+<meta name="claude:search" content="A home science curriculum plan for two elementary-age kids, December to June. Chemistry comes first, from matter to atoms, elements and molecules, then states of matter, changes and acids and bases; biology follows, from molecules of life to cells, plants, the body, heredity and ecosystems. A chart shows the size of what is studied each week, and each unit lists activities, math, tasks for a younger and an older child, misconceptions and supplies. It works like a homeschool scope and sequence or a unit planner.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, warm and clear, for a parent planning a year
+   IDEA a zoom ladder: dive down to the atom, then build up bigger and bigger
+   PICTURE a chart of "how big is the thing we study" across the 23 school weeks
+   COLOUR white ground, chemistry blue, biology green, sun-yellow for "now"
+   TYPE Fredoka headings + Atkinson Hyperlegible body
+   LAYOUT title across the top, chart full width beneath; units as a hanging-week list */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1320);--ink:light-dark(#141a2a,#e8ecf6);--mute:light-dark(#555e73,#a4adc2);
+--line:light-dark(#dfe3ec,#2a3247);--card:light-dark(#f6f8fc,#151c2d);
+--chem:light-dark(#1f4fd1,#86a6ff);--chemT:light-dark(#e8eeff,#16214a);
+--bio:light-dark(#1f7f3b,#68d388);--bioT:light-dark(#e6f5ea,#12301d);
+--sun:light-dark(#f2b100,#ffcb3d);--sunT:light-dark(#fff4d1,#3a2f0b);--warn:light-dark(#a3410f,#ffab7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,"Trebuchet MS",sans-serif;font-weight:600;line-height:1.08;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(34px,5vw,52px);text-wrap:balance}
+h2{font-size:clamp(26px,3.2vw,34px);margin-bottom:14px}
+h3{font-size:23px}
+p{margin:0 0 10px}
+a{color:var(--chem)}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px 48px;align-items:end;margin-bottom:22px}
+.lede{font-size:19px;color:var(--mute);max-width:60ch;margin-top:12px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{border-top:3px solid var(--ink);padding-top:6px}
+.stat b{display:block;font:600 34px/1 Fredoka,sans-serif}
+.stat span{font-size:14px;color:var(--mute)}
+.fig{position:relative;height:clamp(340px,42vw,440px);border:1px solid var(--line);border-radius:14px;background:var(--bg);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:"Atkinson Hyperlegible",sans-serif;font-size:14px;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.cap{font-size:15px;color:var(--mute);margin-top:10px}
+.routine{background:var(--card)}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-bottom:26px}
+.step{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px}
+.step b{font:600 20px Fredoka,sans-serif;display:block}
+.step span{font-size:15px;color:var(--mute)}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--bg);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top;font-size:16px}
+th{font-family:Fredoka,sans-serif;font-weight:500;font-size:17px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:500 16px Fredoka,sans-serif;min-height:44px;padding:8px 18px;border-radius:999px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.prog{font-size:15px;color:var(--mute)}
+.unit{display:grid;grid-template-columns:150px minmax(0,1fr);gap:22px;padding:26px 0;border-top:1px solid var(--line)}
+.when b{display:block;font:600 26px/1.1 Fredoka,sans-serif;white-space:nowrap}
+.when span{font-size:15px;color:var(--mute);white-space:nowrap}
+.now{display:inline-block;margin-top:8px;background:var(--sun);color:#1b1500;font:600 14px Fredoka,sans-serif;padding:3px 10px;border-radius:999px}
+.head{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:8px}
+.num{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font:600 18px Fredoka,sans-serif;flex:none}
+.chem .num{background:var(--chem)}.bio .num{background:var(--bio)}.cap2 .num{background:var(--sun);color:#1b1500}
+.chem .num,.bio .num{color:var(--bg)}
+.done{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--mute);margin-left:auto;cursor:pointer;min-height:44px}
+.done input{width:22px;height:22px;accent-color:var(--bio)}
+.unit.isdone h3{text-decoration:line-through;text-decoration-thickness:2px;opacity:.7}
+.q{font-size:20px;font-style:italic;margin:4px 0 8px}
+.big{padding:10px 14px;border-radius:10px;margin-bottom:14px}
+.chem .big{background:var(--chemT)}.bio .big{background:var(--bioT)}.cap2 .big{background:var(--sunT)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 28px}
+.grid h4{font:600 16px Fredoka,sans-serif;margin:0 0 4px}
+.grid ul{margin:0;padding-left:20px}.grid li{margin-bottom:4px;font-size:16px}
+.grid p{font-size:16px}
+.watch h4{color:var(--warn)}
+.full{grid-column:1/-1}
+.sup{font-size:15px;color:var(--mute)}
+.part{display:flex;align-items:baseline;gap:14px;margin:36px 0 4px}
+.part h2{margin:0}
+.part span{color:var(--mute);font-size:16px}
+.supplies{background:var(--card)}
+.cols{columns:3 230px;column-gap:32px}
+.cols li{break-inside:avoid;margin-bottom:6px}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}
+.res div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px}
+.res b{display:block;font-family:Fredoka,sans-serif;font-weight:500;font-size:18px}
+.res span{font-size:15px;color:var(--mute)}
+footer{font-size:14px;color:var(--mute)}
+@media(max-width:900px){.top{grid-template-columns:1fr}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.res{grid-template-columns:1fr}}
+@media(max-width:600px){.unit{grid-template-columns:1fr;gap:8px}.when{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}.when b{font-size:22px}.now{margin:0}.grid{grid-template-columns:1fr}.steps{grid-template-columns:1fr}table{font-size:13px}th,td{padding:6px 6px}.stat b{font-size:28px}.done{margin-left:0}}
+@media(prefers-reduced-motion:no-preference){#path{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw 1.6s ease-out forwards}@keyframes draw{to{stroke-dashoffset:0}}}
+</style>
+<style>
+.site-nav{--sn-ink:var(--ink,var(--text-main,var(--head,#17202A)));--sn-muted:var(--muted,var(--text-muted,var(--mute,#566271)));--sn-line:var(--line,var(--border-color,#D5DBE2));--sn-accent:var(--accent,var(--primary,var(--a,#2550C0)));
+  display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;width:100%;box-sizing:border-box;margin:0 auto 14px;padding:0 0 10px;border-bottom:1px solid var(--sn-line);font-family:"JetBrains Mono",Consolas,monospace;font-size:.8rem;letter-spacing:.04em;text-align:left}
+.site-nav a{color:var(--sn-muted);text-decoration:none;padding:4px 2px;border-bottom:2px solid transparent}
+.site-nav a:hover{color:var(--sn-ink)}
+.site-nav a[aria-current="page"]{color:var(--sn-ink);border-bottom-color:var(--sn-accent)}
+.site-nav .site-brand{font-weight:600;color:var(--sn-ink);text-transform:uppercase;letter-spacing:.08em}
+.site-nav .site-links,.site-nav .site-sub{display:flex;gap:16px;flex-wrap:wrap}
+.site-nav .site-sub{flex-basis:100%;font-size:.76rem}
+.site-nav a:focus-visible{outline:3px solid var(--sn-accent);outline-offset:2px}
+</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cpath d=%27M12 3h8M13 3v9L6 26a2 2 0 0 0 2 3h16a2 2 0 0 0 2-3l-7-14V3%27 fill=%27none%27 stroke=%27%232550C0%27 stroke-width=%272.5%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27M9 21h14l3 5a2 2 0 0 1-2 3H8a2 2 0 0 1-2-3z%27 fill=%27%232550C0%27/%3E%3C/svg%3E">
+</head>
+<body>
+<nav class="site-nav" aria-label="Site"><a class="site-brand" href="/">The Hub</a><span class="site-links"><a href="/ap-biology">AP Biology</a><a href="/chemistry">Chemistry</a><a href="/small-to-big" aria-current="page">Small to Big</a><a href="/systematic-theology">Theology</a></span></nav>
+<header class="band">
+<div class="wrap">
+<div class="top">
+<div>
+<h1>Small to Big Science</h1>
+<p class="lede">A December–June home science plan for a 1st grader and a 3rd grader. Chemistry comes first: what matter is, then atoms, elements and molecules. Biology follows, starting small with the molecules of life and growing all the way to ecosystems.</p>
+</div>
+<div class="stats">
+<div class="stat"><b>23</b><span>school weeks</span></div>
+<div class="stat"><b>13</b><span>units + a capstone</span></div>
+<div class="stat"><b>2×45</b><span>minutes a week</span></div>
+</div>
+</div>
+<div class="fig" role="img" aria-label="Chart of the size of the thing studied each week. Chemistry starts with everyday matter, dives down to atoms, then builds back up through molecules to everyday stuff. Biology starts again small with molecules of life and climbs to cells, plants, the human body, families and ecosystems."><svg id="ladder"></svg></div>
+<p class="cap">How big is the thing we're studying? Each dot is a unit. Chemistry zooms in to the atom and builds back up. Biology starts small again and grows to a whole ecosystem. The size axis jumps by ×10 at each step.</p>
+</div>
+</header>
+
+<section class="band routine">
+<div class="wrap">
+<h2>How every lesson runs</h2>
+<div class="steps">
+<div class="step"><b>1. Wonder</b><span>Start with a question you can test.</span></div>
+<div class="step"><b>2. Predict</b><span>Each child writes or draws a guess first.</span></div>
+<div class="step"><b>3. Test</b><span>Hands-on, with kitchen materials. Change only one thing.</span></div>
+<div class="step"><b>4. Measure</b><span>Numbers go in the science journal.</span></div>
+<div class="step"><b>5. Explain</b><span>Claim, evidence, reasoning.</span></div>
+</div>
+<div class="tbl"><table>
+<thead><tr><th></th><th>Younger (1st grade · reads ~3rd, math ~4th)</th><th>Older (3rd grade · reads ~5th–6th, math ~6th)</th></tr></thead>
+<tbody>
+<tr><th>Recording</th><td>Labeled drawing + 1–2 sentences: “I saw ___ because ___.”</td><td>Data table + a short paragraph</td></tr>
+<tr><th>Math</th><td>Measure, compare, bar graphs</td><td>Averages, rates, division, percents, negative numbers</td></tr>
+<tr><th>Explaining</th><td>Says it aloud; you write it down</td><td>Writes the full claim, evidence and reasoning</td></tr>
+</tbody></table></div>
+</div>
+</section>
+
+<main class="band">
+<div class="wrap">
+<div class="bar">
+<div class="chips" role="group" aria-label="Show units">
+<button class="chip" data-f="all" aria-pressed="true">All units</button>
+<button class="chip" data-f="chem" aria-pressed="false">Chemistry</button>
+<button class="chip" data-f="bio" aria-pressed="false">Biology</button>
+</div>
+<span class="prog" id="prog" aria-live="polite"></span>
+</div>
+<div id="units"></div>
+</div>
+</main>
+
+<section class="band supplies">
+<div class="wrap">
+<h2>Shopping list for the year</h2>
+<ul class="cols">
+<li>Safety goggles (one pair each)</li>
+<li>Digital kitchen scale, 0.1 g if possible</li>
+<li>Measuring cups and spoons; 10 mL oral syringes</li>
+<li>2 kitchen thermometers (°C and °F)</li>
+<li>Magnifying glass</li>
+<li>Student microscope, 40×–400×, with blank slides</li>
+<li>Zip-top bags, balloons, clear plastic cups, jars</li>
+<li>Baking soda, white vinegar, sugar, salt</li>
+<li>Food coloring, coffee filters, washable markers</li>
+<li>Red cabbage (pH indicator)</li>
+<li>Mini marshmallows or gumdrops + toothpicks</li>
+<li>Dried beans (pinto or lima), potting soil, celery</li>
+<li>Dry yeast, strawberries, dish soap</li>
+<li>Rubbing alcohol and iodine tincture (adult only)</li>
+<li>Steel wool (no soap), aluminum foil, copper wire</li>
+<li>String, a meter stick, a stopwatch</li>
+<li>One composition notebook each: the science journal</li>
+</ul>
+<div class="res">
+<div><b><a href="https://www.bfsuscience.com/">Building Foundations of Scientific Understanding</a></b><span>Bernard Nebel. Discussion-based lessons for K–2 and 3–5, good as a spine.</span></div>
+<div><b><a href="https://www.ellenjmchenry.com/">Ellen McHenry’s <i>The Elements</i></a></b><span>Hands-on atoms and periodic table for elementary ages. Fits Units 2–4.</span></div>
+<div><b><a href="https://ptable.com/">Ptable</a></b><span>A free interactive periodic table to explore during Unit 3.</span></div>
+</div>
+</div>
+</section>
+
+<footer class="band"><div class="wrap">Dates assume a winter break Dec 21–Jan 1 and a spring break Mar 29–Apr 2. Slide units as needed; the order matters more than the dates. Check marks save only in this browser.</div></footer>
+
+<script>
+{
+const MON=["2026-12-07","2026-12-14","2027-01-04","2027-01-11","2027-01-18","2027-01-25","2027-02-01","2027-02-08","2027-02-15","2027-02-22","2027-03-01","2027-03-08","2027-03-15","2027-03-22","2027-04-05","2027-04-12","2027-04-19","2027-04-26","2027-05-03","2027-05-10","2027-05-17","2027-05-24","2027-05-31"];
+const MO=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const pd=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const U=[
+{n:1,s:"chem",t:"What is matter?",w:[1,2],z:-1.5,lp:"a",doc:"https://claude.ai/artifact/4eNMzwxGG4ibLFRuV6Mi3L",
+q:"Is air something, or nothing?",
+big:"Matter is anything that has mass and takes up space. Solids, liquids and gases (even invisible air) are all matter.",
+acts:["Weigh a flat ball, pump it up, and weigh it again: air has mass","Push an upside-down cup into water. Why doesn't the inside get wet?","Measure a toy's volume by how much it raises the water in a measuring cup","Sort cards: matter or not matter (rock, juice, air, light, sound, a shadow)"],
+math:"Read grams on the scale and mL on the cup. Older: volume = water level after − before.",
+y:"Sort and draw the cards. Measure with the scale and cup.",
+o:"Make a data table of mass and volume for 5 objects.",
+watch:["Air is matter even though you can't see it.","Light, heat and sound are not matter. They are energy."],
+sup:"Ball + pump, scale, clear cup, measuring cup, small toys"},
+{n:2,s:"chem",t:"Atoms",w:[3,4],z:-10,lp:"b",
+q:"If you keep cutting paper in half, can you cut forever?",
+big:"All matter is made of atoms, far too small to see. A human hair is a few hundred thousand atoms wide. An atom has a tiny center (nucleus) with protons and neutrons, and electrons moving around it.",
+acts:["Cut a paper strip in half again and again. How many cuts before you can't?","Build atom models with cereal or beads: helium, carbon, oxygen","Scale model: if an atom were a football stadium, its nucleus would be a pea in the middle"],
+math:"Count protons and electrons. Older: + and − charges add up to 0 (positive and negative numbers).",
+y:"Build and count. Draw a hydrogen and a helium atom.",
+o:"Make a chart of protons, neutrons and electrons for the first 6 elements.",
+watch:["Electrons don't circle like planets. They are more like a fuzzy cloud.","Atoms are mostly empty space.","Atoms aren't alive and aren't colored balls. Every model is a simplification."],
+sup:"Paper strips, scissors, cereal or beads, glue"},
+{n:3,s:"chem",t:"Elements",w:[5,6],z:-10,lp:"a",
+q:"How many different kinds of atoms are there?",
+big:"An element is matter made of only one kind of atom. There are 118 known elements, and about 90 are found in nature. The periodic table organizes them like a map.",
+acts:["Element hunt at home: aluminum foil, copper wire, carbon (pencil “lead” is graphite), helium balloon","Make element trading cards: name, symbol, number, one cool fact","Find metals and nonmetals on the periodic table; test which conduct heat (spoon in warm water)"],
+math:"Atomic number = number of protons. Older: find patterns in rows and columns.",
+y:"Make 5 trading cards. Find each one on the table.",
+o:"Make 10 cards and sort them into metals, nonmetals and gases.",
+watch:["Most things around us are compounds or mixtures, not pure elements.","US pennies made after 1982 are mostly zinc with a thin copper coat."],
+sup:"Periodic table poster, index cards, foil, copper wire, pencil"},
+{n:4,s:"chem",t:"Molecules & compounds",w:[7,8],z:-9,lp:"b",
+q:"How can 118 elements make millions of different things?",
+big:"Atoms join to make molecules. A compound is made of two or more elements joined together, and it can act nothing like the elements it came from.",
+acts:["Build H<sub>2</sub>O, O<sub>2</sub>, CO<sub>2</sub> and CH<sub>4</sub> from marshmallows and toothpicks","Read a formula: the small number tells how many of that atom","Look at salt crystals with a magnifier. Sodium is a metal that bursts into flame in water and chlorine is a poison gas, yet together they make table salt."],
+math:"Count atoms in a formula. Older: glucose, C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>, has 24 atoms.",
+y:"Build 3 molecules and count each atom type.",
+o:"Write formulas from models, and build models from formulas.",
+watch:["Table salt is a repeating pattern of atoms (a crystal), not separate molecules.","Sticks in models aren't real; they stand for bonds."],
+sup:"Mini marshmallows in 3 colors, toothpicks, salt, magnifier"},
+{n:5,s:"chem",t:"States of matter",w:[9,10],z:-1.5,lp:"a",
+q:"Where does a puddle go?",
+big:"In solids, liquids and gases the particles are the same. What changes is how fast they move and how close together they are. Heating makes them move faster.",
+acts:["Food coloring in hot vs. cold water: which spreads faster?","Balloon on a bottle: put it in hot water, then ice water","Melt ice in water and take its temperature every minute","Water drops on a cold glass come from the air"],
+math:"Read °C and °F. Older: graph the melting ice; the temperature stays near 0 °C until the ice is gone.",
+y:"Time the food coloring. Draw particles in a solid, liquid and gas.",
+o:"Line graph of temperature vs. time, and explain the flat part.",
+watch:["Bubbles in boiling water are water vapor, not air.","Particles don't melt or grow; they move faster and spread out.","Cold doesn't flow in. Heat moves from warmer things to cooler ones."],
+sup:"Thermometers, food coloring, balloons, bottle, ice, stopwatch"},
+{n:6,s:"chem",t:"Physical vs. chemical changes",w:[11,12],z:-1.5,lp:"a",
+q:"When something changes, is it still the same stuff?",
+big:"A physical change alters shape or state, but it's the same substance. A chemical change makes new substances. Either way, atoms are never lost or made.",
+acts:["Baking soda + vinegar in a sealed zip bag on a scale: mass before and after","Repeat in an open cup and see the mass drop as gas escapes","Steel wool soaked in vinegar, then left in a jar: rust by tomorrow","Dissolve salt, then evaporate the water to get it back"],
+math:"Mass before − mass after. Older: explain why the sealed bag stays the same.",
+y:"Sort changes into “same stuff” or “new stuff” with pictures.",
+o:"Write a claim about mass with evidence from both the sealed and open tests.",
+watch:["Dissolving is a physical change. The sugar is still there.","Mass “disappears” only when gas escapes."],
+sup:"Zip bags, baking soda, vinegar, scale, steel wool, salt"},
+{n:7,s:"chem",t:"Acids & bases",w:[13,13],z:-1.5,lp:"b",
+q:"What do lemon juice and soap have in common?",
+big:"Many substances are acids or bases, and pH measures how strong they are. Below 7 is acidic, 7 is neutral and above 7 is basic. Acids and bases can cancel each other out.",
+acts:["Make red cabbage indicator (adult boils it)","Test lemon juice, vinegar, milk, water, baking soda water, soap","Add baking soda water to vinegar drop by drop until it turns purple"],
+math:"Put results on a 0–14 number line. Older: each pH step is 10× stronger.",
+y:"Color a pH number line with the results.",
+o:"Count the drops needed to neutralize and compare two acids.",
+watch:["Strong bases can be just as dangerous as strong acids.","Only test kitchen items. Never bleach, drain cleaner or ammonia."],
+sup:"Red cabbage, clear cups, droppers, kitchen liquids"},
+{n:8,s:"bio",t:"Molecules of life",w:[14,14],z:-8.3,lp:"a",
+q:"Are living things made of different atoms than rocks?",
+big:"Living things are made of the same atoms, mostly carbon, hydrogen, oxygen and nitrogen. They are built into big molecules: sugars and starches, fats, proteins and DNA.",
+acts:["Starch test: iodine turns starch blue-black (adult handles the iodine)","Fat test: rub foods on a paper bag and look for a see-through spot","Pull DNA out of a strawberry with soap, salt and cold rubbing alcohol (adult pours)"],
+math:"Tally the results in a table of food vs. test.",
+y:"Predict, test and color the results chart.",
+o:"Write which foods have starch or fat, with evidence.",
+watch:["The white clump of DNA is millions of strands tangled together. One DNA molecule is far too thin to see.","Everything is made of chemicals. “Chemical” doesn't mean bad."],
+sup:"Iodine tincture, paper bags, foods, strawberries, dish soap, salt, rubbing alcohol"},
+{n:9,s:"bio",t:"Cells & microbes",w:[15,16],z:-4.7,lp:"b",
+q:"What is a living thing made of if you zoom in?",
+big:"All living things are made of cells. Some, like yeast and bacteria, are only one cell. Plant cells have walls and chloroplasts; animal cells don't.",
+acts:["Look at onion skin under the microscope (stain with iodine)","Yeast + sugar + warm water in a bottle with a balloon on top. Try cold and hot too.","Build a cell model (a bag of gelatin with parts in it)","Start bean seeds now for Unit 10"],
+math:"Magnification: 10× eyepiece × 40× lens = 400×. Measure the balloon with string every 10 min.",
+y:"Draw what you see in the microscope and label 2 parts.",
+o:"Graph balloon size vs. time for 3 water temperatures.",
+watch:["Cells aren't flat like drawings. They are 3D and packed together.","Most bacteria are harmless or helpful.","The gas in the balloon is CO<sub>2</sub> made by living yeast, a chemical change from Unit 6."],
+sup:"Microscope, slides, onion, iodine, yeast, sugar, bottles, balloons"},
+{n:10,s:"bio",t:"Plants",w:[17,18],z:-0.7,lp:"a",
+q:"A big tree weighs tons. Where did all that stuff come from?",
+big:"Plants make their own food (sugar) from carbon dioxide in the air and water, using energy from light. Most of a plant's mass comes from the air, not the soil.",
+acts:["Grow beans in light vs. dark, changing only one thing","Put celery in colored water and watch the color climb","Put a leaf in water in the sun and look for oxygen bubbles","Open a soaked lima bean to find the baby plant inside"],
+math:"Measure height in cm every day and make a line graph. Older: average growth per day.",
+y:"Measure and record heights. Draw the plant each day.",
+o:"Graph both groups and explain why dark beans grow tall but pale.",
+watch:["Plants don't eat soil. Soil gives water and small amounts of minerals.","Plants also use oxygen, day and night.","Many seeds sprout without light; they need light later to make food."],
+sup:"Beans, cups, soil, celery, food coloring, ruler"},
+{n:11,s:"bio",t:"The human body",w:[19,20],z:0.2,lp:"b",
+q:"What happens inside you when you run?",
+big:"Cells form tissues, tissues form organs and organs work together in systems. Your heart and lungs speed up to deliver more oxygen to your muscles.",
+acts:["Heart rate at rest and after 1 minute of jumping jacks","Lung capacity: breathe out into an upside-down water bottle in a tub","Lay out 6 m of string: about the length of an adult small intestine","Trace a body outline and add organs"],
+math:"Count beats in 15 s × 4. Older: average 3 trials and find the percent increase.",
+y:"Count beats with help and make a bar graph.",
+o:"Make a data table with 3 trials, averages and percent change.",
+watch:["Blood is always red. Veins only look blue through skin.","Breathed-out air is still mostly nitrogen and oxygen, with extra CO<sub>2</sub>."],
+sup:"Stopwatch, large bottle, tub, tubing or straw, string, butcher paper"},
+{n:12,s:"bio",t:"Traits & heredity",w:[21,21],z:0.5,lp:"a",
+q:"Why do kids look like their parents, but not exactly?",
+big:"Living things pass traits to their offspring through DNA. Each parent gives half of a child's DNA, so children are a new mix.",
+acts:["Family trait survey: earlobes, dimples, hair curl, freckles","Flip coins to give a made-up creature its traits and draw the “baby”","Older: pea plant Punnett squares (purple vs. white flowers)"],
+math:"Probability: predict 1 in 2 and 1 in 4, then flip 20 times and compare.",
+y:"Flip coins, draw the creature and tally traits.",
+o:"Solve 3 Punnett squares and compare predicted vs. actual results.",
+watch:["Most traits, like eye color and height, depend on many genes and the environment.","Scars, muscles and skills you learn are not passed to children."],
+sup:"Coins, paper, crayons"},
+{n:13,s:"bio",t:"Ecosystems",w:[22,22],z:3,lp:"b",
+q:"Where does the energy in your lunch come from?",
+big:"Energy flows from the sun to plants to animals. Decomposers break down dead things so their atoms can be used again. Energy flows; matter cycles.",
+acts:["Backyard survey: count living things inside a 1 m × 1 m string square","Build a food web with yarn: who eats whom?","Bread mold in a sealed bag. Never open it; throw it out sealed."],
+math:"Bar graph of organisms found. Older: the 10% rule, 1,000 → 100 → 10 → 1.",
+y:"Draw a food chain with arrows. Tally the backyard count.",
+o:"Calculate energy at each level of a food chain.",
+watch:["Arrows point from the food to the eater, the direction energy goes.","Energy isn't recycled, but atoms are."],
+sup:"String, stakes, yarn, bread, zip bag"},
+{n:14,s:"cap2",t:"Capstone: my own experiment",w:[23,23],z:null,
+q:"What do I want to find out?",
+big:"Each child picks a question, changes one thing, runs 3 trials, graphs the results and presents to the family.",
+acts:["Pick a question from any unit","Plan: what changes, what stays the same, what gets measured","Present with a poster or a short talk"],
+math:"Older: averages of 3 trials and a graph with labeled axes. Younger: bar graph.",
+y:"Poster with a prediction, a picture and a result.",
+o:"Short written report: question, method, data, claim.",
+watch:["Only one thing should change between trials."],
+sup:"Whatever their experiment needs"}];
+
+const fmt=d=>MO[d.getMonth()]+" "+d.getDate();
+const range=u=>{const a=pd(MON[u.w[0]-1]),b=pd(MON[u.w[1]-1]);b.setDate(b.getDate()+4);return fmt(a)+" – "+(a.getMonth()===b.getMonth()?b.getDate():fmt(b))};
+const t0=new Date();const today=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate());
+let wkNow=-1;MON.forEach((m,i)=>{const a=pd(m),b=pd(m);b.setDate(b.getDate()+7);if(today>=a&&today<b)wkNow=i+1});
+const cur=U.find(u=>wkNow>=u.w[0]&&wkNow<=u.w[1]);
+
+let done={};try{done=JSON.parse(localStorage.getItem("stb-done")||"{}")}catch(e){}
+let filt="all";
+
+const card=u=>`<article class="unit ${u.s}${done[u.n]?" isdone":""}" id="unit-${u.n}">
+<div class="when"><b>${u.w[0]===u.w[1]?"Week "+u.w[0]:"Weeks "+u.w[0]+"–"+u.w[1]}</b><span>${range(u)}</span>${cur===u?'<span class="now">This week</span>':""}</div>
+<div><div class="head"><span class="num" aria-hidden="true">${u.n===14?"★":u.n}</span><h3>${u.t}</h3>
+<label class="done"><input type="checkbox" data-n="${u.n}" ${done[u.n]?"checked":""}> Done</label></div>
+<p class="q">“${u.q}”</p><p class="big">${u.big}</p>
+<div class="grid">
+<div><h4>Do</h4><ul>${u.acts.map(a=>`<li>${a}</li>`).join("")}</ul></div>
+<div><h4>Math</h4><p>${u.math}</p><h4>Younger</h4><p>${u.y}</p><h4>Older</h4><p>${u.o}</p></div>
+<div class="watch"><h4>Watch out for</h4><ul>${u.watch.map(a=>`<li>${a}</li>`).join("")}</ul></div>
+<div><h4>Supplies</h4><p class="sup">${u.sup}</p>${u.doc?`<p><a href="${u.doc}">Lesson plans and worksheets</a></p>`:""}</div>
+</div></div></article>`;
+
+const host=document.getElementById("units");
+const render=()=>{
+const sec=(k,title,sub)=>{const L=U.filter(u=>u.s===k);return L.length&&(filt==="all"||filt===k)?`<div class="part"><h2>${title}</h2><span>${sub}</span></div>${L.map(card).join("")}`:""};
+host.innerHTML=sec("chem","Chemistry","Weeks 1–13 · zoom in, then build up")+sec("bio","Biology","Weeks 14–22 · start small, grow bigger")+(filt==="all"?sec("cap2","Wrap-up","Week 23"):"");
+const c=Object.values(done).filter(Boolean).length;
+document.getElementById("prog").textContent=c+" of 14 units done";
+};
+host.addEventListener("change",e=>{const n=e.target.dataset.n;if(!n)return;done[n]=e.target.checked;try{localStorage.setItem("stb-done",JSON.stringify(done))}catch(err){}render();drawL()});
+document.querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{filt=b.dataset.f;document.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===b));render()}));
+render();
+
+const s=document.getElementById("ladder");
+const drawL=()=>{
+const W=s.clientWidth,H=s.clientHeight,narrow=W<640;
+const L=narrow?64:118,R=18,T=40,B=34,N=23;
+const x=w=>L+(w/N)*(W-L-R),zMin=-10.8,zMax=3.6,y=z=>T+(zMax-z)/(zMax-zMin)*(H-T-B);
+let o="";
+o+=`<rect x="${x(0)}" y="0" width="${x(13)-x(0)}" height="${H-B}" fill="var(--chemT)"/>`;
+o+=`<rect x="${x(13)}" y="0" width="${x(22)-x(13)}" height="${H-B}" fill="var(--bioT)"/>`;
+o+=`<rect x="${x(22)}" y="0" width="${x(23)-x(22)}" height="${H-B}" fill="var(--sunT)"/>`;
+o+=`<text x="${x(0)+10}" y="24" style="font-weight:700;fill:var(--chem)">Chemistry</text><text x="${x(13)+10}" y="24" style="font-weight:700;fill:var(--bio)">Biology</text>`;
+const ticks=[[-10,"atom","0.1 nm"],[-9,"molecule","1 nm"],[-4.7,"cell","20 µm"],[-1.5,"ice cube","3 cm"],[0.2,"kid","1.5 m"],[3,"forest","1 km"]];
+ticks.forEach(t=>{o+=`<line x1="${L}" x2="${W-R}" y1="${y(t[0])}" y2="${y(t[0])}" stroke="var(--line)" stroke-dasharray="3 5"/>`;
+o+=`<text x="${L-8}" y="${y(t[0])+5}" text-anchor="end">${narrow?t[1]:t[1]+" · "+t[2]}</text>`});
+[[0,"Dec"],[2,"Jan"],[6,"Feb"],[10,"Mar"],[14,"Apr"],[18,"May"],[22,"Jun"]].forEach(m=>{o+=`<text x="${x(m[0])+4}" y="${H-10}" style="fill:var(--mute)">${m[1]}</text><line x1="${x(m[0])}" x2="${x(m[0])}" y1="${H-B}" y2="${H-B+8}" stroke="var(--mute)"/>`});
+if(wkNow>0){const xn=x(wkNow-0.5);o+=`<line x1="${xn}" x2="${xn}" y1="34" y2="${H-B}" stroke="var(--sun)" stroke-width="3"/><text x="${xn+6}" y="${H-B-8}" style="font-weight:700">today</text>`}
+const P=U.filter(u=>u.z!==null).map(u=>({u,X:x((u.w[0]-1+u.w[1])/2),Y:y(u.z)}));
+const d=P.map((p,i)=>(i?"L":"M")+p.X.toFixed(1)+" "+p.Y.toFixed(1)).join(" ");
+o+=`<path id="path" d="${d}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round" opacity=".55"/>`;
+P.forEach(p=>{const col=p.u.s==="chem"?"var(--chem)":"var(--bio)",dn=done[p.u.n];
+o+=`<a href="#unit-${p.u.n}"><circle cx="${p.X}" cy="${p.Y}" r="13" fill="${dn?"var(--bg)":col}" stroke="${col}" stroke-width="3"/>`;
+o+=`<text x="${p.X}" y="${p.Y+5}" text-anchor="middle" style="font-weight:700;stroke-width:0;fill:${dn?col:"var(--bg)"}">${p.u.n}</text>`;
+if(!narrow){const ly=p.u.lp==="a"?p.Y-22:p.Y+32;o+=`<text x="${p.X}" y="${ly}" text-anchor="middle">${p.u.t.replace(" & compounds","").replace("Physical vs. chemical changes","Changes").replace("The human body","Body").replace("Traits & heredity","Heredity").replace("Cells & microbes","Cells").replace("Molecules of life","Life molecules").replace("What is matter?","Matter").replace("States of matter","States")}</text>`}
+o+=`</a>`});
+const st=x(22.5);o+=`<text x="${st}" y="${y(-4)}" text-anchor="middle" style="font-size:22px;fill:var(--sun)">★</text>`;
+s.innerHTML=o;
+const pe=s.querySelector("#path");if(pe)pe.style.setProperty("--len",Math.ceil(pe.getTotalLength()));
+};
+const ro=new ResizeObserver(drawL);ro.observe(s);
+}
+</script>
+</body>
+</html>
