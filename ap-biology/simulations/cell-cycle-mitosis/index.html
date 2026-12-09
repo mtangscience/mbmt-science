@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cell Cycle Regulators</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+.site-nav{--sn-ink:var(--ink,var(--text-main,var(--head,#17202A)));--sn-muted:var(--muted,var(--text-muted,var(--mute,#566271)));--sn-line:var(--line,var(--border-color,#D5DBE2));--sn-accent:var(--accent,var(--primary,var(--a,#2550C0)));
+  display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;width:100%;box-sizing:border-box;margin:0 auto 14px;padding:0 0 10px;border-bottom:1px solid var(--sn-line);font-family:"JetBrains Mono",Consolas,monospace;font-size:.8rem;letter-spacing:.04em;text-align:left}
+.site-nav a{color:var(--sn-muted);text-decoration:none;padding:4px 2px;border-bottom:2px solid transparent}
+.site-nav a:hover{color:var(--sn-ink)}
+.site-nav a[aria-current="page"]{color:var(--sn-ink);border-bottom-color:var(--sn-accent)}
+.site-nav .site-brand{font-weight:600;color:var(--sn-ink);text-transform:uppercase;letter-spacing:.08em}
+.site-nav .site-links,.site-nav .site-sub{display:flex;gap:16px;flex-wrap:wrap}
+.site-nav .site-sub{flex-basis:100%;font-size:.76rem}
+.site-nav a:focus-visible{outline:3px solid var(--sn-accent);outline-offset:2px}
+</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cpath d=%27M12 3h8M13 3v9L6 26a2 2 0 0 0 2 3h16a2 2 0 0 0 2-3l-7-14V3%27 fill=%27none%27 stroke=%27%232550C0%27 stroke-width=%272.5%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27M9 21h14l3 5a2 2 0 0 1-2 3H8a2 2 0 0 1-2-3z%27 fill=%27%232550C0%27/%3E%3C/svg%3E">
+<style>
+/* Layout: lab bench, matching the other AP Bio sims. A dividing cell and a cell-cycle wheel on the stage,
+   the Cdk / cyclin / MPF graph in a full-width card under it, controls in the side column. */
+:root{
+  --bg:#F2F4F6; --surface:#FFFFFF; --field:#FBFCFD; --ink:#17202A; --muted:#566271; --line:#D5DBE2;
+  --accent:#2550C0; --accent-soft:#E8EEFC; --info-bg:#EEF1F5; --bad:#AE3427; --ok:#1C7347; --warn:#9A6410;
+  /* scene */
+  --stage:#F7F9FB; --cyto:#FFF3E6; --mem:#D9805A; --nuc:#EFE8FA; --env:#8E7CC3; --nucleolus:#B7A6DE;
+  --chrA:#D6407A; --chrB:#2E9E8F; --spindle:#9AA6B3; --centro:#566271;
+  --cdk:#3F6FD1; --cyclin:#E3902F; --mpf:#C2185B; --glow:#F5C518;
+  --g1:#5B9BD5; --s:#8457CF; --g2:#22968C; --m:#D2551E;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10151B; --surface:#18202A; --field:#121920; --ink:#E5EAF0; --muted:#9AA6B3; --line:#2B3644;
+  --accent:#8AA8FF; --accent-soft:#1E2A47; --info-bg:#1D2631; --bad:#F2897C; --ok:#62C792; --warn:#E7B85A;
+  --stage:#141B22; --cyto:#2E241B; --mem:#D9805A; --nuc:#251E33; --env:#9C8AD6; --nucleolus:#4A3F66;
+  --chrA:#EC5E95; --chrB:#3FBFAE; --spindle:#5D6B7B; --centro:#9AA6B3;
+  --cdk:#5C8BEA; --cyclin:#EFA445; --mpf:#F06292; --glow:#F5C518;
+  --g1:#6FA8DC; --s:#9C74E6; --g2:#33B5AA; --m:#F08A4B;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10151B; --surface:#18202A; --field:#121920; --ink:#E5EAF0; --muted:#9AA6B3; --line:#2B3644;
+  --accent:#8AA8FF; --accent-soft:#1E2A47; --info-bg:#1D2631; --bad:#F2897C; --ok:#62C792; --warn:#E7B85A;
+  --stage:#141B22; --cyto:#2E241B; --mem:#D9805A; --nuc:#251E33; --env:#9C8AD6; --nucleolus:#4A3F66;
+  --chrA:#EC5E95; --chrB:#3FBFAE; --spindle:#5D6B7B; --centro:#9AA6B3;
+  --cdk:#5C8BEA; --cyclin:#EFA445; --mpf:#F06292; --glow:#F5C518;
+  --g1:#6FA8DC; --s:#9C74E6; --g2:#33B5AA; --m:#F08A4B;
+  color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 32px}
+sub,sup{font-size:.72em;line-height:0}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.eyebrow{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(1.7rem,4vw,2.3rem);margin:0;letter-spacing:-.01em;line-height:1.05;text-wrap:balance}
+.sub{color:var(--muted);margin:4px 0 0;max-width:62ch}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:start}
+@media (max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.left{display:flex;flex-direction:column;gap:14px;min-width:0}
+.board{background:var(--surface);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.stage{position:relative;width:100%;aspect-ratio:1000/500;max-width:100%;background:var(--stage)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.tip{position:absolute;pointer-events:none;max-width:280px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:.86rem;line-height:1.35;box-shadow:0 6px 18px rgba(0,0,0,.14)}
+.board-foot{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);font-size:.86rem;color:var(--muted)}
+.key{display:inline-flex;align-items:center;gap:6px}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block}
+
+aside{display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+.card h2{font-family:var(--f-display);font-weight:600;font-size:.82rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px}
+.btn{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:8px 12px;cursor:pointer;font:inherit;font-weight:700;font-size:.92rem}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--ink);color:var(--surface);border-color:var(--ink);min-width:96px}
+.transport{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center}
+.speed{display:flex;flex-direction:column;align-items:center;font-variant-numeric:tabular-nums}
+.speed b{font-family:var(--f-display);font-size:1.5rem;line-height:1}
+.speed span{font-size:.74rem;color:var(--muted)}
+.trow{display:flex;gap:8px;margin-top:8px}
+.trow .btn{flex:1}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg button{border:1.5px solid var(--line);background:var(--field);color:var(--ink);border-radius:8px;padding:8px;cursor:pointer;font:inherit;font-weight:700;font-size:.9rem}
+.seg button:hover{border-color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.field{display:flex;flex-direction:column;gap:5px;margin-top:12px}
+.field label{font-size:.74rem;font-family:var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.field label output{font-family:var(--f-display);font-size:1.05rem;font-weight:800;color:var(--ink);letter-spacing:0;text-transform:none;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--cyclin);height:24px;cursor:pointer}
+.mini{font-size:.8rem;color:var(--muted);margin:6px 0 0}
+.cond{display:flex;flex-direction:column;gap:8px}
+.cond label{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:start;cursor:pointer;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--field)}
+.cond label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.cond input{margin-top:3px;accent-color:var(--accent);width:16px;height:16px;grid-row:span 2}
+.cond b{font-size:.95rem}
+.cond small{color:var(--muted);font-size:.82rem;line-height:1.3}
+.levels{display:grid;grid-template-columns:auto 1fr auto;gap:8px 10px;align-items:center;font-variant-numeric:tabular-nums}
+.levels .nm{font-weight:700;font-size:.9rem;display:flex;align-items:center;gap:7px}
+.levels .v{font-family:var(--f-mono);font-size:.82rem;font-weight:600;min-width:3.2em;text-align:right}
+.bar{height:12px;border-radius:6px;background:var(--info-bg);border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;transition:width .2s}
+.phase{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px}
+.phase b{font-family:var(--f-display);font-size:1.35rem;font-weight:800}
+
+.graph{width:100%;height:auto;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.84rem;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.legend .dash{background:none;border-top:2px dashed var(--muted);height:0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <nav class="site-nav" aria-label="Site"><a class="site-brand" href="/">Science Classes</a><span class="site-links"><a href="/ap-biology">AP Biology</a><a href="/chemistry">Chemistry</a></span><span class="site-sub"><a href="/ap-biology/simulations" aria-current="page">Simulations</a><a href="/ap-biology/study-hub">Study Hub</a><a href="/ap-biology#review">Review stations</a></span></nav>
+<header>
+    <p class="eyebrow">Unit 4 · Cell Cycle</p>
+    <h1>Cell Cycle Regulators</h1>
+    <p class="sub">Change the cyclin level and watch how cyclin, Cdk and MPF decide when the cell divides.</p>
+  </header>
+
+  <div class="main">
+    <div class="left">
+      <section class="board" aria-label="Cell cycle simulation">
+        <div class="stage"><canvas id="cv" role="img" aria-label="A cell moving through the cell cycle, with Cdk and cyclin molecules in its cytoplasm and a cell-cycle wheel showing the current phase. Hover a part to see its name."></canvas><div class="tip" id="tip" hidden></div></div>
+        <div class="board-foot">
+          <span class="key"><span class="dot" style="background:var(--cdk)"></span>Cdk</span>
+          <span class="key"><span class="dot" style="background:var(--cyclin)"></span>cyclin</span>
+          <span class="key"><span class="dot" style="background:var(--mpf);box-shadow:0 0 0 3px var(--glow)"></span>active MPF (cyclin + Cdk)</span>
+          <span class="key"><span class="dot" style="background:var(--centro);width:8px;height:8px"></span><span class="dot" style="background:var(--centro);width:8px;height:8px;margin-left:-4px"></span>centrosome</span>
+          <span class="key"><span class="dot" style="background:var(--chrA)"></span>chromosome (dark dot = centromere)</span>
+          <span style="margin-left:auto">Hover any part to name it</span>
+        </div>
+      </section>
+
+      <div class="card">
+        <h2>Levels through the cell cycle</h2>
+        <canvas class="graph" id="graph" width="1200" height="380" role="img" aria-label="Graph of Cdk, cyclin and MPF activity over the last 60 seconds, with the cell cycle phases shown underneath."></canvas>
+        <div class="legend"><span><i style="background:var(--cdk)"></i>Cdk (stays constant)</span><span><i style="background:var(--cyclin)"></i>cyclin</span><span><i style="background:var(--mpf)"></i>MPF activity</span><span><i class="dash"></i>cyclin needed to activate MPF</span></div>
+      </div>
+    </div>
+
+    <aside>
+      <div class="card">
+        <h2>Playback</h2>
+        <div class="transport">
+          <button class="btn" id="slower" type="button" aria-label="Slow down">◀◀ Slower</button>
+          <div class="speed"><b id="speedOut">1×</b><span>speed</span></div>
+          <button class="btn" id="faster" type="button" aria-label="Speed up">Faster ▶▶</button>
+        </div>
+        <div class="trow"><button class="btn primary" id="play" type="button" aria-pressed="true">❚❚ Pause</button><button class="btn" id="reset" type="button">Restart</button></div>
+      </div>
+
+      <div class="card">
+        <h2>Cyclin</h2>
+        <div class="seg" role="group" aria-label="How cyclin is controlled">
+          <button type="button" id="modeAuto" aria-pressed="true">Automatic</button>
+          <button type="button" id="modeHand" aria-pressed="false">You control cyclin</button>
+        </div>
+        <div class="field"><label for="cyc"><span id="cycLbl">Cyclin production</span> <output id="cycOut">100%</output></label>
+          <input type="range" id="cyc" min="0" max="150" step="5" value="100"></div>
+        <p class="mini" id="cycNote">How fast the cell makes cyclin. The cell destroys cyclin at the end of mitosis.</p>
+      </div>
+
+      <div class="card">
+        <h2>Change the conditions</h2>
+        <div class="cond">
+          <label><input type="checkbox" id="inhib"><b>Cdk inhibitor</b><small>A drug blocks Cdk, so cyclin can’t activate it.</small></label>
+          <label><input type="checkbox" id="block"><b>Block cyclin breakdown</b><small>The enzyme that destroys cyclin in mitosis doesn’t work.</small></label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="phase"><h2 style="margin:0">Right now</h2><b id="phaseOut">G1</b></div>
+        <div class="levels">
+          <span class="nm"><span class="dot" style="background:var(--cdk)"></span>Cdk</span><div class="bar"><i id="bCdk" style="background:var(--cdk)"></i></div><span class="v" id="vCdk"></span>
+          <span class="nm"><span class="dot" style="background:var(--cyclin)"></span>Cyclin</span><div class="bar"><i id="bCyc" style="background:var(--cyclin)"></i></div><span class="v" id="vCyc"></span>
+          <span class="nm"><span class="dot" style="background:var(--mpf)"></span>MPF</span><div class="bar"><i id="bMpf" style="background:var(--mpf)"></i></div><span class="v" id="vMpf"></span>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $=id=>document.getElementById(id);
+const LW=1000, LH=500;
+const CX=320, CY=222, R=158;
+const CDK=0.8;               // Cdk level (relative) — constant through the cycle
+const THR=0.58;              // cyclin level where MPF switches on
+const SYN=0.045, DECAY=0.03, APC_RATE=0.9;
+// phase durations (s); G2 and metaphase have checkpoints, so their times are minimums
+const DUR={G1:6,S:6,G2:3,P:3.6,Met:2.5,A:1.8,T:1.8,Cyt:2.2};
+const NAME={G1:'G1',S:'S',G2:'G2',P:'Prophase',Met:'Metaphase',A:'Anaphase',T:'Telophase',Cyt:'Cytokinesis'};
+const BIG={G1:'G1',S:'S',G2:'G2',P:'M',Met:'M',A:'M',T:'M',Cyt:'M'};
+
+// ---------- colors / helpers ----------
+const C={};
+const KEYS=['stage','cyto','mem','nuc','env','nucleolus','chrA','chrB','spindle','centro','cdk','cyclin','mpf','glow','g1','s','g2','m','ink','muted','surface','line','accent','bad','ok','warn','info-bg'];
+function readColors(){ const cs=getComputedStyle(document.documentElement); for(const k of KEYS) C[k]=cs.getPropertyValue('--'+k).trim(); sprites.clear(); }
+function hexRGB(h){ const n=parseInt(h.slice(1),16); return [n>>16,n>>8&255,n&255]; }
+function mixHex(a,b,t){ const A=hexRGB(a),B=hexRGB(b); return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join(''); }
+const light=(h,t)=>mixHex(h,'#ffffff',t), dark=(h,t)=>mixHex(h,'#000000',t);
+const rgba=(h,a)=>{ const [r,g,b]=hexRGB(h); return `rgba(${r},${g},${b},${a})`; };
+const cv=$('cv'), ctx=cv.getContext('2d'); let K=1;
+function resize(){ const r=cv.getBoundingClientRect(), d=window.devicePixelRatio||1; cv.width=Math.max(1,Math.round(r.width*d)); cv.height=Math.max(1,Math.round(r.height*d)); K=cv.width/LW; }
+const sprites=new Map();
+function sprite(col){ let s=sprites.get(col); if(s) return s; s=document.createElement('canvas'); s.width=s.height=96; const g=s.getContext('2d');
+  const gr=g.createRadialGradient(34,30,4,48,48,47); gr.addColorStop(0,light(col,.5)); gr.addColorStop(.55,col); gr.addColorStop(1,dark(col,.32));
+  g.fillStyle=gr; g.beginPath(); g.arc(48,48,47,0,Math.PI*2); g.fill(); sprites.set(col,s); return s; }
+function ball(x,y,r,col){ ctx.drawImage(sprite(col),x-r,y-r,2*r,2*r); }
+function halo(x,y,r,col,a=.5){ const g=ctx.createRadialGradient(x,y,r*.2,x,y,r); g.addColorStop(0,rgba(col,a)); g.addColorStop(1,rgba(col,0)); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill(); }
+function txt(t,x,y,o={}){ ctx.font=`${o.w||700} ${o.size||13}px ${o.f||'"Atkinson Hyperlegible", "Segoe UI", sans-serif'}`; ctx.textAlign=o.align||'center'; ctx.textBaseline='middle';
+  if(o.halo){ ctx.lineWidth=4; ctx.strokeStyle=o.halo; ctx.lineJoin='round'; ctx.strokeText(t,x,y); } ctx.fillStyle=o.color||C.ink; ctx.fillText(t,x,y); }
+const MONO='"JetBrains Mono", Consolas, monospace';
+function rr(x,y,w,h,r){ ctx.beginPath(); ctx.roundRect(x,y,w,h,r); }
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+
+// ---------- state ----------
+const cond={mode:'auto', prod:1, level:0.1, inhib:false, block:false};
+let playing=true, speedIdx=2; const SPEEDS=[0.25,0.5,1,2,4];
+let S;
+// chromatin squiggles inside the nucleus
+const CHROMATIN=Array.from({length:7},()=>{ const pts=[]; let x=(Math.random()-.5)*80, y=(Math.random()-.5)*80; for(let k=0;k<9;k++){ pts.push([x,y]); x+=(Math.random()-.5)*26; y+=(Math.random()-.5)*26; x=clamp(x,-58,58); y=clamp(y,-58,58); } return pts; });
+function fresh(){ return {t:0, phase:'G1', pt:0, C:0.05, apc:false, hist:[], histT:0, cycles:0,
+  cdks:Array.from({length:8},()=>({...randSpot(),dir:rnd(0,6.28),rot:rnd(0,6.28),sh:0,cyc:null})), cycs:[]}; }
+function reset(){ S=fresh(); }
+
+// MPF = cyclin bound to Cdk. It only becomes active once there is enough cyclin (a switch-like threshold).
+function mpf(){ if(cond.inhib) return 0; const c=S.C; return clamp(c,0,1)/(1+Math.exp(-(c-THR)/0.03)); }
+
+// ---------- step ----------
+function step(dt){
+  S.t+=dt; S.pt+=dt;
+  // cyclin level
+  if(cond.mode==='auto'){
+    let d=SYN*cond.prod-DECAY*S.C;
+    if(S.apc&&!cond.block) d-=APC_RATE*S.C;
+    S.C=clamp(S.C+d*dt,0,1);
+  } else {
+    let target=cond.level;
+    if(cond.block&&BIG[S.phase]==='M'&&target<S.C) target=S.C;   // can't destroy cyclin
+    S.C+=(target-S.C)*Math.min(1,dt*4);
+  }
+  const A=mpf();
+  // phase logic
+  const p=S.phase, go=n=>{ S.phase=n; S.pt=0; };
+  if(p==='G1'&&S.pt>=DUR.G1) go('S');
+  else if(p==='S'&&S.pt>=DUR.S) go('G2');
+  else if(p==='G2'&&S.pt>=DUR.G2&&A>=0.45&&(S.cdks.every(k=>k.cyc&&!k.cyc.dying)||S.pt>=DUR.G2+2)) go('P');   // G2 checkpoint: enough active MPF (every Cdk has its cyclin)
+  else if(p==='P'&&S.pt>=DUR.P) go('Met');
+  else if(p==='Met'){
+    if(cond.mode==='auto'&&S.pt>=DUR.Met&&!S.apc) S.apc=true; // MPF turns on the enzyme (APC) that destroys cyclin
+    if(S.pt>=DUR.Met&&A<0.25) go('A');                          // M checkpoint: anaphase once MPF is off
+  }
+  else if(p==='A'&&S.pt>=DUR.A) go('T');
+  else if(p==='T'&&S.pt>=DUR.T) go('Cyt');
+  else if(p==='Cyt'&&S.pt>=DUR.Cyt){ go('G1'); S.apc=false; S.cycles++; S.fromDiv=true; }
+  if(S.apc&&S.C<0.03&&BIG[S.phase]!=='M') S.apc=false;
+  stepMols(dt);
+  S.histT+=dt; if(S.histT>=0.15){ S.histT=0; S.hist.push([S.t,S.C,mpf(),S.phase]); while(S.hist.length&&S.hist[0][0]<S.t-60) S.hist.shift(); }
+}
+
+// ---------- drawing the cell ----------
+const lerp=(a,b,t)=>a+(b-a)*t;
+// 4 chromosomes = 2 homologous pairs (long and short), one of each pair pink, one teal
+const LEN=[1,1,0.72,0.72];
+const chromCol=i=>i%2?C.chrB:C.chrA;
+// a chromosome: one strand (single chromatid) or two sister chromatids, always with a centromere.
+// c = how condensed (0 loose strand → 1 tight), s = how far the sister copy has formed (0 → 1), trail = arms bending behind as it is pulled
+function drawChrom(ch){
+  const col=chromCol(ch.i), c=ch.c, L=lerp(56,32,c)*LEN[ch.i], amp=lerp(5,0,c), g0=lerp(1.6,2.4,c), g1=lerp(2.6,8.5,c), a=ch.a??1;
+  ctx.save(); ctx.translate(ch.x,ch.y); ctx.rotate(ch.rot); ctx.lineCap='round'; ctx.lineJoin='round'; ctx.strokeStyle=col; ctx.lineWidth=lerp(2.8,6.5,c);
+  const strand=(side,al)=>{ ctx.globalAlpha=a*al; ctx.beginPath();
+    for(let k=0;k<=24;k++){ const t=-1+k/12; const x=side*(g0+(g1-g0)*Math.abs(t))+Math.sin(t*Math.PI*2.4+ch.i)*amp+(ch.trail||0)*11*t*t, y=t*L/2; k?ctx.lineTo(x,y):ctx.moveTo(x,y); }
+    ctx.stroke(); };
+  if(ch.s>0.01){ strand(-ch.s,1); strand(ch.s,ch.s); } else strand(0,1);
+  ctx.globalAlpha=a; ctx.fillStyle=dark(col,.4); ctx.beginPath(); ctx.arc(0,0,lerp(3.6,4.8,c),0,Math.PI*2); ctx.fill();
+  ctx.restore();
+}
+function cellBody(x,y,r,waist=0,stretch=0,alpha=1){
+  const wf=1+0.12*stretch, hf=1-0.08*stretch;
+  ctx.save(); ctx.globalAlpha*=alpha; ctx.beginPath();
+  for(let k=0;k<=200;k++){ const a=k/200*Math.PI*2, ca=Math.cos(a), sa=Math.sin(a); const pinch=1-waist*Math.exp(-(ca*ca)*8); const px=x+ca*r*wf, py=y+sa*r*pinch*hf; k?ctx.lineTo(px,py):ctx.moveTo(px,py); }
+  ctx.closePath();
+  const g=ctx.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r*1.1); g.addColorStop(0,light(C.cyto,.35)); g.addColorStop(1,C.cyto);
+  ctx.fillStyle=g; ctx.fill(); ctx.lineWidth=6; ctx.strokeStyle=C.mem; ctx.stroke(); ctx.lineWidth=2; ctx.strokeStyle=light(C.mem,.45); ctx.stroke(); ctx.restore();
+}
+// telophase: the outline of two overlapping lobes (their union), so the cleavage furrow deepens smoothly
+function dividingCell({dx,rx,ry}){
+  const lobe=(sd)=>ctx.ellipse(CX+sd*dx,CY,rx,ry,0,0,Math.PI*2);
+  ctx.save(); ctx.beginPath(); lobe(-1); ctx.moveTo(CX+dx+rx,CY); lobe(1);
+  const g=ctx.createRadialGradient(CX-dx-rx*.35,CY-ry*.4,ry*.1,CX,CY,(dx+rx)*1.1); g.addColorStop(0,light(C.cyto,.35)); g.addColorStop(1,C.cyto);
+  ctx.fillStyle=g; ctx.fill('nonzero');
+  for(const sd of [-1,1]){   // stroke each lobe only where it is outside the other one
+    ctx.save(); ctx.beginPath(); ctx.rect(0,0,LW,LH); ctx.ellipse(CX-sd*dx,CY,rx-0.5,ry-0.5,0,0,Math.PI*2); ctx.clip('evenodd');
+    ctx.beginPath(); lobe(sd); ctx.lineWidth=6; ctx.strokeStyle=C.mem; ctx.stroke(); ctx.lineWidth=2; ctx.strokeStyle=light(C.mem,.45); ctx.stroke(); ctx.restore(); }
+  ctx.restore();
+}
+function nucleus(x,y,r,alpha=1,dashed=false,nucleolus=false){
+  ctx.save(); ctx.globalAlpha*=alpha; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fillStyle=C.nuc; ctx.fill();
+  if(dashed) ctx.setLineDash([8,8]); ctx.lineWidth=3; ctx.strokeStyle=C.env; ctx.stroke();
+  if(nucleolus){ ctx.setLineDash([]); ball(x+r*0.3,y+r*0.05,r*0.15,C.nucleolus); }
+  ctx.restore();
+}
+// prophase: the nuclear envelope breaks into pieces, starting where MPF touches it, and the pieces drift off and fade
+function breakEnvelope(env){
+  const {x,r,f}=env, N=18, angs=S.envAngles||[];
+  const gone=ease(clamp((f-0.25)/0.6,0,1));
+  ctx.save();
+  if(gone<1){ ctx.globalAlpha=1-gone; ctx.beginPath(); ctx.arc(x,CY,r,0,Math.PI*2); ctx.fillStyle=C.nuc; ctx.fill(); }
+  ctx.lineWidth=3; ctx.strokeStyle=C.env; ctx.lineCap='round';
+  for(let i=0;i<N;i++){
+    const a0=i/N*Math.PI*2, am=a0+Math.PI/N;
+    let d=1; for(const a of angs) d=Math.min(d,Math.abs(Math.atan2(Math.sin(am-a),Math.cos(am-a)))/Math.PI);
+    const delay=angs.length?d*0.4:0.18, b=ease(clamp((f-0.18-delay)/0.3,0,1));
+    if(b>=1) continue;
+    const off=b*24, half=Math.PI/N*(1-0.55*b), cx=x+Math.cos(am)*off, cy=CY+Math.sin(am)*off;
+    ctx.globalAlpha=1-b; ctx.beginPath(); ctx.arc(cx,cy,r*(1-0.1*b),am-half,am+half); ctx.stroke();
+  }
+  ctx.restore();
+}
+function centrosome(x,y,a=1){ ctx.save(); ctx.globalAlpha*=a; ball(x-4,y,5,C.centro); ball(x+4,y+2,5,C.centro); ctx.restore(); }
+// where the molecules' cell is right now (it moves at the start of G1, after division)
+let MOL={x:CX,r:R,a:1};
+// while the cell divides, each molecule belongs to one daughter: SPLIT[-1] = left daughter, SPLIT[1] = right daughter
+let SPLIT=null;
+const frameOf=m=>(SPLIT&&m.side)?SPLIT[m.side]:MOL;
+// where a molecule (unit coords) sits in the cell right now
+function molXY(m){ const F=frameOf(m), r=F.r*0.88; return [F.x+m.u*r, CY+m.v*r*0.94]; }
+function drawCdk(k,x,y,alpha){
+  // conformational change: when cyclin binds, the open "mouth" closes around it and the body stretches a little
+  const s=k.sh, mouth=0.62*(1-s)+0.2*s, rx=11*(1+0.12*s), ry=11*(1-0.1*s), active=k.cyc&&mpf()>0.35;
+  ctx.save(); ctx.globalAlpha*=alpha; ctx.translate(x,y); ctx.rotate(k.rot);
+  if(active) halo(0,0,26,C.glow,.55);
+  const base=cond.inhib?mixHex(C.cdk,C.muted,.6):C.cdk;
+  ctx.beginPath(); ctx.moveTo(-2*s,0); ctx.ellipse(0,0,rx,ry,0,mouth,Math.PI*2-mouth); ctx.closePath();
+  const g=ctx.createRadialGradient(-4,-4,1,0,0,13); g.addColorStop(0,light(base,.4)); g.addColorStop(1,base); ctx.fillStyle=g; ctx.fill();
+  if(cond.inhib){ ctx.fillStyle=C.bad; rr(-6,-3,6,6,1); ctx.fill(); }
+  ctx.restore();
+}
+function drawCyclin(c,x,y,rot,alpha){
+  ctx.save(); ctx.globalAlpha*=alpha*c.a; ctx.translate(x,y); ctx.rotate(rot);
+  const g=ctx.createRadialGradient(-2,-2,1,0,0,9); g.addColorStop(0,light(C.cyclin,.35)); g.addColorStop(1,C.cyclin);
+  ctx.beginPath(); ctx.ellipse(0,0,8.5,6,0,0,Math.PI*2); ctx.fillStyle=g; ctx.fill(); ctx.restore();
+}
+function molecules(alpha=1){
+  const al=m=>alpha*(frameOf(m).a??1);
+  for(const k of S.cdks){ const [x,y]=molXY(k); drawCdk(k,x,y,al(k)*(k.a??1)); }
+  for(const c of S.cycs){
+    if(c.cdk){ const k=c.cdk, [x,y]=molXY(k), d=9+2*(1-k.sh); drawCyclin(c,x+Math.cos(k.rot)*d,y+Math.sin(k.rot)*d,k.rot,al(k)); }
+    else { const [x,y]=molXY(c); drawCyclin(c,x,y,c.rot,al(c)); }
+  }
+}
+// ---------- floating molecules ----------
+// Cdk stays the same; cyclin fades in as it is made, drifts, binds a free Cdk, and fades out when it is destroyed
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function randSpot(){ const a=rnd(0,Math.PI*2), r=Math.sqrt(rnd(0.58,0.8)); return {u:Math.cos(a)*r, v:Math.sin(a)*r}; }
+const RMAX=0.92;                 // outer edge of where molecules float (unit circle of the cell)
+const RNUC=0.78;                 // inner edge while a nucleus is there, so molecules stay well clear of it
+function stepMols(dt){
+  const p=S.phase, f=S.pt/DUR[p];
+  const hasNuc=['G1','S','G2','Cyt'].includes(p)||(p==='P'&&f<0.55)||(p==='T'&&f>0.5);
+  const minR=hasNuc?RNUC:0.1;
+  // once the envelope is gone, the MPFs split into two groups that move to opposite sides and wait there;
+  // in anaphase each group rides into its own daughter cell, intact
+  const hold=(p==='P'&&f>=0.55)||p==='Met';
+  const splitting=['A','T','Cyt'].includes(p)||(p==='G1'&&S.fromDiv&&f<0.3);
+  if(splitting||hold){
+    const need=S.cdks.filter(k=>!k.side);
+    if(need.length){ let nL=Math.ceil(S.cdks.length/2)-S.cdks.filter(k=>k.side===-1).length;
+      need.sort((a,b)=>a.u-b.u).forEach(k=>{ if(nL>0){ k.side=-1; nL--; } else k.side=1; }); }
+    for(const c of S.cycs) if(!c.side||(c.cdk&&c.side!==c.cdk.side)) c.side=c.cdk?c.cdk.side:(c.u<0?-1:1);
+  } else if(S.cdks.some(k=>k.side)){
+    if(S.fromDiv&&p==='G1'){
+      // the right daughter has left with its half; we keep the left daughter's Cdks, and the growing cell makes new Cdk to replace the half it gave away
+      for(const c of S.cycs) if(c.side===1){ c.dead=true; if(c.cdk) c.cdk.cyc=null; }
+      S.cdks=S.cdks.filter(k=>k.side!==1);
+      while(S.cdks.length<8) S.cdks.push({...randSpot(),dir:rnd(0,6.28),rot:rnd(0,6.28),sh:0,cyc:null,a:0});
+    }
+    for(const k of S.cdks) k.side=0; for(const c of S.cycs) c.side=0;
+  }
+  const walk=m=>{ m.dir+=(Math.random()-.5)*5*Math.sqrt(dt); m.u+=Math.cos(m.dir)*0.07*dt; m.v+=Math.sin(m.dir)*0.07*dt;
+    const r=Math.hypot(m.u,m.v);
+    if(r>RMAX){ m.u*=RMAX/r; m.v*=RMAX/r; m.dir+=Math.PI; }
+    else if(r<minR){ const t=1+(minR/Math.max(r,1e-3)-1)*Math.min(1,dt*3); m.u*=t; m.v*=t; m.dir=Math.atan2(m.v,m.u); }   // eased outward, never a jump
+    // waiting for division: stay on your own side of the cell, away from the middle
+    if(hold&&m.side&&m.u*m.side<0.45){ m.u+=m.side*Math.min(0.45-m.u*m.side,dt*0.4); if(Math.cos(m.dir)*m.side<0) m.dir=Math.PI-m.dir; }
+    m.rot+=(Math.random()-.5)*2*dt; };
+  // glide toward a spot at a gentle, capped speed (no dashing across the cell)
+  const glide=(m,tu,tv,vmax)=>{ const du=tu-m.u, dv=tv-m.v, d=Math.hypot(du,dv); if(d<1e-4) return; const s=Math.min(d*Math.min(1,dt*4),vmax*dt); m.u+=du/d*s; m.v+=dv/d*s; };
+  // interphase: Cdks keep their distance from each other, so they spread out around the cell
+  if(['G1','S','G2'].includes(p)&&!splitting){
+    const SP=0.62;
+    for(let i=0;i<S.cdks.length;i++) for(let j=i+1;j<S.cdks.length;j++){ const a=S.cdks[i], b=S.cdks[j], du=b.u-a.u, dv=b.v-a.v, d=Math.hypot(du,dv);
+      if(d<SP&&d>1e-4){ const s=(SP-d)*Math.min(1,dt*6)/2; a.u-=du/d*s; a.v-=dv/d*s; b.u+=du/d*s; b.v+=dv/d*s; } }
+  }
+  // prophase: active MPF goes to work. Some MPF moves to the nuclear envelope (and breaks it down);
+  // one MPF goes to each centrosome (and helps build the spindle fibers).
+  if(p==='P'){
+    const pxU=R*0.88, pxV=R*0.88*0.94;
+    if(!S.jobsDone){ S.jobsDone=true; S.envAngles=[];
+      const bound=[...S.cdks.filter(k=>k.cyc)].sort((a,b)=>a.u-b.u);
+      if(bound.length>=3){ bound[0].job={t:'spin',sd:-1}; bound[bound.length-1].job={t:'spin',sd:1}; }
+      for(const k of bound.filter(k=>!k.job).slice(0,4)){ const a=Math.atan2(k.v*pxV,k.u*pxU); k.job={t:'env',a}; S.envAngles.push(a); }
+    }
+    const e=ease(clamp(f,0,1));
+    for(const k of S.cdks){ if(k.job&&k.job.t==='env'&&f>=0.55) k.job=null;   // envelope is gone: this MPF is free to move to a side
+      if(!k.job) continue; let tx,ty;
+      // envelope MPF: straight in to the envelope beside it. Spindle MPF: to the spot at its own pole where its centrosome is heading
+      if(k.job.t==='env'){ tx=CX+Math.cos(k.job.a)*86; ty=CY+Math.sin(k.job.a)*86; }
+      else { const sd=k.job.sd; tx=CX+sd*108; ty=CY+20; }
+      glide(k,(tx-CX)/pxU,(ty-CY)/pxV,k.job.t==='env'?0.5:0.35); }
+  } else if(S.jobsDone){ S.jobsDone=false; S.envAngles=null; for(const k of S.cdks) k.job=null; }
+  for(const k of S.cdks){ if(!k.job) walk(k); k.sh+=((k.cyc?1:0)-k.sh)*Math.min(1,dt*4); if(k.a!==undefined&&k.a<1) k.a=Math.min(1,k.a+dt*0.5); }
+  // keep the number of cyclins in step with the cyclin level
+  // (enough cyclin to switch MPF on = one cyclin for every Cdk)
+  const full=['G2','P','Met'].includes(p)&&mpf()>=0.3;   // MPF is switching on: there is a cyclin for every Cdk
+  const cleared=['A','T','Cyt'].includes(p);              // the APC has destroyed every cyclin by anaphase
+  const target=cleared?0:full?S.cdks.length:Math.min(S.cdks.length,Math.round(clamp(S.C/THR,0,1)*S.cdks.length)), alive=S.cycs.filter(c=>!c.dying);
+  // a new cyclin is made right beside a free Cdk, fades in, then slides in and binds it
+  const claimed=new Set(alive.filter(c=>!c.cdk&&c.tgt).map(c=>c.tgt));
+  const freeCdks=()=>S.cdks.filter(k=>!k.cyc&&!claimed.has(k)&&(k.a??1)>0.4);
+  if(alive.length<target){ const fc=freeCdks(); if(fc.length){ const k=fc[Math.floor(Math.random()*fc.length)], ang=rnd(0,6.28);
+    S.cycs.push({u:k.u,v:k.v,ou:Math.cos(ang)*0.16,ov:Math.sin(ang)*0.16,bp:0,tgt:k,dir:ang,rot:rnd(0,6.28),a:0,cdk:null,side:k.side||0}); } }
+  // extra cyclin: the enzyme (APC) destroys MPF's cyclin; otherwise a spare free cyclin goes first
+  else if(alive.length>target){ const pick=S.apc?(alive.find(c=>c.cdk)||alive[0]):(alive.find(c=>!c.cdk)||alive[0]); pick.dying=true; }
+  // a cyclin's partner must be a Cdk in this cell that is bound to it (not one that left with the other daughter)
+  for(const c of S.cycs) if(c.cdk&&(c.cdk.cyc!==c||!S.cdks.includes(c.cdk))){ if(c.cdk.cyc===c) c.cdk.cyc=null; c.cdk=null; }
+  for(const c of S.cycs){
+    if(c.dead) continue;
+    if(c.dying){ c.a-=dt*1.6; if(c.a<=0){ c.dead=true; if(c.cdk){ c.cdk.cyc=null; c.cdk=null; } } continue; }
+    c.a=Math.min(1,c.a+dt*1.2);
+    if(c.cdk) continue;
+    // its Cdk got taken (or left): pick the nearest free Cdk on the same side, starting from where the cyclin is now
+    if(!c.tgt||c.tgt.cyc||!S.cdks.includes(c.tgt)){
+      let best=null, bd=9; for(const k of S.cdks){ if(k.cyc||claimed.has(k)||(k.side||0)!==(c.side||0)) continue; const d=Math.hypot(k.u-c.u,k.v-c.v); if(d<bd){ bd=d; best=k; } }
+      c.tgt=best; if(best){ claimed.add(best); c.ou=c.u-best.u; c.ov=c.v-best.v; c.bp=0; }
+    }
+    if(!c.tgt){ walk(c); continue; }
+    // ride beside its Cdk while fading in, then slide in and bind (changing Cdk's shape)
+    if(c.a>0.6) c.bp=Math.min(1,c.bp+dt*(Math.hypot(c.ou,c.ov)>0.2?0.6:1.5));
+    const t=ease(c.bp); c.u=c.tgt.u+c.ou*(1-t); c.v=c.tgt.v+c.ov*(1-t); c.rot+=(Math.random()-.5)*2*dt;
+    if(c.bp>=1){ c.cdk=c.tgt; c.tgt.cyc=c; c.tgt=null; }
+  }
+  S.cycs=S.cycs.filter(c=>!c.dead);
+}
+// ---------- the scene at this moment ----------
+// Every phase eases out of where the last one ended, so nothing jumps.
+const HOME=[[-28,-24,0.6],[26,-26,-0.5],[-24,26,-1.0],[30,22,0.35]];   // loose chromosomes inside the nucleus (for a nucleus of radius 74)
+const PRO=[[-44,-52,0.9],[46,-38,-0.7],[-38,42,-0.4],[42,56,0.5]];     // condensed, scattered after the envelope breaks down
+const PLATE=[-72,-24,24,72];                                           // metaphase plate (y offsets)
+const G2C=[[CX+0.7*R,CY-0.58*R],[CX+0.7*R+16,CY-0.58*R+14]];           // the two centrosomes in G2
+function sceneNow(){
+  const p=S.phase, f=clamp(S.pt/DUR[p],0,1), e=ease(f);
+  const sc={cells:[],nuclei:[],chroms:[],cents:[],fib:null,plate:0,mol:{x:CX,r:R,a:1},note:''};
+  const homeAt=(cx,nr,i)=>[cx+HOME[i][0]*nr/74, CY+HOME[i][1]*nr/74];
+  const interphase=(cx,r,nr,s,dup,alpha=1)=>{
+    sc.cells.push({x:cx,r,a:alpha}); sc.nuclei.push({x:cx,r:nr,a:alpha,nl:true});
+    for(let i=0;i<4;i++){ const [x,y]=homeAt(cx,nr,i); sc.chroms.push({x,y,rot:HOME[i][2],c:0,s,i,a:alpha}); }
+    const c0=[cx+0.7*r,CY-0.58*r]; sc.cents.push([c0[0],c0[1],alpha]); if(dup>0) sc.cents.push([c0[0]+16*dup,c0[1]+14*dup,alpha*Math.min(1,dup*3)]);
+  };
+  const poles=(d)=>[[CX-d,CY],[CX+d,CY]];
+  if(p==='G1'){
+    if(S.fromDiv){
+      const k=ease(Math.min(1,f/0.3)), r=f<0.3?lerp(104,R*0.86,k):R*(0.86+0.14*ease((f-0.3)/0.7));
+      if(k<1) interphase(CX+130+k*230,104,46,0,0,1-k);       // the other daughter drifts away (with its half of the Cdks)
+      interphase(lerp(CX-130,CX,k),r,lerp(46,74,k),0,0);
+      sc.mol={x:lerp(CX-130,CX,k),r,a:1};
+      if(f<0.3) sc.split={'-1':{x:lerp(CX-130,CX,k),r,a:1}, '1':{x:CX+130+k*230,r:104,a:1-k}};
+    } else { const r=R*(0.86+0.14*e); interphase(CX,r,74,0,0); sc.mol={x:CX,r,a:1}; }
+  } else if(p==='S'){ interphase(CX,R,74,e,f>0.5?ease((f-0.5)/0.5):0); }
+  else if(p==='G2'){ interphase(CX,R,74,1,1); }
+  else if(p==='P'){
+    // MPF reaches the envelope first, then the envelope breaks into pieces; chromosomes spread out once it is open
+    sc.cells.push({x:CX,r:R}); sc.env={x:CX,r:74,f};
+    const es=ease(clamp((f-0.4)/0.6,0,1));
+    for(let i=0;i<4;i++){ const [hx,hy]=homeAt(CX,74,i); sc.chroms.push({x:lerp(hx,CX+PRO[i][0],es),y:lerp(hy,CY+PRO[i][1],es),rot:lerp(HOME[i][2],PRO[i][2],es),c:e,s:1,i}); }
+    const P2=poles(130); sc.cents.push([lerp(G2C[0][0],P2[0][0],e),lerp(G2C[0][1],P2[0][1],e)],[lerp(G2C[1][0],P2[1][0],e),lerp(G2C[1][1],P2[1][1],e)]);
+    sc.fib={a:1,grow:ease(clamp((f-0.3)/0.7,0,1))};   // fibers grow out of the centrosomes once MPF arrives there
+  } else if(p==='Met'){
+    const k=ease(Math.min(1,S.pt/(DUR.Met*0.5)));     // chromosomes glide to the middle, then wait there
+    sc.cells.push({x:CX,r:R});
+    for(let i=0;i<4;i++) sc.chroms.push({x:lerp(CX+PRO[i][0],CX,k),y:lerp(CY+PRO[i][1],CY+PLATE[i],k),rot:lerp(PRO[i][2],0,k),c:1,s:1,i});
+    sc.cents.push(...poles(130)); sc.fib={a:1}; sc.plate=k;
+  } else if(p==='A'){
+    sc.cells.push({x:CX,r:R,stretch:e}); const d=130+20*e;
+    for(let i=0;i<4;i++){ const y=CY+PLATE[i]*(1-0.35*e), off=lerp(2.4,100,e);
+      sc.chroms.push({x:CX-off,y,rot:0,c:1,s:0,i,trail:e,side:-1},{x:CX+off,y,rot:0,c:1,s:0,i,trail:-e,side:1}); }
+    sc.cents.push(...poles(d)); sc.fib={a:1};
+    const dx=95*e, r=lerp(R,88,e); sc.split={'-1':{x:CX-dx,r,a:1}, '1':{x:CX+dx,r,a:1}};
+  } else if(p==='T'){
+    // one stretched cell (an ellipse) becomes two lobes that pull apart until they are two round cells:
+    // at the start the two lobes sit on top of each other (the anaphase shape); at the end they are exactly the cytokinesis cells
+    sc.lobes={dx:lerp(0,96,e), rx:lerp(R*1.12,95,e), ry:lerp(R*0.92,95,e)};
+    for(const sd of [-1,1]){ const nx=CX+sd*lerp(105,96,e); sc.nuclei.push({x:nx,r:46,a:e,dashed:f<0.85,nl:f>0.85});
+      for(let i=0;i<4;i++){ const [hx,hy]=homeAt(nx,46,i); sc.chroms.push({x:lerp(CX+sd*100,hx,e),y:lerp(CY+PLATE[i]*0.65,hy,e),rot:lerp(0,HOME[i][2],e),c:lerp(1,0.15,e),s:0,i,trail:-sd*(1-e),side:sd}); } }
+    sc.cents.push(...poles(150)); sc.fib={a:1-e};
+    { const dx=lerp(95,96,e), r=lerp(88,95,e); sc.split={'-1':{x:CX-dx,r,a:1}, '1':{x:CX+dx,r,a:1}}; }
+  } else if(p==='Cyt'){
+    for(const sd of [-1,1]){ const dx=CX+sd*lerp(96,130,e), r=lerp(95,104,e);
+      sc.cells.push({x:dx,r}); sc.nuclei.push({x:dx,r:46,a:1,nl:true});
+      for(let i=0;i<4;i++){ const [hx,hy]=homeAt(dx,46,i); sc.chroms.push({x:hx,y:hy,rot:HOME[i][2],c:lerp(0.15,0,e),s:0,i}); }
+      sc.cents.push([lerp(CX+sd*150,dx+0.7*104,e),lerp(CY,CY-0.58*104,e)]); }
+    { const dx=lerp(96,130,e), r=lerp(95,104,e); sc.split={'-1':{x:CX-dx,r,a:1}, '1':{x:CX+dx,r,a:1}}; }
+    sc.note='Two daughter cells, each with half the Cdks. We follow the left one.';
+  }
+  return sc;
+}
+function drawCell(){
+  const sc=sceneNow(); MOL=sc.mol; SPLIT=sc.split||null;
+  for(const c of sc.cells) cellBody(c.x,CY,c.r,c.waist||0,c.stretch||0,c.a??1);
+  if(sc.lobes) dividingCell(sc.lobes);
+  if(MOL.a>0.01) molecules(MOL.a);
+  for(const n of sc.nuclei) if(n.a>0.01) nucleus(n.x,CY,n.r,n.a,!!n.dashed,!!n.nl);
+  if(sc.env) breakEnvelope(sc.env);
+  if(sc.plate>0){ ctx.save(); ctx.globalAlpha=sc.plate; ctx.setLineDash([5,7]); ctx.strokeStyle=C.muted; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(CX,CY-120); ctx.lineTo(CX,CY+120); ctx.stroke(); ctx.restore(); }
+  // spindle fibers from each pole to the centromeres on its side
+  if(sc.fib&&sc.fib.a>0.01&&sc.cents.length>=2){ const [L,Rp]=sc.cents; ctx.save(); ctx.globalAlpha=sc.fib.a; ctx.strokeStyle=C.spindle; ctx.lineWidth=1.6; ctx.beginPath();
+    for(const ch of sc.chroms){ const sides=ch.side?[ch.side]:[-1,1]; for(const sd of sides){ const pole=sd<0?L:Rp; const g=sc.fib.grow??1, tx=ch.x+sd*4*Math.cos(ch.rot), ty=ch.y+sd*4*Math.sin(ch.rot); if(g<0.01) continue; ctx.moveTo(pole[0],pole[1]); ctx.lineTo(lerp(pole[0],tx,g),lerp(pole[1],ty,g)); } }
+    ctx.stroke(); ctx.restore(); }
+  for(const ch of sc.chroms) drawChrom(ch);
+  for(const c of sc.cents) centrosome(c[0],c[1],c[2]??1);
+  if(sc.note) txt(sc.note,CX,CY+136,{size:14,color:C.muted});
+  return sc;
+}
+
+// ---------- cell-cycle wheel ----------
+const WHEEL={x:790,y:186,r:110};
+const SEG=[['G1',0.38,'g1'],['S',0.27,'s'],['G2',0.2,'g2'],['M',0.15,'m']];
+const MORD=['P','Met','A','T','Cyt'];
+// checkpoints on the dial: end of G1, end of G2, and the metaphase → anaphase switch inside M
+const CHECKS=[[0.38,'G1 checkpoint'],[0.85,'G2 checkpoint'],[0.85+0.15*2/5,'M checkpoint']];
+function progress(){ // 0..1 around the wheel
+  const p=S.phase, f=clamp(S.pt/DUR[p],0,1);
+  if(p==='G1') return f*0.38; if(p==='S') return 0.38+f*0.27; if(p==='G2') return 0.65+f*0.199;
+  const i=MORD.indexOf(p); return 0.85+((i+f)/5)*0.15;
+}
+// the reverse: a spot on the dial → phase and time into that phase
+function phaseAt(q){
+  q=((q%1)+1)%1;
+  if(q<0.38) return ['G1',q/0.38*DUR.G1]; if(q<0.65) return ['S',(q-0.38)/0.27*DUR.S]; if(q<0.85) return ['G2',(q-0.65)/0.2*DUR.G2*0.999];
+  const x=(q-0.85)/0.15*5, i=Math.min(4,Math.floor(x)); return [MORD[i],(x-i)*DUR[MORD[i]]*0.999];
+}
+// cyclin level at each point of a normal cycle (recorded once at start-up), so dragging the dial sets a matching level
+let TYPICAL=[];
+function recordTypical(){
+  const keep=S, keepMode=cond.mode, keepProd=cond.prod, keepIn=cond.inhib, keepBl=cond.block;
+  cond.mode='auto'; cond.prod=1; cond.inhib=false; cond.block=false; S=fresh();
+  for(let n=0;n<4000&&S.cycles<2;n++){ step(0.03); if(S.cycles===1) TYPICAL.push([progress(),S.C,S.apc]); }
+  TYPICAL.sort((a,b)=>a[0]-b[0]);
+  S=keep; cond.mode=keepMode; cond.prod=keepProd; cond.inhib=keepIn; cond.block=keepBl;
+}
+function typicalAt(q){ let best=TYPICAL[0]; for(const t of TYPICAL){ if(t[0]<=q) best=t; else break; } return best||[q,0.05,false]; }
+// "INTERPHASE" wraps around the outside of the dial over G1, S and G2: a bracket arc with the word curved along it
+function interphaseArc(x,y,r){
+  const IR=r+10, ang=q=>-Math.PI/2+q*Math.PI*2, on=['G1','S','G2'].includes(S.phase), col=on?C.ink:C.muted;
+  const word='INTERPHASE', qc=0.19, sp=2.2;
+  ctx.font=`800 13px "Bricolage Grotesque", sans-serif`;
+  const ws=[...word].map(ch=>ctx.measureText(ch).width+sp), total=ws.reduce((a,b)=>a+b,0)-sp;
+  const half=total/2/IR, a0=ang(qc)-half, a1=ang(qc)+half, gap=0.05;
+  ctx.save(); ctx.strokeStyle=col; ctx.lineWidth=2.5; ctx.lineCap='round';
+  ctx.beginPath(); ctx.arc(x,y,IR,ang(0.012),a0-gap); ctx.stroke();
+  ctx.beginPath(); ctx.arc(x,y,IR,a1+gap,ang(0.838)); ctx.stroke();
+  for(const q of [0.012,0.838]){ const a=ang(q); ctx.beginPath(); ctx.moveTo(x+Math.cos(a)*(IR-5),y+Math.sin(a)*(IR-5)); ctx.lineTo(x+Math.cos(a)*(IR+5),y+Math.sin(a)*(IR+5)); ctx.stroke(); }   // bracket ends
+  ctx.fillStyle=col; ctx.textAlign='center'; ctx.textBaseline='middle';
+  let a=a0; for(let i=0;i<word.length;i++){ const w=ws[i]-sp, am=a+w/2/IR;
+    ctx.save(); ctx.translate(x+Math.cos(am)*IR,y+Math.sin(am)*IR); ctx.rotate(am+Math.PI/2); ctx.fillText(word[i],0,1); ctx.restore(); a+=ws[i]/IR; }
+  ctx.restore();
+}
+function drawWheel(){
+  const {x,y,r}=WHEEL; let a0=-Math.PI/2;
+  for(const [lab,frac,col] of SEG){ const a1=a0+frac*Math.PI*2; const on=BIG[S.phase]===lab;
+    ctx.beginPath(); ctx.moveTo(x,y); ctx.arc(x,y,r,a0,a1); ctx.closePath(); ctx.fillStyle=on?C[col]:mixHex(C[col],C.stage,.62); ctx.fill();
+    ctx.lineWidth=3; ctx.strokeStyle=C.stage; ctx.stroke();
+    const am=(a0+a1)/2; txt(lab,x+Math.cos(am)*r*0.68,y+Math.sin(am)*r*0.68,{size:lab==='M'?20:22,f:'"Bricolage Grotesque", sans-serif',w:800,color:on?'#fff':C.ink});
+    a0=a1; }
+  ctx.beginPath(); ctx.arc(x,y,r*0.34,0,Math.PI*2); ctx.fillStyle=C.surface; ctx.fill();
+  interphaseArc(x,y,r);
+  // checkpoints: red bars across the rim, labeled outside the dial
+  for(const [frac,lab] of CHECKS){ const a=-Math.PI/2+frac*Math.PI*2, ca=Math.cos(a), sa=Math.sin(a);
+    ctx.strokeStyle=C.bad; ctx.lineWidth=5; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(x+ca*(r*0.36),y+sa*(r*0.36)); ctx.lineTo(x+ca*(r+12),y+sa*(r+12)); ctx.stroke();
+    const lx=x+ca*(r+20), ly=y+sa*(r+20)+(lab[0]==='M'?-6:lab[0]==='G'&&lab[1]==='2'?8:0);
+    txt(lab,lx,ly,{size:13,align:ca<0?'right':'left',color:C.bad,halo:C.stage}); }
+  const a=-Math.PI/2+progress()*Math.PI*2, hx=x+Math.cos(a)*(r-10), hy=y+Math.sin(a)*(r-10);
+  ctx.strokeStyle=C.ink; ctx.lineWidth=5; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(hx,hy); ctx.stroke();
+  // grab handle at the tip of the pointer
+  ctx.beginPath(); ctx.arc(hx,hy,dragging?13:11,0,Math.PI*2); ctx.fillStyle=C.surface; ctx.fill(); ctx.lineWidth=4; ctx.strokeStyle=C.ink; ctx.stroke();
+  ball(x,y,9,C.ink);
+  txt(NAME[S.phase],x,y+r+30,{size:20,f:'"Bricolage Grotesque", sans-serif',w:800});
+  txt(`Drag the dial to any phase · cycles completed: ${S.cycles}`,x,y+r+54,{size:13,color:C.muted});
+}
+function captionText(){
+  const p=S.phase, A=mpf(), hand=cond.mode==='hand';
+  if(p==='G1'&&S.pt>DUR.G1*0.75) return 'G1 checkpoint: the cell checks that it is big enough, has nutrients and has undamaged DNA. All clear, so it moves on to copy its DNA.';
+  if(p==='G1') return 'G1: the cell grows. Cyclin is being made, but there isn’t enough to activate Cdk yet.';
+  if(p==='S') return 'S phase: each chromosome is copied, making two sister chromatids joined at the centromere. The centrosome is copied too. Cyclin keeps building up.';
+  if(p==='G2'){
+    if(S.pt<DUR.G2) return 'G2: the cell gets ready to divide. Cyclin binds Cdk to form MPF.';
+    if(cond.inhib) return 'Cdk is inhibited: even with plenty of cyclin, MPF can’t be activated. The cell is stuck at the G2 checkpoint.';
+    if(A<0.45){ if(hand) return 'Not enough cyclin to activate MPF. Raise the cyclin level to push the cell past the G2 checkpoint.';
+      const canReach=SYN*cond.prod/DECAY>=THR+0.05;   // the highest level cyclin can reach at this production rate
+      return canReach?'G2 checkpoint: MPF isn’t active yet, so the cell waits while cyclin builds up.'
+        :'Not enough cyclin is being made: MPF never switches on, so the cell is stuck at the G2 checkpoint.'; }
+    return 'Enough active MPF: the cell passes the G2 checkpoint.';
+  }
+  if(p==='P') return S.pt<DUR.P*0.45?'Prophase: active MPF moves to the nuclear envelope and breaks it down. Chromosomes condense.'
+    :'Prophase: the nuclear envelope is gone. MPF at the centrosomes helps build spindle fibers.';
+  if(p==='Met'){
+    if(S.pt<DUR.Met) return 'Metaphase: chromosomes line up in the middle. At the M checkpoint, the cell checks that every chromosome is attached to the spindle.';
+    if(cond.block) return 'Cyclin can’t be destroyed, so MPF stays active and the cell is stuck at the M checkpoint (metaphase).';
+    if(hand) return 'Now lower the cyclin level (as if an enzyme destroyed it). MPF must turn off before anaphase can start.';
+    return 'MPF switches on an enzyme (APC) that destroys cyclin. As cyclin drops, MPF turns off.';
+  }
+  if(p==='A') return 'Anaphase: with cyclin gone, MPF is off, and sister chromatids separate.';
+  if(p==='T') return 'Telophase: new nuclei form and the cell starts to pinch in two.';
+  return 'Cytokinesis: two daughter cells. Each starts again in G1 with very little cyclin.';
+}
+function wrapLines(t,maxW,size){ ctx.font=`700 ${size}px "Atkinson Hyperlegible", sans-serif`; const words=t.split(' '), lines=[]; let cur='';
+  for(const w of words){ const tt=cur?cur+' '+w:w; if(ctx.measureText(tt).width>maxW&&cur){ lines.push(cur); cur=w; } else cur=tt; } if(cur) lines.push(cur); return lines; }
+function drawCaption(){
+  const sc=Math.max(1,Math.min(2,620/(cv.clientWidth||1000))), fs=15*sc, lh=20*sc, Ls=wrapLines(captionText(),900,fs), h=12*sc+Ls.length*lh, y=LH-8-h;
+  rr(30,y,940,h,10); ctx.fillStyle=C.surface; ctx.globalAlpha=.94; ctx.fill(); ctx.globalAlpha=1; ctx.lineWidth=1.5; ctx.strokeStyle=C.line; ctx.stroke();
+  Ls.forEach((l,i)=>txt(l,500,y+6*sc+lh/2+i*lh,{size:fs,color:C.ink}));
+}
+function draw(){ ctx.setTransform(K,0,0,K,0,0); ctx.fillStyle=C.stage; ctx.fillRect(0,0,LW,LH); drawCell(); drawWheel(); drawCaption(); }
+
+// ---------- graph ----------
+const gc=$('graph'), g=gc.getContext('2d');
+function drawGraph(){
+  // on a small screen the graph shrinks, so its text is drawn larger to stay readable
+  const fz=Math.max(1,Math.min(2.4,760/(gc.clientWidth||1200)));
+  const W=gc.width, H=gc.height, L=30+52*fz, Rt=W-20, T=20, B=H-50-30*fz;
+  g.clearRect(0,0,W,H);
+  const t1=Math.max(60,S.t), t0=t1-60, X=t=>L+(t-t0)/60*(Rt-L), Y=v=>B-v*(B-T);
+  // phase strip
+  const bandY=B+14, bandH=18+8*fz;
+  for(let i=0;i<S.hist.length-1;i++){ const h=S.hist[i], n=S.hist[i+1]; const col=C[{G1:'g1',S:'s',G2:'g2',M:'m'}[BIG[h[3]]]]; g.fillStyle=col; g.fillRect(X(h[0]),bandY,X(n[0])-X(h[0])+0.5,bandH); }
+  g.font=`700 ${18*fz}px ${MONO}`; g.fillStyle='#fff'; g.textAlign='center'; g.textBaseline='middle';
+  let start=0; for(let i=1;i<=S.hist.length;i++){ const prev=S.hist[i-1], cur=S.hist[i]; if(!cur||BIG[cur[3]]!==BIG[prev[3]]){ const xa=X(S.hist[start][0]), xb=X(prev[0]); if(xb-xa>28*fz) g.fillText(BIG[prev[3]],(xa+xb)/2,bandY+bandH/2+1); start=i; } }
+  // axes
+  g.strokeStyle=C.line; g.lineWidth=2; g.beginPath(); g.moveTo(L,T); g.lineTo(L,B); g.lineTo(Rt,B); g.stroke();
+  g.fillStyle=C.muted; g.font=`${20*fz}px ${MONO}`; g.textAlign='right'; g.textBaseline='middle';
+  for(const v of [0,0.5,1]){ g.fillText(v===0?'low':v===1?'high':'',L-10,Y(v)); g.strokeStyle=C.line; g.lineWidth=1; g.globalAlpha=.6; g.beginPath(); g.moveTo(L,Y(v)); g.lineTo(Rt,Y(v)); g.stroke(); g.globalAlpha=1; }
+  g.textAlign='center'; g.textBaseline='top'; g.fillText('time (last 60 seconds) →',(L+Rt)/2,bandY+bandH+10);
+  // threshold
+  g.setLineDash([10,8]); g.strokeStyle=C.muted; g.lineWidth=2; g.beginPath(); g.moveTo(L,Y(THR)); g.lineTo(Rt,Y(THR)); g.stroke(); g.setLineDash([]);
+  const line=(idx,col,w)=>{ g.strokeStyle=col; g.lineWidth=w; g.lineJoin='round'; g.beginPath(); let first=true; for(const h of S.hist){ const v=idx==='cdk'?CDK:h[idx]; const x=X(h[0]), y=Y(v); if(first){ g.moveTo(x,y); first=false; } else g.lineTo(x,y); } g.stroke(); };
+  line('cdk',C.cdk,4); line(1,C.cyclin,5); line(2,C.mpf,5);
+}
+
+// ---------- readouts ----------
+function updateUI(){
+  $('speedOut').textContent=SPEEDS[speedIdx]+'×';
+  $('play').textContent=playing?'❚❚ Pause':'▶ Play'; $('play').setAttribute('aria-pressed',playing?'true':'false');
+  $('modeAuto').setAttribute('aria-pressed',cond.mode==='auto'?'true':'false'); $('modeHand').setAttribute('aria-pressed',cond.mode==='hand'?'true':'false');
+  const auto=cond.mode==='auto';
+  $('cycLbl').textContent=auto?'Cyclin production':'Cyclin level';
+  $('cycOut').textContent=$('cyc').value+'%';
+  $('cycNote').textContent=auto?'How fast the cell makes cyclin. The cell destroys cyclin at the end of mitosis.':'You set the cyclin level directly. Raise it to enter mitosis; lower it to finish.';
+  $('phaseOut').textContent=NAME[S.phase];
+  const A=mpf(); const set=(b,v,val)=>{ $(b).style.width=Math.round(val*100)+'%'; $(v).textContent=Math.round(val*100)+'%'; };
+  set('bCdk','vCdk',CDK); set('bCyc','vCyc',S.C); set('bMpf','vMpf',A);
+}
+$('play').onclick=()=>{ playing=!playing; updateUI(); };
+$('reset').onclick=()=>{ reset(); updateUI(); drawGraph(); };
+$('slower').onclick=()=>{ speedIdx=Math.max(0,speedIdx-1); updateUI(); };
+$('faster').onclick=()=>{ speedIdx=Math.min(SPEEDS.length-1,speedIdx+1); updateUI(); };
+function setMode(m){ cond.mode=m; const s=$('cyc');
+  if(m==='auto'){ s.max=150; s.value=Math.round(cond.prod*100); }
+  else { s.max=100; s.value=Math.round(S.C*20)*5; cond.level=+s.value/100; }
+  updateUI(); }
+$('modeAuto').onclick=()=>setMode('auto'); $('modeHand').onclick=()=>setMode('hand');
+$('cyc').oninput=e=>{ const v=+e.target.value/100; if(cond.mode==='auto') cond.prod=v; else cond.level=v; updateUI(); };
+$('inhib').onchange=e=>{ cond.inhib=e.target.checked; };
+$('block').onchange=e=>{ cond.block=e.target.checked; };
+
+// ---------- hover ----------
+const tip=$('tip');
+// ---------- dragging the dial ----------
+let dragging=false, wasPlaying=true;
+const toStage=e=>{ const r=cv.getBoundingClientRect(); return [(e.clientX-r.left)/r.width*LW,(e.clientY-r.top)/r.height*LH]; };
+const onDial=(x,y)=>Math.hypot(x-WHEEL.x,y-WHEEL.y)<WHEEL.r+16;
+function scrubTo(x,y){
+  let q=(Math.atan2(y-WHEEL.y,x-WHEEL.x)+Math.PI/2)/(Math.PI*2); q=((q%1)+1)%1;
+  const [ph,pt]=phaseAt(q); S.phase=ph; S.pt=pt; S.fromDiv=false;
+  const typ=typicalAt(q);
+  if(cond.mode==='auto'){ S.C=typ[1]; S.apc=typ[2]; }
+  else { S.C=cond.level; }
+}
+cv.addEventListener('pointerdown',e=>{ const [x,y]=toStage(e); if(!onDial(x,y)) return;
+  dragging=true; wasPlaying=playing; playing=false; cv.setPointerCapture(e.pointerId); scrubTo(x,y); tip.hidden=true; e.preventDefault(); });
+cv.addEventListener('pointerup',e=>{ if(!dragging) return; dragging=false; playing=wasPlaying; try{ cv.releasePointerCapture(e.pointerId); }catch(_){} updateUI(); });
+cv.addEventListener('pointercancel',()=>{ if(dragging){ dragging=false; playing=wasPlaying; } });
+cv.addEventListener('pointermove',e=>{
+  const [x,y]=toStage(e), r=cv.getBoundingClientRect();
+  if(dragging){ scrubTo(x,y); for(let k=0;k<6;k++) stepMols(0.05); return; }
+  cv.style.cursor=onDial(x,y)?'grab':'default';
+  let t=null;
+  const sc=sceneNow();
+  for(const c of sc.cents){ if(Math.hypot(c[0]-x,c[1]-y)<12){ t='Centrosome (the black dots: a pair of centrioles). It organizes the spindle fibers. It is copied before mitosis, and the two centrosomes move to opposite ends of the cell.'; break; } }
+  if(!t) for(const ch of sc.chroms){ if(Math.hypot(ch.x-x,ch.y-y)<16){
+    t=ch.s>0.5?'Duplicated chromosome: two identical sister chromatids joined at the centromere (the dark dot).'
+      :'Chromosome: one long DNA molecule (a single chromatid). The dark dot is its centromere.'; break; } }
+  if(!t&&MOL.a>0.2){
+    for(const c of S.cycs){ if(c.cdk) continue; const [mx,my]=molXY(c); if(Math.hypot(mx-x,my-y)<11){ t='Cyclin: its level rises during interphase. It is destroyed at the end of mitosis.'; break; } }
+    if(!t) for(const k of S.cdks){ const [mx,my]=molXY(k); if(Math.hypot(mx-x,my-y)<14){
+      t=k.job?(k.job.t==='env'?'Active MPF breaking down the nuclear envelope.':'Active MPF at a centrosome, helping build spindle fibers.')
+        :k.cyc?(mpf()>0.35?'Active MPF: cyclin bound to Cdk. Binding changed Cdk’s shape. Active MPF pushes the cell into mitosis.':'Cyclin bound to Cdk (MPF). There isn’t enough cyclin yet to switch MPF on.')
+        :'Cdk (cyclin-dependent kinase): always present. Its open shape changes when cyclin binds.'; break; } }
+  }
+  if(!t&&Math.hypot(x-CX,y-CY)<74&&BIG[S.phase]!=='M') t='Nucleus. It holds the 4 chromosomes. In S phase each one is copied into two sister chromatids.';
+  if(!t&&Math.hypot(x-CX,y-CY)<140&&sc.fib&&sc.fib.a*(sc.fib.grow??1)>0.3) t='Spindle fibers: they run from the centrosomes to the centromeres and pull the chromosomes.';
+  if(!t){ tip.hidden=true; return; }
+  tip.textContent=t; tip.hidden=false; const px=e.clientX-r.left, py=e.clientY-r.top;
+  void r;
+  tip.style.left=Math.min(r.width-290,Math.max(4,px+14))+'px'; tip.style.top=Math.max(4,py-56)+'px';
+});
+cv.addEventListener('pointerleave',()=>tip.hidden=true);
+
+// ---------- loop ----------
+let last=performance.now(), uiT=0;
+function frame(now){
+  const raw=Math.min(0.05,(now-last)/1000); last=now;
+  if(playing){ let d=raw*SPEEDS[speedIdx]; while(d>0){ const h=Math.min(0.03,d); step(h); d-=h; } }
+  draw(); uiT+=raw; if(uiT>0.15){ uiT=0; updateUI(); drawGraph(); }
+  requestAnimationFrame(frame);
+}
+function themeChanged(){ readColors(); drawGraph(); }
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',themeChanged);
+new MutationObserver(themeChanged).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+new ResizeObserver(resize).observe(cv);
+readColors(); resize(); reset(); recordTypical(); updateUI();
+requestAnimationFrame(frame);
+window.__cc={get S(){return S;}, cond, mpf, step(sec){ for(let t=0;t<sec;t+=0.03) step(0.03); draw(); updateUI(); drawGraph(); },
+  set(id,v){ const el=$(id); el.value=v; el.dispatchEvent(new Event('input')); }};
+})();
+</script>

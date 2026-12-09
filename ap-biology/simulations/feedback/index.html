@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Feedback Loops</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+.site-nav{--sn-ink:var(--ink,var(--text-main,var(--head,#17202A)));--sn-muted:var(--muted,var(--text-muted,var(--mute,#566271)));--sn-line:var(--line,var(--border-color,#D5DBE2));--sn-accent:var(--accent,var(--primary,var(--a,#2550C0)));
+  display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;width:100%;box-sizing:border-box;margin:0 auto 14px;padding:0 0 10px;border-bottom:1px solid var(--sn-line);font-family:"JetBrains Mono",Consolas,monospace;font-size:.8rem;letter-spacing:.04em;text-align:left}
+.site-nav a{color:var(--sn-muted);text-decoration:none;padding:4px 2px;border-bottom:2px solid transparent}
+.site-nav a:hover{color:var(--sn-ink)}
+.site-nav a[aria-current="page"]{color:var(--sn-ink);border-bottom-color:var(--sn-accent)}
+.site-nav .site-brand{font-weight:600;color:var(--sn-ink);text-transform:uppercase;letter-spacing:.08em}
+.site-nav .site-links,.site-nav .site-sub{display:flex;gap:16px;flex-wrap:wrap}
+.site-nav .site-sub{flex-basis:100%;font-size:.76rem}
+.site-nav a:focus-visible{outline:3px solid var(--sn-accent);outline-offset:2px}
+</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cpath d=%27M12 3h8M13 3v9L6 26a2 2 0 0 0 2 3h16a2 2 0 0 0 2-3l-7-14V3%27 fill=%27none%27 stroke=%27%232550C0%27 stroke-width=%272.5%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27M9 21h14l3 5a2 2 0 0 1-2 3H8a2 2 0 0 1-2-3z%27 fill=%27%232550C0%27/%3E%3C/svg%3E">
+<style>
+/* Layout: lab bench, matching the other AP Bio sims. Tabs pick one of four body systems. The stage shows a human body
+   with the glands and organs for that system and hormones flowing through the blood (left), and the levels the body
+   controls (right). When homeostasis is disturbed, a guided highlight walks through gland → hormone → response.
+   There are deliberately no loop diagrams or feedback labels: students build the loops themselves. */
+:root{
+  --bg:#F2F4F6; --surface:#FFFFFF; --field:#FBFCFD; --ink:#17202A; --muted:#566271; --line:#D5DBE2;
+  --accent:#2550C0; --accent-soft:#E8EEFC; --info-bg:#EEF1F5; --bad:#AE3427; --ok:#1C7347; --warn:#9A6410;
+  --stage:#F7F9FB; --card:#FFFFFF; --spot:#E6A400;
+  /* body and organs */
+  --body:#E3E8EF; --body-edge:#B4BFCC; --artery:#D0574D; --vein:#5E7FC4;
+  --brain:#E8A9B6; --gland:#7A4FC4; --heart:#C8423A; --stomach:#E39C86; --panc:#E0B45E; --kidney:#9E3B36; --gut:#E9A39A;
+  --muscle:#C9645A; --thyroid:#C65F7A; --liver:#8C4A3A;
+  /* particles and scene */
+  --adh:#7A4FC4; --water:#3D8BC4; --salt:#8A96A6; --alc:#B0569E; --ins:#1F9C8E; --glg:#E07B28; --glu:#D9A22C;
+  --trh:#C2508F; --tsh:#6B5BD6; --t34:#34985A; --chem:#E2B007; --plt:#8E6BC9; --rbc:#C8423A;
+  --vessel:#F3C7BC; --vwall:#D9805A; --fibrin:#B89F62; --urine:#E8C547; --band:#DCEFE3;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10151B; --surface:#18202A; --field:#121920; --ink:#E5EAF0; --muted:#9AA6B3; --line:#2B3644;
+  --accent:#8AA8FF; --accent-soft:#1E2A47; --info-bg:#1D2631; --bad:#F2897C; --ok:#62C792; --warn:#E7B85A;
+  --stage:#141B22; --card:#1B242F; --spot:#F5C518;
+  --body:#25303D; --body-edge:#3E4C5E; --artery:#E0605A; --vein:#7D9CF5;
+  --brain:#B9707F; --gland:#A986EE; --heart:#E0605A; --stomach:#C9806C; --panc:#D9AE5A; --kidney:#C2564F; --gut:#C98880;
+  --muscle:#D2766B; --thyroid:#D97A93; --liver:#B0705F;
+  --adh:#A986EE; --water:#6BB0E6; --salt:#A3AEBB; --alc:#D07CC0; --ins:#3FBFAE; --glg:#F0954A; --glu:#E7B85A;
+  --trh:#E070AA; --tsh:#8C80F0; --t34:#4CB571; --chem:#F2C94C; --plt:#A98BE0; --rbc:#E0605A;
+  --vessel:#4A2A27; --vwall:#D9805A; --fibrin:#D2BC82; --urine:#E7C95A; --band:#1E3428;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10151B; --surface:#18202A; --field:#121920; --ink:#E5EAF0; --muted:#9AA6B3; --line:#2B3644;
+  --accent:#8AA8FF; --accent-soft:#1E2A47; --info-bg:#1D2631; --bad:#F2897C; --ok:#62C792; --warn:#E7B85A;
+  --stage:#141B22; --card:#1B242F; --spot:#F5C518;
+  --body:#25303D; --body-edge:#3E4C5E; --artery:#E0605A; --vein:#7D9CF5;
+  --brain:#B9707F; --gland:#A986EE; --heart:#E0605A; --stomach:#C9806C; --panc:#D9AE5A; --kidney:#C2564F; --gut:#C98880;
+  --muscle:#D2766B; --thyroid:#D97A93; --liver:#B0705F;
+  --adh:#A986EE; --water:#6BB0E6; --salt:#A3AEBB; --alc:#D07CC0; --ins:#3FBFAE; --glg:#F0954A; --glu:#E7B85A;
+  --trh:#E070AA; --tsh:#8C80F0; --t34:#4CB571; --chem:#F2C94C; --plt:#A98BE0; --rbc:#E0605A;
+  --vessel:#4A2A27; --vwall:#D9805A; --fibrin:#D2BC82; --urine:#E7C95A; --band:#1E3428;
+  color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 32px}
+sub,sup{font-size:.72em;line-height:0}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.eyebrow{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(1.7rem,4vw,2.3rem);margin:0;letter-spacing:-.01em;line-height:1.05;text-wrap:balance}
+.sub{color:var(--muted);margin:4px 0 0;max-width:66ch}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media (max-width:700px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tabs button{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:11px 12px;cursor:pointer;font:inherit;text-align:left}
+.tabs button:hover{border-color:var(--ink)}
+.tabs button b{font-family:var(--f-display);font-weight:800;font-size:1.02rem;line-height:1.15}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+
+.main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:start}
+@media (max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.left{display:flex;flex-direction:column;gap:14px;min-width:0}
+.board{background:var(--surface);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.stage{position:relative;width:100%;aspect-ratio:1000/560;max-width:100%;background:var(--stage)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tip{position:absolute;pointer-events:none;max-width:290px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:.86rem;line-height:1.35;box-shadow:0 6px 18px rgba(0,0,0,.14)}
+.board-foot{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);font-size:.86rem;color:var(--muted)}
+.key{display:inline-flex;align-items:center;gap:6px}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block}
+.ring{width:14px;height:14px;border-radius:50%;flex:none;display:inline-block;border:3px solid var(--spot)}
+
+aside{display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+.card h2{font-family:var(--f-display);font-weight:600;font-size:.82rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px}
+.btn{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:8px 12px;cursor:pointer;font:inherit;font-weight:700;font-size:.92rem}
+.btn:hover{border-color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.primary{background:var(--ink);color:var(--surface);border-color:var(--ink);min-width:96px}
+.transport{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center}
+.speed{display:flex;flex-direction:column;align-items:center;font-variant-numeric:tabular-nums}
+.speed b{font-family:var(--f-display);font-size:1.5rem;line-height:1}
+.speed span{font-size:.74rem;color:var(--muted)}
+.trow{display:flex;gap:8px;margin-top:8px}
+.trow .btn{flex:1}
+.events{display:grid;grid-template-columns:1fr;gap:6px}
+.events button{border:1.5px solid var(--line);background:var(--field);color:var(--ink);border-radius:8px;padding:8px 10px;cursor:pointer;font:inherit;text-align:left;display:grid;grid-template-columns:1fr auto;gap:0 8px;align-items:center}
+.events button:hover{border-color:var(--ink)}
+.events button b{font-size:.95rem}
+.events button small{grid-column:1;color:var(--muted);font-size:.8rem;line-height:1.3}
+.events button .arrow{grid-row:span 2;grid-column:2;font-family:var(--f-mono);font-weight:600;font-size:.78rem;padding:2px 7px;border-radius:999px;background:var(--info-bg);color:var(--muted);white-space:nowrap}
+.events button.on,.events button.on:hover{border-color:var(--ink);background:var(--ink);color:var(--surface)}
+.events button.on small{color:var(--surface);opacity:.8}
+.events button.on .arrow{background:rgba(255,255,255,.18);color:var(--surface)}
+.guide{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:.86rem;color:var(--muted);cursor:pointer}
+.guide input{accent-color:var(--accent);width:16px;height:16px}
+.field{display:flex;flex-direction:column;gap:5px;margin-top:12px}
+.field:first-child{margin-top:0}
+.field label{font-size:.74rem;font-family:var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.field label output{font-family:var(--f-display);font-size:1.05rem;font-weight:800;color:var(--ink);letter-spacing:0;text-transform:none;font-variant-numeric:tabular-nums}
+.field select{font:inherit;font-weight:700;font-size:.95rem;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer;width:100%}
+.field select:hover{border-color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--accent);height:24px;cursor:pointer}
+.mini{font-size:.8rem;color:var(--muted);margin:6px 0 0}
+.levels{display:grid;grid-template-columns:auto 1fr auto;gap:8px 10px;align-items:center;font-variant-numeric:tabular-nums}
+.levels .nm{font-weight:700;font-size:.9rem;display:flex;align-items:center;gap:7px}
+.levels .v{font-family:var(--f-mono);font-size:.82rem;font-weight:600;min-width:4.6em;text-align:right}
+.bar{position:relative;height:14px;border-radius:6px;background:var(--info-bg);border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;transition:width .2s;opacity:.85}
+.bar s{position:absolute;top:0;bottom:0;border-left:2px solid var(--ok);border-right:2px solid var(--ok);background:rgba(28,115,71,.14);text-decoration:none}
+.bandkey{display:inline-block;width:18px;height:10px;vertical-align:middle;border-left:2px solid var(--ok);border-right:2px solid var(--ok);background:rgba(28,115,71,.14);margin-right:4px}
+.levels .v.out{color:var(--bad)}
+.sp{border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin-bottom:12px;background:var(--field);display:grid;gap:4px}
+.sp .row{display:flex;flex-direction:column;gap:1px}
+.sp .row span{color:var(--muted);font-family:var(--f-mono);font-size:.7rem;letter-spacing:.06em;text-transform:uppercase}
+.sp .row b{font-size:.98rem;font-variant-numeric:tabular-nums}
+.sp .now{border-top:1px dashed var(--line);padding-top:6px;margin-top:2px}
+.sp .now b.in{color:var(--ok)} .sp .now b.out{color:var(--bad)}
+.graph{width:100%;height:auto;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.84rem;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.legend .band{height:10px;width:16px;border-radius:2px;background:var(--band);border:1px solid var(--ok)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <nav class="site-nav" aria-label="Site"><a class="site-brand" href="/">Science Classes</a><span class="site-links"><a href="/ap-biology">AP Biology</a><a href="/chemistry">Chemistry</a></span><span class="site-sub"><a href="/ap-biology/simulations" aria-current="page">Simulations</a><a href="/ap-biology/study-hub">Study Hub</a><a href="/ap-biology#review">Review stations</a></span></nav>
+<header>
+    <p class="eyebrow">Unit 4 · Cell Communication · Homeostasis</p>
+    <h1>Feedback Loops</h1>
+    <p class="sub">Disturb homeostasis and watch what happens in the body. Track which gland responds, which hormone it releases, and what changes. Then build the feedback loop yourself.</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Body system">
+    <button role="tab" id="tab-adh" aria-selected="true"><b>ADH &amp; Water Balance</b></button>
+    <button role="tab" id="tab-glu" aria-selected="false"><b>Insulin &amp; Glucagon</b></button>
+    <button role="tab" id="tab-thy" aria-selected="false"><b>Thyroid: T<sub>3</sub> &amp; T<sub>4</sub></b></button>
+    <button role="tab" id="tab-clot" aria-selected="false"><b>Blood Clotting</b></button>
+  </nav>
+
+  <div class="main">
+    <div class="left">
+      <section class="board" aria-label="Homeostasis simulation">
+        <div class="stage" id="stage"><canvas id="cv" role="img" aria-label="A human body showing the glands and organs for this system, with hormones flowing through the blood, and gauges for the levels the body controls. Hover a part to see what it does."></canvas><div class="tip" id="tip" hidden></div></div>
+        <div class="board-foot" id="foot"></div>
+      </section>
+
+      <div class="card">
+        <h2 id="graphTitle">Over time</h2>
+        <canvas class="graph" id="graph" width="1200" height="380" role="img" aria-label="Graph of the controlled level and the hormone levels over the last 60 seconds."></canvas>
+        <div class="legend" id="graphLegend"></div>
+      </div>
+    </div>
+
+    <aside>
+      <div class="card">
+        <h2>Playback</h2>
+        <div class="transport">
+          <button class="btn" id="slower" type="button" aria-label="Slow down">◀◀ Slower</button>
+          <div class="speed"><b id="speedOut">1×</b><span>speed</span></div>
+          <button class="btn" id="faster" type="button" aria-label="Speed up">Faster ▶▶</button>
+        </div>
+        <div class="trow"><button class="btn primary" id="play" type="button" aria-pressed="true">❚❚ Pause</button><button class="btn" id="stepBtn" type="button" disabled>Step</button><button class="btn" id="reset" type="button">Reset</button></div>
+      </div>
+
+      <div class="card">
+        <h2 id="evTitle">Disturb homeostasis</h2>
+        <div class="events" id="events"></div>
+        <label class="guide"><input type="checkbox" id="guide" checked>Highlight each step (gland → hormone → response)</label>
+      </div>
+
+      <div class="card">
+        <h2>Hormone settings</h2>
+        <div id="settings"></div>
+      </div>
+
+      <div class="card">
+        <h2>Set point and levels</h2>
+        <div class="sp" id="setpoint"></div>
+        <div class="levels" id="levels"></div>
+        <p class="mini"><span class="bandkey"></span> normal range</p>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+
+// ---------- colors / helpers ----------
+const C={};
+const KEYS=['stage','card','spot','ink','muted','surface','line','accent','bad','ok','warn','info-bg','body','body-edge','artery','vein','brain','gland','heart','stomach','panc','kidney','gut','muscle','thyroid','liver',
+  'adh','water','salt','alc','ins','glg','glu','trh','tsh','t34','chem','plt','rbc','vessel','vwall','fibrin','urine','band'];
+function readColors(){ const cs=getComputedStyle(document.documentElement); for(const k of KEYS) C[k]=cs.getPropertyValue('--'+k).trim(); sprites.clear(); }
+function hexRGB(h){ const n=parseInt(h.slice(1),16); return [n>>16,n>>8&255,n&255]; }
+function mixHex(a,b,t){ const A=hexRGB(a),B=hexRGB(b); return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join(''); }
+const light=(h,t)=>mixHex(h,'#ffffff',t), dark=(h,t)=>mixHex(h,'#000000',t);
+const rgba=(h,a)=>{ const [r,g,b]=hexRGB(h); return `rgba(${r},${g},${b},${a})`; };
+const cv=$('cv'), ctx=cv.getContext('2d'), stageEl=$('stage');
+const sprites=new Map();
+function sprite(col){ let s=sprites.get(col); if(s) return s; s=document.createElement('canvas'); s.width=s.height=64; const g=s.getContext('2d');
+  const gr=g.createRadialGradient(23,20,3,32,32,31); gr.addColorStop(0,light(col,.5)); gr.addColorStop(.55,col); gr.addColorStop(1,dark(col,.32));
+  g.fillStyle=gr; g.beginPath(); g.arc(32,32,31,0,Math.PI*2); g.fill(); sprites.set(col,s); return s; }
+function ball(x,y,r,col){ ctx.drawImage(sprite(col),x-r,y-r,2*r,2*r); }
+function halo(x,y,r,col,a=.5){ const g=ctx.createRadialGradient(x,y,r*.2,x,y,r); g.addColorStop(0,rgba(col,a)); g.addColorStop(1,rgba(col,0)); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill(); }
+const FONT='"Atkinson Hyperlegible", "Segoe UI", sans-serif', MONO='"JetBrains Mono", Consolas, monospace', DISP='"Bricolage Grotesque", sans-serif';
+function txt(t,x,y,o={}){ ctx.font=`${o.w||700} ${o.size||13}px ${o.f||FONT}`; ctx.textAlign=o.align||'center'; ctx.textBaseline='middle';
+  if(o.halo){ ctx.lineWidth=4; ctx.strokeStyle=o.halo; ctx.lineJoin='round'; ctx.strokeText(t,x,y); } ctx.fillStyle=o.color||C.ink; ctx.fillText(t,x,y); }
+function rr(x,y,w,h,r){ ctx.beginPath(); ctx.roundRect(x,y,w,h,r); }
+function wrapLines(t,maxW,size,w=700){ ctx.font=`${w} ${size}px ${FONT}`; const words=t.split(' '), lines=[]; let cur='';
+  for(const wd of words){ const tt=cur?cur+' '+wd:wd; if(ctx.measureText(tt).width>maxW&&cur){ lines.push(cur); cur=wd; } else cur=tt; } if(cur) lines.push(cur); return lines; }
+function drop(x,y,col,s=1){ ctx.save(); ctx.translate(x,y); ctx.scale(s,s); ctx.beginPath(); ctx.moveTo(0,-7); ctx.quadraticCurveTo(6,1,0,5); ctx.quadraticCurveTo(-6,1,0,-7); ctx.fillStyle=col; ctx.fill(); ctx.restore(); }
+function spiky(x,y,r,col){ ctx.beginPath(); for(let k=0;k<=16;k++){ const a=k/16*Math.PI*2, rad=k%2?r*0.55:r*1.15; k?ctx.lineTo(x+Math.cos(a)*rad,y+Math.sin(a)*rad):ctx.moveTo(x+Math.cos(a)*rad,y+Math.sin(a)*rad); } ctx.closePath(); ctx.fillStyle=col; ctx.fill(); }
+
+// ---------- layout: wide (body left, levels right) or tall on phones (levels under the body) ----------
+let LW=1000, LH=560, K=1, PANEL={x:650,y:46,w:340,h:450}, CAPY=504, TALL=false;
+function resize(){
+  const w=stageEl.clientWidth||1000; TALL=w<640;
+  if(TALL){ LW=640; LH=1030; PANEL={x:150,y:522,w:340,h:400}; CAPY=930; } else { LW=1000; LH=560; PANEL={x:650,y:46,w:340,h:450}; CAPY=504; }
+  stageEl.style.aspectRatio=`${LW}/${LH}`;
+  const r=cv.getBoundingClientRect(), d=window.devicePixelRatio||1; cv.width=Math.max(1,Math.round(r.width*d)); cv.height=Math.max(1,Math.round(r.height*d)); K=cv.width/LW;
+}
+const fs=(n)=>Math.max(n,10.5*LW/Math.max(1,stageEl.clientWidth||LW));   // on-screen text never smaller than about 10.5 px
+
+// ---------- the body: organs (positions in the 640 × 500 body area) and blood routes ----------
+const ORG={
+  brain:{x:320,y:74,r:22}, hyp:{x:320,y:88,r:6}, pit:{x:320,y:98,r:5}, mouth:{x:320,y:110,r:6}, thy:{x:320,y:132,r:11},
+  heart:{x:306,y:178,r:13}, liver:{x:294,y:214,r:24}, stomach:{x:346,y:206,r:14}, panc:{x:334,y:234,r:16}, kid:{x:320,y:250,r:30},
+  gut:{x:320,y:276,r:22}, bladder:{x:320,y:306,r:11}, muscle:{x:293,y:384,r:30}, skin:{x:320,y:60,r:30}, cut:{x:228,y:290,r:12},
+  inject:{x:362,y:262,r:9}, body:{x:320,y:230,r:60}};
+// blood routes (polylines). Particles ride along these.
+const SEG={
+  'pit-heart':[[320,99],[315,112],[315,150],[311,168],[306,178]],
+  'heart-kidL':[[306,178],[326,188],[326,244],[306,250]],
+  'heart-kidR':[[306,178],[326,188],[326,244],[338,250]],
+  'kidL-bladder':[[303,258],[310,282],[318,300]], 'kidR-bladder':[[337,258],[330,282],[322,300]],
+  'kid-blood':[[306,246],[323,238],[323,200],[310,182]],
+  'gut-heart':[[320,272],[313,250],[313,200],[306,180]],
+  'mouth-gut':[[320,108],[320,142],[324,172],[340,198],[346,206],[334,236],[320,266]],
+  'gut-liver':[[320,272],[306,252],[296,226]],
+  'liver-heart':[[298,206],[304,192],[306,180]],
+  'heart-legL':[[306,178],[326,188],[326,300],[302,330],[293,372]],
+  'heart-legR':[[306,178],[326,188],[326,300],[344,330],[347,372]],
+  'heart-armL':[[306,178],[318,160],[262,160],[242,214]],
+  'heart-armR':[[306,178],[318,160],[378,160],[398,214]],
+  'heart-brain':[[306,178],[318,160],[322,130],[322,110],[320,92]],
+  'panc-liver':[[334,234],[318,228],[300,218]],
+  'panc-heart':[[334,234],[318,216],[312,192],[306,180]],
+  'hyp-pit':[[320,88],[328,92],[320,98]],
+  'pit-thy':[[320,99],[313,112],[313,124],[318,131]],
+  'thy-heart':[[320,134],[315,150],[310,168],[306,178]],
+  'heart-cut':[[306,178],[318,160],[262,160],[238,228],[229,286]],
+  'inject-heart':[[362,262],[340,250],[318,214],[306,180]],
+  'liver-blood':[[294,214],[304,196],[306,180],[326,190],[326,260]]};
+// water spreading out through the body: short curved paths from a kidney (or the gut) to spots all over the body
+const SPREAD_PTS=[[262,188],[378,188],[242,252],[398,252],[286,168],[354,168],[298,300],[342,300],[294,360],[346,360],[294,432],[346,432],[320,150],[278,226],[362,226],[234,294],[406,294]];
+const WK=[], WG=[];
+SPREAD_PTS.forEach(([x,y],i)=>{
+  for(const [kx,ky] of [[306,250],[338,250]]){ const key=`wk${i}_${kx}`; SEG[key]=[[kx,ky],[(kx+x)/2+(i%2?8:-8),(ky+y)/2+(i%3-1)*8],[x,y]]; WK.push([key]); }
+  const g=`wg${i}`; SEG[g]=[[320,268],[(320+x)/2+(i%2?10:-10),(268+y)/2],[x,y]]; WG.push(['mouth-gut',g]); });
+const segLen={};
+function routeLen(key){ if(segLen[key]) return segLen[key]; const P=SEG[key]; let L=[0]; for(let i=1;i<P.length;i++) L.push(L[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1])); return segLen[key]=L; }
+function routePt(keys,t){ // t ∈ [0,1] along several segments joined end to end
+  const lens=keys.map(k=>routeLen(k)), tot=lens.reduce((s,L)=>s+L[L.length-1],0); let d=t*tot;
+  for(let i=0;i<keys.length;i++){ const L=lens[i], len=L[L.length-1]; if(d<=len||i===keys.length-1){ const P=SEG[keys[i]]; d=Math.min(d,len); let j=1; while(j<L.length-1&&L[j]<d) j++; const f=(d-L[j-1])/Math.max(1e-6,L[j]-L[j-1]); return [lerp(P[j-1][0],P[j][0],f),lerp(P[j-1][1],P[j][1],f)]; } d-=len; }
+  return SEG[keys[0]][0]; }
+function routeTotal(keys){ return keys.reduce((s,k)=>{ const L=routeLen(k); return s+L[L.length-1]; },0); }
+
+// ---------- the four systems ----------
+const SYS={};
+const fmt0=v=>Math.round(v).toString(), pct=v=>Math.round(v*100)+'%';
+
+/* ===== ADH & water balance =====
+   osm = blood osmolarity (mOsm/L, normal ≈ 285–295). Osmoreceptors in the hypothalamus sense it; the posterior pituitary
+   releases ADH; ADH puts aquaporins in the kidney collecting ducts so more water is reabsorbed (less, darker urine).
+   Water in: drinking (thirst rises with osm). Water out: urine + breathing/skin. */
+SYS.adh={
+  name:'ADH & Water Balance',
+  conds:[{id:'normal',label:'Healthy',set:{adh:100}},{id:'di',label:'No ADH made (diabetes insipidus)',set:{adh:0}},{id:'siadh',label:'Too much ADH released (SIADH)',set:{adh:100}}],
+  sliders:[{id:'adh',label:'ADH release',min:0,max:200,step:10,val:100,note:'How strongly the posterior pituitary releases ADH when the blood is concentrated.'}],
+  events:[
+    {id:'salt',b:'Eat salty chips',s:'Salt enters the blood.',arrow:'osmolarity ↑',fn:S=>{ S.salt+=14; }},
+    {id:'water',b:'Drink a big glass of water',s:'Water dilutes the blood.',arrow:'osmolarity ↓',fn:S=>{ S.drink+=13; }},
+    {id:'sweat',b:'Exercise and sweat',s:'You lose water for a while.',arrow:'osmolarity ↑',fn:S=>{ S.sweat=12; }},
+    {id:'alcohol',b:'Drink alcohol',s:'Alcohol blocks ADH release for a while.',arrow:'ADH ↓',fn:S=>{ S.alco=14; }}],
+  init:()=>({osm:290,A:0.5,U:0.48,salt:0,drink:0,sweat:0,alco:0,thirst:1}),
+  step(S,dt,cfg){
+    if(S.salt>0){ const d=Math.min(S.salt,3.5*dt); S.osm+=d; S.salt-=d; }
+    if(S.drink>0){ const d=Math.min(S.drink,4.5*dt); S.osm-=d; S.drink-=d; }
+    S.sweat=Math.max(0,S.sweat-dt); S.alco=Math.max(0,S.alco-dt);
+    S.drive=clamp(0.5+(S.osm-290)/16,0,1.4);
+    const rel=cfg.cond==='siadh'?1.3:S.drive*cfg.adh/100*(S.alco>0?0.25:1);
+    S.A+=(rel-S.A)*Math.min(1,dt/1.0);
+    const Ae=clamp(S.A,0,1);
+    S.U=0.08+1.6*(1-Ae)**2;                                   // urine flow: less ADH → more urine
+    S.thirst=S.osm>=290?1+(S.osm-290)/12:Math.max(0.35,1+(S.osm-290)/35);
+    S.osm+=1.4*(S.U+0.3+(S.sweat>0?0.9:0)-0.78*S.thirst)*dt; // water out − water in
+    S.osm=clamp(S.osm,255,340);
+  },
+  organs:[
+    {k:'hyp',lab:'Hypothalamus',side:'L',lx:288,ly:86,act:S=>clamp(Math.abs(S.osm-290)/8,0,1),tip:'Hypothalamus: osmoreceptors here sense how concentrated the blood is.'},
+    {k:'pit',lab:'Posterior pituitary',side:'R',lx:352,ly:102,act:S=>clamp(S.A/1,0,1),tip:'Posterior pituitary: releases ADH (antidiuretic hormone) into the blood.'},
+    {k:'kid',lab:'Kidneys',side:'L',lx:288,ly:250,act:S=>clamp(Math.abs(S.A-0.5)*2.5,0,1),tip:'Kidneys: ADH makes them insert aquaporins (water channels), so more water goes back into the blood instead of into the urine.'}],
+  flows:[
+    {id:'adh',col:'adh',lab:'ADH',routes:[['pit-heart','heart-kidL'],['pit-heart','heart-kidR']],rate:S=>S.A*5,r:4.5},
+    {id:'wback',col:'water',lab:'water',routes:WK,rate:S=>(1.68-S.U)*3,shape:'drop',fade:true},
+    {id:'salt',col:'salt',lab:'salt',routes:[['gut-heart']],rate:S=>S.salt>0?7:0,r:3},
+    {id:'drink',col:'water',lab:'water',routes:WG,rate:S=>S.drink>0?7:0,shape:'drop',fade:true},
+    {id:'alc',col:'alc',lab:'alcohol',routes:[['mouth-gut','gut-heart','heart-brain']],rate:S=>S.alco>8?4:0,r:3.5}],
+  tours:{
+    salt:[{tgt:'-',t:'Salt from the chips is absorbed into the blood. Blood osmolarity rises: the blood is more concentrated.'},
+      {tgt:'hyp',t:'Osmoreceptors in the hypothalamus detect the more concentrated blood.'},
+      {tgt:'pit',t:(S,c)=>c.cond==='di'||c.adh===0?'The posterior pituitary can’t release ADH (no ADH is made).':'The posterior pituitary releases more ADH into the blood.'},
+      {tgt:'f:adh',t:'ADH travels through the bloodstream to the kidneys.'},
+      {tgt:'kid',t:(S,c)=>c.cond==='di'||c.adh===0?'Without ADH, the kidneys can’t reabsorb extra water.':'The kidneys reabsorb more water back into the blood.',hold:4}],
+    water:[{tgt:'-',t:'Water is absorbed into the blood. Blood osmolarity falls: the blood is more dilute.'},
+      {tgt:'hyp',t:'Osmoreceptors in the hypothalamus detect the more dilute blood.'},
+      {tgt:'pit',t:(S,c)=>c.cond==='siadh'?'The posterior pituitary keeps releasing ADH anyway (SIADH).':'The posterior pituitary releases less ADH.'},
+      {tgt:'f:adh',t:'Less ADH travels to the kidneys.'},{tgt:'kid',t:'The kidneys reabsorb less water.',hold:4}],
+    sweat:[{tgt:'-',t:'Sweating removes water from the blood. Blood osmolarity rises: the blood is more concentrated.'},
+      {tgt:'hyp',t:'Osmoreceptors in the hypothalamus detect the more concentrated blood.'},{tgt:'pit',t:'The posterior pituitary releases more ADH.'},
+      {tgt:'f:adh',t:'ADH travels through the bloodstream to the kidneys.'},{tgt:'kid',t:'The kidneys reabsorb more water back into the blood.',hold:4}],
+    alcohol:[{tgt:'f:alc',t:'Alcohol is absorbed and carried in the blood to the brain.'},{tgt:'pit',t:'Alcohol blocks ADH release from the posterior pituitary.'},
+      {tgt:'f:adh',t:'Much less ADH reaches the kidneys.'},{tgt:'kid',t:'The kidneys reabsorb less water.',hold:4}]},
+  // during the highlighted steps, only one kind of molecule moves at a time (one list per step)
+  show:{salt:[['salt'],['salt'],['adh'],['adh'],['wback']], water:[['drink'],['drink'],['adh'],['adh'],['wback']],
+    sweat:[[],[],['adh'],['adh'],['wback']], alcohol:[['alc'],['alc'],['adh'],['wback']]},
+  gauge:{label:'Blood osmolarity',unit:'mOsm/L',min:255,max:325,band:[285,295],val:S=>S.osm,dp:0},
+  series:[{k:'osm',label:'Blood osmolarity',col:'ink',min:255,max:325,band:[285,295],main:true},{k:'A',label:'ADH',col:'adh',min:0,max:1.4}],
+  // levels: [name, color, bar fraction, value text, normal band (as bar fractions)]
+  levels:S=>[['Blood osmolarity','ink',(S.osm-255)/70,fmt0(S.osm),[30/70,40/70]],['ADH','adh',S.A/1.3,pct(S.A),[0.3,0.47]],['Urine output','urine',S.U/1.7,(S.U/0.48*1.5).toFixed(1)+' L/d',[0.2,0.38]],['Thirst','water',(S.thirst-0.35)/2.2,S.thirst>1.3?'high':S.thirst<0.75?'low':'normal',[0.22,0.37]]],
+  setpoint:{name:'Blood osmolarity',lo:285,hi:295,unit:'mOsm/L',val:S=>S.osm},
+  homeo:S=>clamp((Math.abs(S.osm-290)-5)/10,0,1),
+  foot:[['adh','ADH'],['water','water'],['salt','salt'],['alc','alcohol']],
+  status(S,cfg){
+    if(cfg.cond==='di') return 'Diabetes insipidus: no ADH is released. Lots of pale urine; the blood stays concentrated, and you feel very thirsty.';
+    if(cfg.cond==='siadh') return 'SIADH: ADH is released even when the blood is dilute. The kidneys keep too much water and the blood becomes too dilute.';
+    if(S.alco>0) return 'Alcohol is blocking ADH release.';
+    if(S.osm>294) return 'Blood osmolarity is above normal.';
+    if(S.osm<286) return 'Blood osmolarity is below normal.';
+    return 'Blood osmolarity is normal. Use a button to disturb it, then track what each organ does.';
+  },
+  right(S){ drawGauge(this.gauge,S);
+    const P=PANEL, x=P.x+215, y=P.y+150, w=90, h=150, L=S.U/0.48*1.5, fill=clamp(L/5,0.04,1), conc=clamp(0.5+(0.48-S.U)/0.8,0,1);   // 0.5 = normal (urine flow at the set point); higher = darker, more concentrated
+    txt('Urine',x+w/2,y-38,{size:fs(14),w:800,f:DISP}); txt(`${L.toFixed(1)} L/day`,x+w/2,y-18,{size:fs(13),f:MONO,color:C.muted});
+    ctx.save(); rr(x,y,w,h,[4,4,14,14]); ctx.clip(); ctx.fillStyle=rgba(C.surface,.6); ctx.fillRect(x,y,w,h);
+    const col=mixHex(light(C.urine,.7),dark(C.urine,.35),conc); ctx.fillStyle=col; ctx.fillRect(x,y+h*(1-fill),w,h*fill); ctx.restore();
+    ctx.lineWidth=3; ctx.strokeStyle=C.muted; rr(x,y,w,h,[4,4,14,14]); ctx.stroke();
+    txt(conc>0.72?'dark, concentrated':conc<0.28?'pale, dilute':'normal',x+w/2,y+h+18,{size:fs(12),color:C.muted});
+  },
+  p2:()=>({x:PANEL.x+200,y:PANEL.y+100,w:120,h:270}),
+  rightTip(S,x,y){ const P=PANEL; if(x>P.x+205&&x<P.x+315&&y>P.y+110&&y<P.y+320) return 'Urine collected in a day: how much, and how concentrated (darker = more concentrated).'; return null; },
+  effects(S){ if(S.sweat>0) for(const [x,y] of [[300,62],[340,60],[232,230],[408,230],[276,170],[364,170]]){ const k=(simT*1.3+x)%1; drop(x,y+k*14,C.water,0.8); } }
+};
+
+/* ===== Insulin & glucagon =====
+   G = blood glucose (mg/dL). β cells release insulin when G is high; insulin makes body cells take in glucose and the liver
+   store it as glycogen. α cells release glucagon when G is low; glucagon makes the liver break glycogen down and release glucose. */
+SYS.glu={
+  name:'Insulin & Glucagon',
+  conds:[{id:'normal',label:'Healthy',set:{ins:100,glg:100,sens:100}},{id:'t1',label:'Type 1 diabetes (no insulin made)',set:{ins:0,glg:100,sens:100}},{id:'t2',label:'Type 2 diabetes (insulin resistance)',set:{ins:90,glg:100,sens:15}}],
+  sliders:[{id:'ins',label:'Insulin release (β cells)',min:0,max:200,step:10,val:100},{id:'glg',label:'Glucagon release (α cells)',min:0,max:200,step:10,val:100},
+    {id:'sens',label:'Cells’ response to insulin',min:0,max:100,step:5,val:100,note:'Type 2 diabetes: insulin is made, but body cells barely respond to it.'}],
+  events:[
+    {id:'meal',b:'Eat a meal',s:'Glucose is absorbed from the gut for a while.',arrow:'glucose ↑',fn:S=>{ S.meal+=70; }},
+    {id:'exercise',b:'Exercise',s:'Muscles use extra glucose for a while.',arrow:'glucose ↓',fn:S=>{ S.ex=14; }},
+    {id:'shot',b:'Insulin injection',s:'Adds insulin from outside the body (treats type 1).',arrow:'insulin ↑',fn:S=>{ S.Ix+=0.9; S.shotT=4; }}],
+  init:()=>({G:90,I:0.25,Gn:0.25,Ix:0,meal:0,ex:0,gly:0.6,inUrine:false,liver:2,uptake:2,shotT:0}),
+  step(S,dt,cfg){
+    let meal=0; if(S.meal>0){ meal=Math.min(S.meal,7*dt); S.meal-=meal; meal/=dt; }
+    S.ex=Math.max(0,S.ex-dt); S.shotT=Math.max(0,S.shotT-dt);
+    const secI=cfg.ins/100*clamp((S.G-70)/80,0,1.6);
+    S.I+=(secI-S.I)*Math.min(1,dt/1.5); S.Ix-=S.Ix*Math.min(1,dt/10);
+    const gT=cfg.glg/100*clamp((100-S.G)/40,0,1);
+    S.Gn+=(gT-S.Gn)*Math.min(1,dt/1.5);
+    const Ie=(S.I+S.Ix)*cfg.sens/100;
+    let liver=2+3*S.Gn-3*Ie;                          // + releases glucose, − stores it as glycogen
+    if(S.gly<=0) liver=Math.min(liver,1.6);          // glycogen used up: only a little glucose made from other sources
+    liver=clamp(liver,-2.5,6);
+    const uptake=(S.G/90)*(0.6+5.6*Ie)+(S.ex>0?1.6*(S.G/90):0);
+    const renal=S.G>180?0.02*(S.G-180):0; S.inUrine=S.G>180;
+    S.liver=liver; S.uptake=uptake;
+    S.gly=clamp(S.gly-(liver-2)*0.015*dt,0,1);       // the resting output (2) is balanced by meals over a day; above it the store runs down, below it fills up
+    S.G=clamp(S.G+(meal+liver-uptake-renal)*dt*1.4,25,420);
+  },
+  organs:[
+    {k:'panc',lab:'Pancreas (α and β cells)',side:'R',lx:356,ly:240,act:S=>clamp(Math.max(S.I/0.7,S.Gn/0.6),0,1),tip:'Pancreas: islet cells sense blood glucose. β cells release insulin; α cells release glucagon.'},
+    {k:'liver',lab:'Liver',side:'L',lx:264,ly:214,act:S=>clamp(Math.abs(S.liver-2)/2,0,1),tip:'Liver: stores glucose as glycogen, or breaks glycogen down and releases glucose into the blood.'},
+    {k:'muscle',lab:'Muscle and fat cells',side:'L',lx:268,ly:384,act:S=>clamp((S.uptake-2)/3,0,1),tip:'Muscle and fat cells: take glucose out of the blood (insulin makes them put more glucose transporters in their membranes).'},
+    {k:'inject',lab:'Injection site',side:'R',lx:376,ly:276,act:S=>S.shotT>0?1:0,tip:'An insulin injection goes under the skin and is absorbed into the blood.',only:S=>S.shotT>0}],
+  flows:[
+    {id:'gmeal',col:'glu',lab:'glucose',routes:[['gut-liver','liver-heart']],rate:S=>S.meal>0?7:0,r:3.5},
+    {id:'gup',col:'glu',lab:'glucose',routes:[['heart-legL'],['heart-legR'],['heart-armL'],['heart-armR']],rate:S=>clamp((S.uptake-1)*2.5,0,9),r:3.5},
+    {id:'gliver',col:'glu',lab:'glucose',routes:[['liver-blood']],rate:S=>clamp((S.liver-1.8)*2.5,0,8),r:3.5},
+    {id:'ins',col:'ins',lab:'insulin',routes:[['panc-liver'],['panc-heart','heart-legL'],['panc-heart','heart-legR'],['panc-heart','heart-armR']],rate:S=>S.I*7,r:4.5},
+    {id:'shot',col:'ins',lab:'insulin',routes:[['inject-heart','heart-legL'],['inject-heart','heart-armL']],rate:S=>S.Ix*5,r:4.5},
+    {id:'glg',col:'glg',lab:'glucagon',routes:[['panc-liver']],rate:S=>S.Gn*7,r:4.5}],
+  tours:{
+    meal:[{tgt:'-',t:'Food is digested and glucose is absorbed into the blood. Blood glucose rises.'},
+      {tgt:'panc',t:(S,c)=>c.ins===0?'The β cells in the pancreas are destroyed, so no insulin is released.':'β cells in the pancreas detect the high glucose and release insulin.'},
+      {tgt:'f:ins',t:(S,c)=>c.ins===0?'No insulin travels in the blood.':'Insulin travels through the blood to the liver, muscles and fat.'},
+      {tgt:'liver',t:'The liver takes in glucose and stores it as glycogen.'},
+      {tgt:'muscle',t:(S,c)=>c.sens<50?'Muscle and fat cells barely respond to insulin, so they take in little glucose.':'Muscle and fat cells take in glucose from the blood.',hold:4}],
+    exercise:[{tgt:'muscle',t:'Working muscles take in extra glucose from the blood. Blood glucose falls.'},
+      {tgt:'panc',t:'α cells in the pancreas detect the low glucose and release glucagon.'},{tgt:'f:glg',t:'Glucagon travels through the blood to the liver.'},
+      {tgt:'liver',t:'The liver breaks down glycogen and releases glucose into the blood.',hold:4}],
+    shot:[{tgt:'inject',t:'Insulin is injected under the skin.'},{tgt:'f:shot',t:'It is absorbed into the blood and carried to the liver and muscles.'},
+      {tgt:'muscle',t:'Muscle and fat cells take in glucose.'},{tgt:'liver',t:'The liver stores glucose as glycogen.',hold:4}]},
+  show:{meal:[['gmeal'],['ins'],['ins'],['gmeal'],['gup']], exercise:[['gup'],['glg'],['glg'],['gliver']], shot:[['shot'],['shot'],['gup'],['shot']]},
+  gauge:{label:'Blood glucose',unit:'mg/dL',min:40,max:320,band:[70,110],val:S=>S.G,dp:0,mark:[180,'kidney limit']},
+  series:[{k:'G',label:'Blood glucose',col:'ink',min:40,max:320,band:[70,110],main:true},{k:'I',label:'Insulin',col:'ins',min:0,max:1.6,fn:S=>S.I+S.Ix},{k:'Gn',label:'Glucagon',col:'glg',min:0,max:1}],
+  levels:S=>[['Blood glucose','ink',(S.G-40)/280,fmt0(S.G)+' mg/dL',[30/280,70/280]],['Insulin','ins',(S.I+S.Ix)/1.4,((S.I+S.Ix)/0.25*10).toFixed(0)+' µU/mL',[0.11,0.27]],['Glucagon','glg',S.Gn/1,(S.Gn/0.25*60).toFixed(0)+' pg/mL',[0.12,0.38]],['Liver glycogen','liver',S.gly,pct(S.gly),[0.4,0.85]]],
+  setpoint:{name:'Blood glucose',lo:70,hi:110,unit:'mg/dL',val:S=>S.G},
+  homeo:S=>clamp(Math.max(70-S.G,S.G-110,0)/30,0,1),
+  foot:[['glu','glucose'],['ins','insulin'],['glg','glucagon']],
+  status(S,cfg){
+    if(cfg.ins===0&&S.G>140) return 'Type 1 diabetes: no insulin is made. Glucose stays high, and above 180 mg/dL some spills into the urine. Try an insulin injection.';
+    if(cfg.sens<50&&S.G>120) return 'Type 2 diabetes: insulin is made, but cells barely respond to it. Glucose stays high and falls slowly.';
+    if(S.G>110) return 'Blood glucose is above normal.';
+    if(S.G<75) return 'Blood glucose is below normal.';
+    return 'Blood glucose is normal. Eat a meal or exercise, then track what each organ does.';
+  },
+  right(S){ drawGauge(this.gauge,S);
+    const P=PANEL, x=P.x+200, y=P.y+120;
+    txt('Liver glycogen',x+60,y-20,{size:fs(14),w:800,f:DISP});
+    ctx.save(); ctx.beginPath(); ctx.moveTo(x,y+30); ctx.bezierCurveTo(x+10,y-4,x+110,y-6,x+126,y+18); ctx.bezierCurveTo(x+130,y+50,x+70,y+92,x+30,y+86); ctx.bezierCurveTo(x+6,y+80,x-6,y+56,x,y+30); ctx.closePath();
+    const g=ctx.createLinearGradient(x,y,x+120,y+90); g.addColorStop(0,light(C.liver,.25)); g.addColorStop(1,C.liver); ctx.fillStyle=g; ctx.fill(); ctx.clip();
+    const n=Math.round(S.gly*26); for(let k=0;k<n;k++){ const gx=x+16+(k%7)*15+((k/7|0)%2)*7, gy=y+20+(k/7|0)*15; ball(gx,gy,4.5,light(C.glu,.2)); } ctx.restore();
+    txt(S.liver<1.4?'storing glucose':S.liver>2.6?'releasing extra glucose':'steady',x+62,y+106,{size:fs(12),color:C.muted});
+    const fy=y+150; rr(x-6,fy,140,54,10); ctx.fillStyle=S.inUrine?rgba(C.bad,.14):rgba(C.muted,.08); ctx.fill(); ctx.lineWidth=1.5; ctx.strokeStyle=S.inUrine?C.bad:C.line; ctx.stroke();
+    txt('Glucose in urine?',x+64,fy+17,{size:fs(12),color:C.muted}); txt(S.inUrine?'YES (above 180)':'no',x+64,fy+37,{size:fs(15),w:800,color:S.inUrine?C.bad:C.ink});
+  },
+  p2:()=>({x:PANEL.x+186,y:PANEL.y+88,w:150,h:150}),
+  rightTip(S,x,y){ const P=PANEL; if(x>P.x+190&&x<P.x+340&&y>P.y+90&&y<P.y+240) return 'Liver glycogen: the liver’s store of glucose.';
+    if(x>P.x+190&&x<P.x+340&&y>P.y+265&&y<P.y+330) return 'Above about 180 mg/dL the kidneys can’t reabsorb all the glucose, so some is lost in the urine.'; return null; },
+  effects(S){ if(S.ex>0) for(const k of [0,1]){ halo(k?347:293,384,40,C.muscle,0.35); }
+    if(S.shotT>0){ const {x,y}=ORG.inject; ctx.strokeStyle=C.muted; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(x+4,y-4); ctx.lineTo(x+26,y-26); ctx.stroke(); ctx.fillStyle=C.muted; rr(x+22,y-38,10,18,3); ctx.fill(); } }
+};
+
+/* ===== Thyroid: T3 & T4 =====
+   Hypothalamus → TRH → anterior pituitary → TSH → thyroid → T3/T4 → body cells raise metabolic rate.
+   T3/T4 in the blood also reach the hypothalamus and pituitary and slow TRH and TSH release. T = T3/T4 relative to normal (1.0). */
+SYS.thy={
+  name:'Thyroid: T₃ & T₄',
+  conds:[{id:'normal',label:'Healthy',set:{trh:100,tsh:100,t34:100}},{id:'hypo',label:'Hypothyroidism (e.g. not enough iodine)',set:{trh:100,tsh:100,t34:30}},{id:'graves',label:'Hyperthyroidism (Graves’ disease)',set:{trh:100,tsh:100,t34:100}}],
+  sliders:[{id:'trh',label:'TRH release (hypothalamus)',min:0,max:200,step:10,val:100},{id:'tsh',label:'TSH release (pituitary)',min:0,max:200,step:10,val:100},
+    {id:'t34',label:'T₃/T₄ made by the thyroid',min:0,max:200,step:10,val:100,note:'The thyroid needs iodine to make T₃ and T₄.'}],
+  events:[
+    {id:'cold',b:'Go out in the cold',s:'The body loses heat for a while.',arrow:'temperature ↓',fn:S=>{ S.cold=16; }},
+    {id:'pill',b:'Take a thyroid hormone pill',s:'Adds T₃/T₄ from outside the body.',arrow:'T₃/T₄ ↑',fn:S=>{ S.Tx+=0.8; S.pillT=5; }}],
+  init:()=>({TRH:1,TSH:1,T:1,Tx:0,cold:0,size:1,pillT:0}),
+  step(S,dt,cfg){
+    S.cold=Math.max(0,S.cold-dt); S.pillT=Math.max(0,S.pillT-dt); S.Tx-=S.Tx*Math.min(1,dt/12);
+    const Tt=S.T+S.Tx, inh=clamp(2-Tt,0,2);              // T3/T4 slow the hypothalamus and the pituitary
+    const trhT=cfg.trh/100*(1+0.7*(S.cold>0?1:0))*inh;
+    S.TRH+=(trhT-S.TRH)*Math.min(1,dt/1.0);
+    const tshT=cfg.tsh/100*S.TRH*inh;
+    S.TSH+=(tshT-S.TSH)*Math.min(1,dt/1.5);
+    const tT=cfg.t34/100*S.TSH+(cfg.cond==='graves'?1.2:0);   // Graves’: antibodies switch the thyroid on like TSH does
+    S.T+=(tT-S.T)*Math.min(1,dt/4);
+    S.size+=(Math.max(S.TSH,cfg.cond==='graves'?1.8:0)-S.size)*Math.min(1,dt/25);   // goiter: the gland grows when it’s over-stimulated
+  },
+  organs:[
+    {k:'hyp',lab:'Hypothalamus',side:'L',lx:288,ly:86,act:S=>clamp(Math.abs(S.TRH-1)*2,0,1),tip:'Hypothalamus: releases TRH (thyrotropin-releasing hormone). It also senses body temperature and T₃/T₄ in the blood.'},
+    {k:'pit',lab:'Anterior pituitary',side:'R',lx:352,ly:102,act:S=>clamp(Math.abs(S.TSH-1)*2,0,1),tip:'Anterior pituitary: TRH makes it release TSH (thyroid-stimulating hormone).'},
+    {k:'thy',lab:'Thyroid gland',side:'L',lx:300,ly:134,act:S=>clamp(Math.abs(S.T-1)*2,0,1),tip:'Thyroid gland: TSH makes it release T₃ and T₄. It needs iodine to make them.'},
+    {k:'body',lab:'Body cells',side:'R',lx:424,ly:252,act:S=>clamp(Math.abs(S.T+S.Tx-1)*2,0,1),tip:'Body cells everywhere: T₃/T₄ raise their metabolic rate (more heat, faster heart rate).'}],
+  flows:[
+    {id:'trh',col:'trh',lab:'TRH',routes:[['hyp-pit']],rate:S=>S.TRH*3,r:3.5},
+    {id:'tsh',col:'tsh',lab:'TSH',routes:[['pit-thy']],rate:S=>S.TSH*3,r:4},
+    {id:'t34',col:'t34',lab:'T₃/T₄',routes:[['thy-heart','heart-armL'],['thy-heart','heart-armR'],['thy-heart','heart-legL'],['thy-heart','heart-legR'],['thy-heart','heart-brain'],['thy-heart','heart-kidR']],rate:S=>(S.T+S.Tx)*5,r:4},
+    {id:'pill',col:'t34',lab:'T₃/T₄',routes:[['mouth-gut','gut-heart']],rate:S=>S.pillT>0?4:0,r:4}],
+  tours:{
+    cold:[{tgt:'hyp',t:'The body is cold. The hypothalamus senses the drop in temperature and releases more TRH.'},
+      {tgt:'f:trh',t:'TRH travels a short way to the anterior pituitary.'},{tgt:'pit',t:'The anterior pituitary releases more TSH.'},
+      {tgt:'f:tsh',t:'TSH travels through the blood to the thyroid.'},{tgt:'thy',t:'The thyroid releases more T₃ and T₄.'},
+      {tgt:'f:t34',t:'T₃/T₄ travel to cells all over the body, including back to the brain.'},{tgt:'body',t:'Body cells raise their metabolic rate and make more heat.',hold:4}],
+    pill:[{tgt:'f:pill',t:'The pill’s T₃/T₄ is absorbed into the blood.'},{tgt:'f:t34',t:'T₃/T₄ travel to the body cells and to the brain.'},
+      {tgt:'hyp',t:'The hypothalamus releases less TRH.'},{tgt:'pit',t:'The anterior pituitary releases less TSH.'},{tgt:'thy',t:'With less TSH, the thyroid makes less T₃/T₄ of its own.',hold:4}]},
+  show:{cold:[['trh'],['trh'],['tsh'],['tsh'],['t34'],['t34'],['t34']], pill:[['pill'],['t34'],['trh'],['tsh'],['t34']]},
+  gauge:{label:'Metabolic rate',unit:'% of normal',min:40,max:200,band:[85,115],val:S=>100*(0.5+0.5*(S.T+S.Tx)),dp:0},
+  series:[{k:'T',label:'T₃/T₄',col:'t34',min:0,max:2.6,band:[0.85,1.15],main:true,fn:S=>S.T+S.Tx},{k:'TSH',label:'TSH',col:'tsh',min:0,max:2.6},{k:'TRH',label:'TRH',col:'trh',min:0,max:2.6}],
+  levels:S=>[['T₃/T₄','t34',(S.T+S.Tx)/2.5,((S.T+S.Tx)*100).toFixed(0)+'%',[0.34,0.46]],['TSH','tsh',S.TSH/2.5,(S.TSH*100).toFixed(0)+'%',[0.32,0.48]],['TRH','trh',S.TRH/2.5,(S.TRH*100).toFixed(0)+'%',[0.32,0.48]],
+    ['Heart rate','rbc',(S.T+S.Tx)/2.5,Math.round(72*(0.65+0.35*(S.T+S.Tx)))+' bpm',[0.34,0.46]]],
+  setpoint:{name:'Metabolic rate',lo:85,hi:115,unit:'% of normal',val:S=>100*(0.5+0.5*(S.T+S.Tx))},
+  homeo:S=>{ const m=100*(0.5+0.5*(S.T+S.Tx)); return Math.max(clamp(Math.max(85-m,m-115,0)/20,0,1),S.cold>0?0.5:0); },   // being cold is also out of balance
+  foot:[['trh','TRH'],['tsh','TSH'],['t34','T₃/T₄']],
+  status(S,cfg){
+    if(cfg.cond==='hypo') return 'Hypothyroidism: the thyroid can’t make enough T₃/T₄.';
+    if(cfg.cond==='graves') return 'Graves’ disease: antibodies switch on the thyroid the way TSH does.';
+    if(S.cold>0) return 'The body is cold.';
+    return 'T₃/T₄ and metabolic rate are normal. Go out in the cold or take a pill, then track each gland and hormone.';
+  },
+  right(S){ drawGauge(this.gauge,S);
+    const P=PANEL, x=P.x+262, y=P.y+150, s=clamp(0.75+0.35*S.size,0.8,1.6);
+    txt('Thyroid gland',x,y-62,{size:fs(14),w:800,f:DISP});
+    ctx.save(); ctx.translate(x,y); ctx.scale(s,s);
+    for(const sd of [-1,1]){ const g=ctx.createRadialGradient(sd*22-6,-8,3,sd*22,4,40); g.addColorStop(0,light(C.thyroid,.35)); g.addColorStop(1,C.thyroid); ctx.fillStyle=g; ctx.beginPath(); ctx.ellipse(sd*24,4,20,36,sd*0.25,0,Math.PI*2); ctx.fill(); }
+    ctx.fillStyle=C.thyroid; rr(-14,6,28,16,8); ctx.fill(); ctx.restore();
+    txt(S.size>1.4?'enlarged: goiter':'normal size',x,y+80,{size:fs(12),color:S.size>1.4?C.bad:C.muted});
+    const T=S.T+S.Tx; txt(`Heart rate ${Math.round(72*(0.65+0.35*T))} bpm`,x,y+130,{size:fs(13),f:MONO}); txt(`Body temp ${(37+0.5*(T-1)-(S.cold>0?0.3:0)).toFixed(1)} °C`,x,y+152,{size:fs(13),f:MONO});
+  },
+  p2:()=>({x:PANEL.x+196,y:PANEL.y+70,w:134,h:180}),
+  rightTip(S,x,y){ const P=PANEL; if(x>P.x+200&&x<P.x+330&&y>P.y+80&&y<P.y+240) return 'The thyroid gland in the neck. When it is stimulated for a long time it grows: a goiter.'; return null; },
+  effects(S){ // cold frost, and the thyroid on the body (it grows with a goiter)
+    if(S.cold>0){ ctx.strokeStyle=rgba(C.water,.8); ctx.lineWidth=2; for(const [x,y] of [[284,60],[356,60],[226,240],[414,240],[286,440],[354,440]]){ for(let k=0;k<3;k++){ const a=k*Math.PI/3; ctx.beginPath(); ctx.moveTo(x-Math.cos(a)*7,y-Math.sin(a)*7); ctx.lineTo(x+Math.cos(a)*7,y+Math.sin(a)*7); ctx.stroke(); } } }
+    // the thyroid on the body grows with a goiter
+    const s=clamp(0.8+0.35*(S.size-1),0.8,1.6); drawThyroidSmall(s); }
+};
+
+/* ===== Blood clotting =====
+   A cut exposes collagen. Platelets stick and activate; activated platelets release chemicals (ADP, thromboxane) and help make
+   thrombin, which activate MORE platelets and make more thrombin. Thrombin turns fibrinogen into fibrin; once the fibrin +
+   platelet plug seals the cut, collagen is covered and the process stops. */
+SYS.clot={
+  name:'Blood Clotting',
+  conds:[{id:'normal',label:'Healthy',set:{plt:100,fac:100,sig:100}},{id:'hemo',label:'Hemophilia (missing a clotting factor)',set:{plt:100,fac:12,sig:100}},
+    {id:'lowplt',label:'Low platelet count',set:{plt:20,fac:100,sig:100}},{id:'aspirin',label:'Taking aspirin (blocks platelet signal)',set:{plt:100,fac:100,sig:30}}],
+  sliders:[{id:'plt',label:'Platelet count',min:0,max:150,step:10,val:100},{id:'fac',label:'Clotting factors (thrombin)',min:0,max:150,step:10,val:100},
+    {id:'sig',label:'Platelet chemical signal',min:0,max:150,step:10,val:100,note:'Activated platelets release chemicals (ADP, thromboxane) that activate more platelets. Aspirin blocks thromboxane.'}],
+  events:[
+    {id:'small',b:'Small cut',s:'A blood vessel in the arm is damaged.',arrow:'start',fn:S=>startCut(S,1)},
+    {id:'large',b:'Large cut',s:'A bigger tear takes more clot to seal.',arrow:'start',fn:S=>startCut(S,2)}],
+  init:()=>({cut:false,size:1,P:0,S:0,F:0,W:0,lost:0,t:0,sealedAt:null,bleed:0,dP:0,dF:0}),
+  step(S,dt,cfg){
+    if(!S.cut){ S.bleed=0; S.dP=0; S.dF=0; S.S=Math.max(0,S.S-S.S*0.4*dt); return; }
+    S.t+=dt;
+    const plt=cfg.plt/100, fac=cfg.fac/100, sig=cfg.sig/100, open=S.W>0;
+    const E=open?1:0;                                                     // exposed collagen
+    const cap=Math.min(1,plt);                                            // can't activate more platelets than there are
+    const dP=plt*(0.03*E+0.75*S.S*sig)*Math.max(0,1-S.P/Math.max(cap,0.01))*(open?1:0.05);   // platelets activated (by collagen, then by the chemicals)
+    const dS=(0.4*S.P*sig+fac*0.35*S.S)*(1-S.S/3)*(open?1:0)-0.12*S.S;   // chemicals/thrombin: made by activated platelets and by thrombin itself
+    const dF=fac*0.1*S.S*(0.3+S.P);                                       // fibrin mesh
+    S.P=clamp(S.P+dP*dt,0,1); S.S=clamp(S.S+dS*dt,0,3); S.F+=dF*dt;
+    S.dP=dP; S.dF=dF;
+    S.W=Math.max(0,1-S.F/S.size);
+    if(S.W===0&&S.sealedAt===null) S.sealedAt=S.t;
+    S.bleed=S.W*S.size*(1-0.85*S.P);   // the more platelets plug the cut, the less blood gets out (fibrin then seals it completely)
+    S.lost=Math.min(2000,S.lost+S.bleed*dt*12);
+  },
+  organs:[
+    {k:'cut',lab:'Cut blood vessel',side:'L',lx:208,ly:290,act:S=>S.cut&&S.W>0?1:0,tip:'A cut in a blood vessel in the forearm. The close-up on the right shows inside the vessel.'}],
+  flows:[{id:'plt',col:'plt',lab:'platelets',routes:[['heart-cut']],rate:(S,c)=>S.cut&&S.W>0?3*c.plt/100:c.plt/100,r:3.5}],
+  tours:{small:clotTour(), large:clotTour()},
+  series:[{k:'P',label:'Activated platelets',col:'plt',min:0,max:1,main:true},{k:'S',label:'Clotting chemicals',col:'chem',min:0,max:3},{k:'bleed',label:'Bleeding rate',col:'rbc',min:0,max:2.1}],
+  levels:S=>[['Activated platelets','plt',S.P,pct(S.P)],['Clotting chemicals','chem',S.S/3,(S.S/3*100).toFixed(0)+'%'],['Cut sealed','ok',S.cut?1-S.W:0,S.cut?pct(1-S.W):'—'],['Blood lost','rbc',S.lost/600,Math.round(S.lost)+' mL']],
+  // normal state here: an intact (or sealed) vessel with no bleeding
+  setpoint:{name:'Bleeding',text:'none (vessel intact)',now:S=>!S.cut?['none','in']:S.W===0?['stopped (cut sealed)','in']:[S.bleed>1?'fast':S.bleed>0.4?'moderate':'slow','out']},
+  homeo:S=>S.cut&&S.W>0?clamp(0.4+S.bleed*0.4,0,1):0,
+  foot:[['plt','platelet'],['chem','clotting chemical'],['fibrin','fibrin'],['rbc','red blood cell']],
+  status(S,cfg){
+    if(!S.cut) return 'Press “Small cut” or “Large cut” to damage a blood vessel in the arm.';
+    if(S.W===0) return `The cut is sealed (${S.sealedAt.toFixed(1)} s). Bleeding has stopped. Look at what the activated platelets and chemicals do now.`;
+    if(S.t>25&&S.P<0.3) return 'Very few platelets are activating, so the cut keeps bleeding.';
+    return 'The cut is bleeding.';
+  },
+  right(S,cfg){ drawVessel(S,cfg); },
+  p2:()=>({x:PANEL.x+4,y:PANEL.y+120,w:PANEL.w-8,h:200}),
+  rightTip(S,x,y){ const P=PANEL; if(x>P.x&&x<P.x+P.w&&y>P.y+40&&y<P.y+330){
+      if(Math.abs(x-(P.x+P.w/2))<50&&y<P.y+170) return 'The cut in the vessel wall. Red blood cells escape through it. Activated platelets (spiky) pile up here, held together by fibrin threads, and release chemical signals (yellow).';
+      return 'Inside the blood vessel: red blood cells and platelets flow through it. Resting platelets are smooth discs; platelets that meet the chemical signals turn spiky and move to the cut.'; } return null; },
+  effects(S){ if(!S.cut) return; const {x,y}=ORG.cut;
+    ctx.strokeStyle=C.bad; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(x-9,y-5); ctx.lineTo(x+9,y+5); ctx.stroke();
+    if(S.P>0.05){ for(let k=0;k<Math.round(S.P*7);k++) spiky(x-6+(k%4)*4,y-3+(k/4|0)*5,3,C.plt); }
+    if(S.bleed>0.02) for(let k=0;k<3;k++){ const f=(simT*0.9+k/3)%1; drop(x-14-f*8,y+6+f*36,C.rbc,0.9*(1-f*0.4)); } }
+};
+function clotTour(){ return [
+  {tgt:'cut',t:'A blood vessel in the arm is cut. Blood leaks out, and collagen in the vessel wall is exposed.'},
+  {tgt:'-',t:'Platelets passing by stick to the exposed collagen and become activated (spiky).'},
+  {tgt:'-',t:'Activated platelets release chemicals into the blood.'},
+  {tgt:'-',t:'The chemicals activate more platelets, which release more chemicals…',until:S=>S.P>0.85||S.W===0,max:30},
+  {tgt:'-',t:'Thrombin turns fibrinogen into fibrin threads, which hold the platelets together in a plug.',until:S=>S.W===0,max:60},
+  {tgt:'cut',t:'The cut is sealed and the bleeding stops. Collagen is no longer exposed.',hold:4}]; }
+function startCut(S,size){ Object.assign(S,SYS.clot.init(),{cut:true,size,W:1}); clotScene.reset(); }
+
+// ---------- state ----------
+let sysId='adh', S=null, cfg={};
+const cfgs={};
+let playing=true, speedIdx=2; const SPEEDS=[0.25,0.5,1,2,4];
+let parts=[], hist=[], histT=0, simT=0, tour=null, guideOn=true, offBal=0, pressed=false, pressedT=0;
+function releasePressed(){ pressed=false; for(const o of document.querySelectorAll('#events button')){ o.classList.remove('on'); o.setAttribute('aria-pressed','false'); } }
+const accs={};
+function sys(){ return SYS[sysId]; }
+function defaultCfg(s){ const c={cond:s.conds[0].id}; for(const sl of s.sliders) c[sl.id]=sl.val; return c; }
+function resetSystem(){ S=sys().init(); parts=[]; offBal=0; pressed=false; hist=[]; histT=0; simT=0; tour=null; for(const f of sys().flows) accs[f.id]=Math.random(); if(sysId==='clot') clotScene.reset(); }
+
+// ---------- guided highlight ("tour"): one step at a time, gland → hormone → response ----------
+const STEP_T=2.6, SLOW=0.3;
+function startTour(id){ const steps=sys().tours[id]; if(!steps||!guideOn){ tour=null; return; } tour={id,steps,i:0,t:0}; }
+// which molecules are drawn right now: during highlighted steps, only that step's kind; otherwise all of them
+function shownFlows(){ if(!tour) return null; const L=sys().show&&sys().show[tour.id]; if(L&&L[tour.i]) return L[tour.i];
+  const st=tour.steps[tour.i]; return st.tgt.startsWith('f:')?[st.tgt.slice(2)]:null; }
+function stepTour(dt){
+  if(!tour) return; tour.t+=dt; const st=tour.steps[tour.i]; const minT=st.hold||STEP_T;
+  const ok=tour.t>=minT&&(!st.until||st.until(S)||tour.t>=(st.max||30));
+  if(ok){ tour.i++; tour.t=0; if(tour.i>=tour.steps.length) tour=null; }
+}
+function tourText(){ if(!tour) return null; const st=tour.steps[tour.i]; return typeof st.t==='function'?st.t(S,cfg):st.t; }
+
+// ---------- step ----------
+function step(dt){
+  simT+=dt;
+  sys().step(S,dt,cfg);
+  for(const f of sys().flows){ const r=f.rate(S,cfg); accs[f.id]=(accs[f.id]||0)+r*dt;
+    while(accs[f.id]>=1){ accs[f.id]-=1; const route=f.routes[Math.floor(Math.random()*f.routes.length)]; parts.push({f,route,t:0,v:70/routeTotal(route)*rnd(0.85,1.15),o:rnd(-2.5,2.5)}); } }
+  for(const p of parts) p.t+=p.v*dt; parts=parts.filter(p=>p.t<1);
+  if(parts.length>300) parts.splice(0,parts.length-300);
+  if(sysId==='clot') clotScene.step(dt,S,cfg);
+  offBal+=(sys().homeo(S)-offBal)*Math.min(1,dt*2);
+  // the pressed event tile lets go once the body is back in homeostasis (and any highlighted steps are done)
+  if(pressed){ pressedT+=dt; if(pressedT>3&&!tour&&offBal<0.02) releasePressed(); }
+  histT+=dt; if(histT>=0.2){ histT=0; const row={t:simT}; for(const s of sys().series) row[s.k]=s.fn?s.fn(S):S[s.k]; hist.push(row); while(hist.length&&hist[0].t<simT-60) hist.shift(); }
+}
+
+// ---------- drawing the body ----------
+function bodyPath(){ // silhouette for clipping (head, neck, torso, arms, legs)
+  ctx.beginPath(); ctx.ellipse(320,84,27,33,0,0,Math.PI*2);
+  ctx.rect(306,110,28,30);
+  ctx.moveTo(258,146); ctx.quadraticCurveTo(320,134,382,146); ctx.quadraticCurveTo(394,150,392,170); ctx.lineTo(376,300); ctx.quadraticCurveTo(372,326,360,330); ctx.lineTo(280,330); ctx.quadraticCurveTo(268,326,264,300); ctx.lineTo(248,170); ctx.quadraticCurveTo(246,150,258,146); ctx.closePath();
+  for(const sd of [-1,1]){ const ax=sd<0?256:384; ctx.moveTo(ax,150); ctx.lineTo(ax+sd*34,162); ctx.lineTo(ax+sd*44,310); ctx.lineTo(ax+sd*22,312); ctx.lineTo(ax+sd*8,190); ctx.closePath(); }
+  for(const sd of [-1,1]){ const lx=sd<0?272:322; ctx.rect(lx,320,46,175); }
+}
+function drawBody(){
+  // the whole body darkens when "body cells" is the highlighted step
+  // out of homeostasis → the whole body darkens (more the farther from the set point); it fades back as balance returns
+  let BC=dark(C.body,(isDarkTheme()?0.55:0.38)*offBal);
+  if(SPOT==='body') BC=deep(BC,isDarkTheme()?0.5:0.22+0.06*Math.sin(simT*6));
+  ctx.save();
+  ctx.fillStyle=BC; ctx.strokeStyle=C['body-edge']; ctx.lineWidth=3;
+  // arms and legs (outline first, then fill)
+  const limb=(pts,w)=>{ for(const [col,ww] of [[C['body-edge'],w+5],[BC,w]]){ ctx.strokeStyle=col; ctx.lineWidth=ww; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.beginPath(); pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.stroke(); } };
+  limb([[268,160],[240,230],[228,306]],30); limb([[372,160],[400,230],[412,306]],30);
+  limb([[296,320],[294,410],[294,486]],40); limb([[344,320],[346,410],[346,486]],40);
+  // torso
+  ctx.beginPath(); ctx.moveTo(258,146); ctx.quadraticCurveTo(320,134,382,146); ctx.quadraticCurveTo(396,152,392,176); ctx.lineTo(376,300); ctx.quadraticCurveTo(372,330,350,334); ctx.lineTo(290,334); ctx.quadraticCurveTo(268,330,264,300); ctx.lineTo(248,176); ctx.quadraticCurveTo(244,152,258,146); ctx.closePath();
+  ctx.fillStyle=BC; ctx.strokeStyle=C['body-edge']; ctx.lineWidth=2.5; ctx.fill(); ctx.stroke();
+  // neck and head
+  ctx.fillStyle=BC; ctx.fillRect(307,108,26,34); ctx.beginPath(); ctx.moveTo(307,108); ctx.lineTo(307,140); ctx.moveTo(333,108); ctx.lineTo(333,140); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(320,82,27,33,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.restore();
+  // blood vessels: arteries (red) and veins (blue), faint
+  ctx.save(); ctx.globalAlpha=.32; ctx.lineWidth=2.2; ctx.lineCap='round'; ctx.lineJoin='round';
+  const vessel=(pts,col)=>{ ctx.strokeStyle=col; ctx.beginPath(); pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.stroke(); };
+  for(const k of ['heart-legL','heart-legR','heart-armL','heart-armR','heart-brain']) vessel(SEG[k],C.artery);
+  vessel([[306,180],[313,200],[313,300],[300,330],[296,480]],C.vein); vessel([[313,300],[340,330],[342,480]],C.vein);
+  vessel([[306,180],[312,160],[258,166],[234,240],[224,300]],C.vein); vessel([[312,160],[384,166],[406,240],[416,300]],C.vein); vessel([[312,160],[316,112],[318,96]],C.vein);
+  ctx.restore();
+}
+function drawThyroidSmall(s=1){ const {x,y}=ORG.thy, on=SPOT==='thy', col=deep(C.thyroid,shade('thy')); ctx.save(); ctx.translate(x,y); ctx.scale(s*(on?1.2:1),s*(on?1.2:1));
+  for(const sd of [-1,1]){ ctx.fillStyle=col; ctx.beginPath(); ctx.ellipse(sd*6,0,5,8,sd*0.25,0,Math.PI*2); ctx.fill(); if(on){ ctx.lineWidth=1.5; ctx.strokeStyle=C.ink; ctx.stroke(); } } ctx.fillRect(-4,1,8,4); ctx.restore(); }
+function bladderFill(f){ const {x,y}=ORG.bladder; ctx.save(); ctx.beginPath(); ctx.ellipse(x,y,12,10,0,0,Math.PI*2); ctx.clip(); const h=20*clamp(0.25+f*0.75,0,1); ctx.fillStyle=C.urine; ctx.fillRect(x-12,y+10-h,24,h); ctx.restore(); }
+// The highlighted organ (and, a little, any active one) is drawn darker, with an outline in the text color
+// (dark in light mode, light in dark mode) so it stands out in both themes.
+let SPOT=null;
+const isDarkTheme=()=>{ const [r,g,b]=hexRGB(C.stage); return r+g+b<300; };
+function shade(k){ const o=sys().organs.find(q=>q.k===k); const a=o?clamp(o.act(S,cfg),0,1):0;
+  return SPOT===k?0.5+0.12*Math.sin(simT*6):0.18*a; }
+function deep(col,d){ return dark(col,d); }
+function drawOrgans(){
+  // only the organs and glands this system uses
+  const used=new Set(sys().organs.map(o=>o.k)), has=k=>used.has(k);
+  const sh=(f)=>{ ctx.save(); f(); ctx.restore(); };
+  const outline=(k)=>{ if(SPOT===k){ ctx.lineWidth=2.5; ctx.strokeStyle=C.ink; ctx.stroke(); } };
+  if(has('hyp')||has('pit')) sh(()=>{ const c=C.brain; const g=ctx.createRadialGradient(314,68,3,320,74,24); g.addColorStop(0,light(c,.3)); g.addColorStop(1,c); ctx.fillStyle=g; ctx.beginPath(); ctx.ellipse(320,74,22,15,0,0,Math.PI*2); ctx.fill(); ctx.strokeStyle=dark(c,.2); ctx.lineWidth=1; for(const dx of [-8,0,8]){ ctx.beginPath(); ctx.moveTo(320+dx,62); ctx.quadraticCurveTo(324+dx,74,318+dx,84); ctx.stroke(); } });
+  if(has('hyp')) sh(()=>{ const r=SPOT==='hyp'?7.5:5.5; ball(ORG.hyp.x,ORG.hyp.y,r,deep(C.gland,shade('hyp'))); if(SPOT==='hyp'){ ctx.beginPath(); ctx.arc(ORG.hyp.x,ORG.hyp.y,r,0,Math.PI*2); outline('hyp'); } });
+  if(has('pit')) sh(()=>{ const r=SPOT==='pit'?6.5:4.5; ball(ORG.pit.x,ORG.pit.y,r,deep(light(C.gland,.15),shade('pit'))); if(SPOT==='pit'){ ctx.beginPath(); ctx.arc(ORG.pit.x,ORG.pit.y,r,0,Math.PI*2); outline('pit'); } });
+  if(has('liver')) sh(()=>{ const c=deep(C.liver,shade('liver')); const g=ctx.createLinearGradient(270,200,318,230); g.addColorStop(0,light(c,.25)); g.addColorStop(1,c); ctx.fillStyle=g; ctx.beginPath(); ctx.moveTo(268,208); ctx.bezierCurveTo(274,194,316,194,322,204); ctx.bezierCurveTo(322,216,300,232,284,230); ctx.bezierCurveTo(270,228,266,218,268,208); ctx.fill(); outline('liver'); });
+  if(has('panc')) sh(()=>{ ctx.fillStyle=deep(C.panc,shade('panc')); ctx.beginPath(); ctx.ellipse(334,234,18,5.5,-0.15,0,Math.PI*2); ctx.fill(); outline('panc'); });
+  if(has('kid')) sh(()=>{ for(const sd of [-1,1]){ ctx.fillStyle=deep(C.kidney,shade('kid')); ctx.beginPath(); ctx.ellipse(320+sd*18,250,7.5,12,sd*0.2,0,Math.PI*2); ctx.fill(); outline('kid'); } });
+  if(has('muscle')) sh(()=>{ const c=deep(C.muscle,shade('muscle')), a=SPOT==='muscle'?0.9:0.55;
+    for(const x of [295,345]){ ctx.fillStyle=rgba(c,a); ctx.beginPath(); ctx.ellipse(x,384,13,36,0,0,Math.PI*2); ctx.fill(); outline('muscle'); }
+    for(const [x,r] of [[244,0.35],[396,-0.35]]){ ctx.fillStyle=rgba(c,a*0.85); ctx.beginPath(); ctx.ellipse(x,214,9,26,r,0,Math.PI*2); ctx.fill(); outline('muscle'); } });
+}
+// name labels right beside each organ (no leader lines); the highlighted one gets a filled outline
+function organLabels(){
+  for(const o of sys().organs){ if(o.only&&!o.only(S)&&SPOT!==o.k) continue; const L=o.side==='L', lx=o.lx, f=fs(13), on=SPOT===o.k;
+    if(on){ ctx.font=`800 ${f}px ${FONT}`; const w=ctx.measureText(o.lab).width+14; rr(L?lx-w:lx,o.ly-f*0.8,w,f*1.6,f*0.8); ctx.fillStyle=C.spot; ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle=dark(C.spot,.35); ctx.stroke(); }
+    txt(o.lab,L?lx-7:lx+7,o.ly,{size:f,w:on?800:700,color:on?'#1a1300':C.ink,align:L?'right':'left',halo:on?null:C.stage}); }
+}
+function drawParticles(spotF){
+  const only=shownFlows();
+  for(const p of parts){ if(only&&!only.includes(p.f.id)) continue; const [x0,y0]=routePt(p.route,p.t), col=C[p.f.col], on=spotF===p.f.id, a=p.f.fade?Math.min(1,p.t*10,(1-p.t)*2.5):Math.min(1,Math.min(p.t,1-p.t)*10);   // spreading water fades out gradually as it disperses
+    const x=x0+p.o, y=y0; ctx.globalAlpha=a;
+    if(on) halo(x,y,12,C.spot,0.55);
+    const r=(p.f.r||4)*(on?1.5:1);
+    if(p.f.shape==='drop') drop(x,y,col,on?1.3:0.9); else ball(x,y,r,col);
+    ctx.globalAlpha=1; }
+}
+// spotlight ring + dimming for the current highlighted step
+function spotlight(){
+  const st=tour?tour.steps[tour.i]:null; if(!st) return {k:null,f:null};
+  const pulse=0.5+0.5*Math.sin(simT*6);
+  if(st.tgt.startsWith('f:')){ // a hormone: label it next to one of its particles
+    const id=st.tgt.slice(2), p=parts.find(q=>q.f.id===id&&q.t>0.25&&q.t<0.75)||parts.find(q=>q.f.id===id);
+    const f=sys().flows.find(q=>q.id===id);
+    if(p&&f){ const [x,y]=routePt(p.route,p.t), fz=fs(13); ctx.font=`800 ${fz}px ${FONT}`; const w=ctx.measureText(f.lab).width+14;
+      rr(x+12,y-fz*1.9,w,fz*1.6,fz*0.8); ctx.fillStyle=C[f.col]; ctx.fill(); txt(f.lab,x+12+w/2,y-fz*1.1,{size:fz,w:800,color:'#fff'}); }
+    return {k:null,f:id}; }
+  // organs are highlighted by drawing them darker (see drawOrgans). Nothing else is boxed: students decide what to look at.
+  return {k:ORG[st.tgt]?st.tgt:null,f:null};
+}
+// a vertical gauge with the normal range shaded
+function drawGauge(g,S){
+  const P=PANEL, x=P.x+40, y=P.y+70, h=P.h-130, w=46, v=g.val(S), Y=val=>y+h-(clamp(val,g.min,g.max)-g.min)/(g.max-g.min)*h;
+  txt(g.label,x+w/2+40,P.y+22,{size:fs(15),w:800,f:DISP,align:'center'}); txt(g.unit,x+w/2+40,P.y+42,{size:fs(12),color:C.muted});
+  rr(x,y,w,h,10); ctx.fillStyle=C.card; ctx.fill(); ctx.lineWidth=1.5; ctx.strokeStyle=C.line; ctx.stroke();
+  ctx.fillStyle=C.band; ctx.fillRect(x+2,Y(g.band[1]),w-4,Y(g.band[0])-Y(g.band[1]));
+  ctx.strokeStyle=C.ok; ctx.lineWidth=1.5; ctx.setLineDash([4,3]); for(const b of g.band){ ctx.beginPath(); ctx.moveTo(x,Y(b)); ctx.lineTo(x+w,Y(b)); ctx.stroke(); } ctx.setLineDash([]);
+  txt('set point',x+w+8,(Y(g.band[0])+Y(g.band[1]))/2,{size:fs(11),color:C.ok,align:'left'});
+  if(g.mark){ ctx.strokeStyle=C.bad; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(x-6,Y(g.mark[0])); ctx.lineTo(x+w+6,Y(g.mark[0])); ctx.stroke(); txt(g.mark[1],x+w+8,Y(g.mark[0]),{size:fs(11),color:C.bad,align:'left'}); }
+  const span=g.max-g.min, stepV=span>200?50:span>100?25:span>40?10:5;
+  for(let t=Math.ceil(g.min/stepV)*stepV;t<=g.max;t+=stepV){ ctx.strokeStyle=C.muted; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(x-6,Y(t)); ctx.lineTo(x,Y(t)); ctx.stroke(); txt(String(t),x-9,Y(t),{size:fs(10.5),f:MONO,color:C.muted,align:'right'}); }
+  const inBand=v>=g.band[0]&&v<=g.band[1], col=inBand?C.ok:v>g.band[1]?C.bad:C.accent;
+  const gr=ctx.createLinearGradient(x,0,x+w,0); gr.addColorStop(0,light(col,.3)); gr.addColorStop(1,col);
+  ctx.save(); rr(x+8,Y(v),w-16,y+h-Y(v),6); ctx.fillStyle=gr; ctx.globalAlpha=.85; ctx.fill(); ctx.restore();
+  ctx.save(); ctx.translate(x-2,Y(v)); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-10,-6); ctx.lineTo(-10,6); ctx.closePath(); ctx.fillStyle=C.ink; ctx.fill(); ctx.restore();
+  txt(v.toFixed(g.dp),x+w/2,y+h+24,{size:fs(18),w:800,f:DISP,color:col});
+  txt(inBand?'within the set point':v>g.band[1]?'above the set point':'below the set point',x+w/2,y+h+46,{size:fs(12),color:C.muted});
+}
+
+// ---------- blood clotting close-up: a vessel with a cut, platelets piling up ----------
+// The close-up works in pixels around the cut: the vessel's inside is VW wide and VH tall, the cut sits at its top centre.
+const VW=328, VH=150;
+const plugPos=(s,gw)=>[s.a*(gw/2+8)*(0.4+0.6*s.d), -10+s.d*34+Math.abs(s.a)*6];   // where a stuck (activated) platelet sits, relative to the cut
+const clotScene={
+  rbc:[],plt:[],stuck:[],out:[],sig:[],fib:[],
+  reset(){ this.rbc=Array.from({length:16},()=>({x:rnd(0,1),y:rnd(0.15,0.85),r:rnd(0,6)})); this.plt=Array.from({length:14},()=>({x:rnd(0,1),y:rnd(0.1,0.9),act:false})); this.stuck=[]; this.out=[]; this.sig=[]; this.fib=[]; },
+  step(dt,S,cfg){
+    const speed=0.12*(1+S.bleed*0.3), gw=S.size===2?70:44, open=S.cut&&S.W>0;
+    for(const c of this.rbc){ c.x+=speed*dt*(0.8+0.4*Math.sin(c.r)); if(c.x>1.05) c.x-=1.1; }
+    // red blood cells escaping: pulled up from the flow, out through the gap in the wall, into the tissue (fewer as the plug fills the gap)
+    if(open&&Math.random()<S.bleed*dt*7){ const gap=gw*0.35*(1-0.7*S.P); this.out.push({x:rnd(-gap,gap),y:rnd(18,40),vx:rnd(-14,14),vy:rnd(-75,-50),spin:rnd(0,3)}); }
+    for(const o of this.out){ o.x+=o.vx*dt*(o.y<-12?2.2:0.6); o.y+=o.vy*dt; o.spin+=dt*2; }
+    this.out=this.out.filter(o=>o.y>-112);
+    // activated platelets in the plug send out chemical signals into the blood
+    if(open&&this.stuck.length){ const n=Math.min(1,this.stuck.length/6)*S.S*dt*9; let k=n; while(k>0){ if(Math.random()<Math.min(1,k)){ const s=this.stuck[Math.floor(Math.random()*this.stuck.length)], [px,py]=plugPos(s,gw), a=rnd(0.15,0.85)*Math.PI; this.sig.push({x:px,y:py+4,vx:Math.cos(a)*rnd(30,55),vy:Math.sin(a)*rnd(30,55),t:0}); } k-=1; } }
+    for(const g of this.sig){ g.x+=g.vx*dt; g.y+=g.vy*dt; g.t+=dt; } this.sig=this.sig.filter(g=>g.t<1.6); if(this.sig.length>60) this.sig.splice(0,this.sig.length-60);
+    // passing platelets that meet the signal activate (turn spiky) and are drawn into the plug
+    const pl=cfg.plt/100, reach=open?50+S.S*25:0;
+    for(const p of this.plt){
+      const px=(p.x-0.5)*VW, py=p.y*VH;
+      if(open&&!p.act&&S.S>0.05&&Math.hypot(px,py-10)<reach) p.act=true;
+      if(p.act&&open){ p.x+=(0.5-p.x)*Math.min(1,dt*1.6); p.y+=(0.02-p.y)*Math.min(1,dt*1.6); if(Math.hypot((p.x-0.5)*VW,p.y*VH)<14){ p.x=rnd(-0.12,-0.02); p.y=rnd(0.1,0.9); p.act=false; } }
+      else { p.x+=speed*1.1*dt; if(p.act&&!open) p.act=false; }
+      if(p.x>1.05){ p.x-=1.1; p.y=rnd(0.1,0.9); p.act=false; } }
+    while(this.plt.length<Math.round(14*pl)) this.plt.push({x:rnd(-0.1,0),y:rnd(0.1,0.9),act:false});
+    if(this.plt.length>Math.round(14*pl)) this.plt.length=Math.round(14*pl);
+    const want=Math.round(S.P*48*(S.size===2?1.3:1));
+    while(this.stuck.length<want){ const k=this.stuck.length; this.stuck.push({a:rnd(-1,1),d:rnd(0,1),k}); }
+    if(this.stuck.length>want&&!S.cut) this.stuck.length=want;
+    const wantF=Math.round(Math.min(1,S.F/S.size)*14); while(this.fib.length<wantF) this.fib.push({x1:rnd(-1,1),y1:rnd(0,1),x2:rnd(-1,1),y2:rnd(0,1)});
+  },
+};
+function drawVessel(S,cfg){
+  const P=PANEL, x0=P.x+6, x1=P.x+P.w-6, top=P.y+150, bot=P.y+300, cx=(x0+x1)/2, gw=(S.size===2?70:44);
+  txt('Close-up: inside the blood vessel',cx,P.y+22,{size:fs(15),w:800,f:DISP});
+  ctx.fillStyle=rgba(C.vwall,.12); ctx.fillRect(x0,P.y+44,x1-x0,top-P.y-44);
+  const g=ctx.createLinearGradient(0,top,0,bot); g.addColorStop(0,light(C.vessel,.2)); g.addColorStop(1,C.vessel); ctx.fillStyle=g; ctx.fillRect(x0,top,x1-x0,bot-top);
+  ctx.fillStyle=C.vwall; const open=S.cut;
+  if(open){ ctx.fillRect(x0,top-12,cx-gw/2-x0,12); ctx.fillRect(cx+gw/2,top-12,x1-cx-gw/2,12); } else ctx.fillRect(x0,top-12,x1-x0,12);
+  ctx.fillRect(x0,bot,x1-x0,12);
+  if(open){ ctx.strokeStyle=C.fibrin; ctx.lineWidth=2; for(const sd of [-1,1]){ for(let k=0;k<4;k++){ const ex=cx+sd*(gw/2), ey=top-10+k*3; ctx.beginPath(); ctx.moveTo(ex,ey); ctx.lineTo(ex-sd*8,ey+4); ctx.stroke(); } } }
+  const sc=clotScene;
+  ctx.save(); ctx.beginPath(); ctx.rect(x0,top,x1-x0,bot-top); ctx.clip();
+  for(const c of sc.rbc){ const x=x0+c.x*(x1-x0), y=top+c.y*(bot-top); ctx.save(); ctx.translate(x,y); ctx.scale(1,0.55); ball(0,0,10,C.rbc); ctx.restore(); }
+  // resting platelets are smooth discs; ones activated by the signal turn spiky and head for the plug
+  for(const p of sc.plt){ const x=x0+p.x*(x1-x0), y=top+p.y*(bot-top); if(p.act) spiky(x,y,5,C.plt); else { ctx.save(); ctx.translate(x,y); ctx.scale(1,0.6); ball(0,0,5,light(C.plt,.25)); ctx.restore(); } }
+  // chemical signals spreading out from the activated platelets in the plug
+  for(const g of sc.sig){ ctx.globalAlpha=clamp(1.2-g.t/1.4,0,1); ball(cx+g.x,top+g.y,3,C.chem); } ctx.globalAlpha=1;
+  ctx.restore();
+  for(const s of sc.stuck){ const [px,py]=plugPos(s,gw); spiky(cx+px,top+py,5.5,C.plt); }
+  ctx.strokeStyle=C.fibrin; ctx.lineWidth=1.6; for(const f of sc.fib){ ctx.beginPath(); ctx.moveTo(cx+f.x1*gw*0.6,top-10+f.y1*34); ctx.lineTo(cx+f.x2*gw*0.6,top-10+f.y2*34); ctx.stroke(); }
+  // red blood cells leaving through the cut, into the tissue outside the vessel
+  ctx.save(); ctx.beginPath(); ctx.rect(x0,P.y+44,x1-x0,bot-P.y-44); ctx.clip();
+  for(const o of sc.out){ ctx.save(); ctx.translate(cx+o.x,top+o.y); ctx.rotate(Math.sin(o.spin)*0.6); ctx.scale(1,0.55); ball(0,0,9,C.rbc); ctx.restore(); }
+  ctx.restore();
+  if(!S.cut) txt('Vessel intact',cx,top-30,{size:fs(13),color:C.muted});
+  const ry=bot+40; const bleedTxt=!S.cut?'none':S.W===0?'stopped':S.bleed>1?'fast':S.bleed>0.4?'moderate':'slow';
+  txt('Bleeding: '+bleedTxt,cx,ry,{size:fs(15),w:800,color:S.cut&&S.W>0?C.bad:C.ink});
+  txt(`Blood lost: ${Math.round(S.lost)} mL`,cx,ry+24,{size:fs(13),f:MONO,color:C.muted});
+  txt(S.cut?(S.W===0?`sealed in ${S.sealedAt.toFixed(1)} s`:`time since cut: ${S.t.toFixed(1)} s`):'',cx,ry+46,{size:fs(13),f:MONO,color:C.muted});
+}
+
+function drawCaption(){
+  const tt=tourText(), t=tt?`Step ${tour.i+1} of ${tour.steps.length} (slow motion):  ${tt}`:sys().status(S,cfg), f=fs(14.5), lh=f*1.32, maxW=LW-90, L=wrapLines(t,maxW,f), h=10+L.length*lh, y=Math.min(CAPY,LH-8-h);
+  rr(30,y,LW-60,h,10); ctx.fillStyle=tt?rgba(C.spot,.16):C.surface; ctx.globalAlpha=.97; ctx.fill(); ctx.globalAlpha=1; ctx.lineWidth=tt?2.5:1.5; ctx.strokeStyle=tt?C.spot:C.line; ctx.stroke();
+  L.forEach((l,i)=>txt(l,LW/2,y+5+lh/2+i*lh,{size:f,color:C.ink}));
+}
+function draw(){
+  ctx.setTransform(K,0,0,K,0,0);
+  ctx.fillStyle=C.stage; ctx.fillRect(0,0,LW,LH);
+  const st=tour?tour.steps[tour.i]:null, spotF=st&&st.tgt.startsWith('f:')?st.tgt.slice(2):null;
+  SPOT=st&&ORG[st.tgt]?st.tgt:null;
+  drawBody(); drawOrgans();
+  if(sys().effects) sys().effects(S);
+  drawParticles(spotF);
+  ctx.strokeStyle=C.line; ctx.lineWidth=1; ctx.beginPath(); if(!TALL){ ctx.moveTo(640,30); ctx.lineTo(640,494); } else { ctx.moveTo(20,508); ctx.lineTo(LW-20,508); } ctx.stroke();
+  sys().right(S,cfg);
+  spotlight();
+  organLabels();
+  drawCaption();
+}
+
+// ---------- graph ----------
+const gc=$('graph'), gx=gc.getContext('2d');
+function drawGraph(){
+  const W=gc.width, H=gc.height, L=86, R=W-24, T=20, B=H-46, s=sys();
+  gx.clearRect(0,0,W,H);
+  const main=s.series.find(q=>q.main), Y=(q,v)=>B-(clamp(v,q.min,q.max)-q.min)/(q.max-q.min)*(B-T);
+  if(main.band){ gx.fillStyle=C.band; gx.fillRect(L,Y(main,main.band[1]),R-L,Y(main,main.band[0])-Y(main,main.band[1])); }
+  gx.strokeStyle=C.line; gx.lineWidth=2; gx.beginPath(); gx.moveTo(L,T); gx.lineTo(L,B); gx.lineTo(R,B); gx.stroke();
+  gx.font=`22px ${MONO}`; gx.fillStyle=C.muted; gx.textAlign='right'; gx.textBaseline='middle';
+  for(let k=0;k<=4;k++){ const v=main.min+(main.max-main.min)*k/4; const y=Y(main,v); gx.fillText(main.max<=3?(v*100).toFixed(0)+'%':v.toFixed(0),L-10,y); gx.strokeStyle=rgba(C.line,.6); gx.lineWidth=1; gx.beginPath(); gx.moveTo(L,y); gx.lineTo(R,y); gx.stroke(); }
+  gx.textAlign='center'; gx.textBaseline='top'; gx.fillText('time →  (last 60 s)',(L+R)/2,B+12);
+  const t1=simT, t0=t1-60, X=t=>L+(t-t0)/60*(R-L);
+  for(const q of s.series){ gx.strokeStyle=C[q.col]; gx.lineWidth=q.main?5:3.5; gx.beginPath(); let first=true;
+    for(const h of hist){ if(h.t<t0) continue; const x=X(h.t), y=Y(q,h[q.k]); first?gx.moveTo(x,y):gx.lineTo(x,y); first=false; } gx.stroke(); }
+}
+function buildGraphLegend(){
+  const s=sys(), main=s.series.find(q=>q.main);
+  $('graphTitle').textContent=s.name+' over time';
+  $('graphLegend').innerHTML=s.series.map(q=>`<span><i style="background:var(--${q.col})"></i>${q.label}${q.main?' (axis)':' (relative)'}</span>`).join('')+(main.band?'<span><i class="band"></i>normal range</span>':'');
+}
+
+// ---------- controls ----------
+function buildControls(){
+  const s=sys();
+  $('evTitle').textContent=sysId==='clot'?'Injure a blood vessel':'Disturb homeostasis';
+  $('events').innerHTML=s.events.map(e=>`<button type="button" data-ev="${e.id}" aria-pressed="false"><b>${e.b}</b><small>${e.s}</small><span class="arrow">${e.arrow}</span></button>`).join('');
+  // the button you pressed stays pressed (until you press another one, Reset, or switch tabs)
+  for(const b of $('events').querySelectorAll('button')) b.onclick=()=>{ const e=s.events.find(q=>q.id===b.dataset.ev); e.fn(S); startTour(e.id);
+    for(const o of $('events').querySelectorAll('button')){ o.classList.toggle('on',o===b); o.setAttribute('aria-pressed',o===b?'true':'false'); }
+    pressed=true; pressedT=0;
+    if(!playing){ draw(); updateUI(); } };
+  let h=`<div class="field"><label for="cond">Condition</label><select id="cond">${s.conds.map(c=>`<option value="${c.id}">${c.label}</option>`).join('')}<option value="custom" hidden>Custom settings</option></select></div>`;
+  for(const sl of s.sliders) h+=`<div class="field"><label for="sl-${sl.id}">${sl.label} <output id="o-${sl.id}"></output></label><input type="range" id="sl-${sl.id}" min="${sl.min}" max="${sl.max}" step="${sl.step}" value="${cfg[sl.id]}">${sl.note?`<p class="mini">${sl.note}</p>`:''}</div>`;
+  $('settings').innerHTML=h;
+  $('cond').value=cfg.cond;
+  $('cond').onchange=e=>{ const c=s.conds.find(q=>q.id===e.target.value); if(!c) return; cfg.cond=c.id; Object.assign(cfg,c.set); for(const sl of s.sliders) $('sl-'+sl.id).value=cfg[sl.id]; updateUI(); };
+  for(const sl of s.sliders) $('sl-'+sl.id).oninput=e=>{ cfg[sl.id]=+e.target.value;
+    // moving a slider away from the chosen condition's settings makes it "Custom settings" (no disease extras like Graves’ antibodies)
+    const c=s.conds.find(q=>q.id===cfg.cond); if(!c||Object.entries(c.set).some(([k,v])=>cfg[k]!==v)){ cfg.cond='custom'; $('cond').value='custom'; }
+    updateUI(); };
+  $('foot').innerHTML=s.foot.map(([c,l])=>`<span class="key"><span class="dot" style="background:var(--${c})"></span>${l}</span>`).join('')+
+    `<span class="key"><span class="dot" style="background:var(--spot)"></span>highlighted step (the organ turns darker)</span><span style="margin-left:auto">Hover any part to see what it does</span>`;
+  buildGraphLegend();
+}
+function updateUI(){
+  $('speedOut').textContent=SPEEDS[speedIdx]+'×';
+  $('play').textContent=playing?'❚❚ Pause':'▶ Play'; $('play').setAttribute('aria-pressed',playing?'true':'false'); $('stepBtn').disabled=playing;
+  for(const sl of sys().sliders){ const o=$('o-'+sl.id); if(o) o.textContent=cfg[sl.id]+'%'; }
+  const L=sys().levels(S);
+  // set point range first, then where the level is right now compared with it
+  const sp=sys().setpoint;
+  if(sp.text){ const [now,st]=sp.now(S); $('setpoint').innerHTML=`<div class="row"><span>Set point: ${sp.name}</span><b>${sp.text}</b></div><div class="row now"><span>Right now</span><b class="${st}">${now}</b></div>`; }
+  else { const v=Math.round(sp.val(S)), st=v<sp.lo?'below the set point':v>sp.hi?'above the set point':'within the set point';
+    $('setpoint').innerHTML=`<div class="row"><span>Set point range: ${sp.name}</span><b>${sp.lo}–${sp.hi} ${sp.unit}</b></div><div class="row now"><span>Right now</span><b class="${v<sp.lo||v>sp.hi?'out':'in'}">${v} ${sp.unit}, ${st}</b></div>`; }
+  // each level with its normal range shaded on the bar
+  $('levels').innerHTML=L.map(([n,c,f,v,band])=>{ const out=band&&(f<band[0]||f>band[1]);
+    return `<span class="nm"><span class="dot" style="background:var(--${c})"></span>${n}</span><div class="bar"><i style="width:${clamp(f,0,1)*100}%;background:var(--${c})"></i>${band?`<s style="left:${band[0]*100}%;width:${(band[1]-band[0])*100}%"></s>`:''}</div><span class="v${out?' out':''}">${v}</span>`; }).join('');
+}
+function selectSystem(id){
+  cfgs[sysId]=cfg; sysId=id; cfg=cfgs[id]||defaultCfg(SYS[id]);
+  for(const k of Object.keys(SYS)) $('tab-'+k).setAttribute('aria-selected',k===id?'true':'false');
+  resetSystem(); buildControls(); updateUI(); draw(); drawGraph();
+}
+for(const k of Object.keys(SYS)) $('tab-'+k).onclick=()=>selectSystem(k);
+$('play').onclick=()=>{ playing=!playing; updateUI(); };
+// Step: during a highlight, go to the next highlighted step (and the body moves on with it); otherwise move ahead half a second
+$('stepBtn').onclick=()=>{ const n=tour?Math.round(STEP_T*SLOW/0.03):17; if(tour){ tour.t=Math.max(tour.t,(tour.steps[tour.i].hold||STEP_T)); stepTour(0); }
+  for(let k=0;k<n;k++) step(0.03); draw(); drawGraph(); updateUI(); };
+$('reset').onclick=()=>{ resetSystem(); releasePressed(); updateUI(); draw(); drawGraph(); };
+$('slower').onclick=()=>{ speedIdx=Math.max(0,speedIdx-1); updateUI(); };
+$('faster').onclick=()=>{ speedIdx=Math.min(SPEEDS.length-1,speedIdx+1); updateUI(); };
+$('guide').onchange=e=>{ guideOn=e.target.checked; if(!guideOn) tour=null; };
+
+// ---------- hover ----------
+const tip=$('tip');
+cv.addEventListener('pointermove',e=>{
+  const r=cv.getBoundingClientRect(), x=(e.clientX-r.left)/r.width*LW, y=(e.clientY-r.top)/r.height*LH;
+  let t=null;
+  for(const p of parts){ const [px,py]=routePt(p.route,p.t); if(Math.hypot(px-x,py-y)<8){ t={adh:'ADH (antidiuretic hormone) in the blood.',wback:'Water reabsorbed by the kidneys, going back into the blood.',urine:'Urine flowing from the kidneys to the bladder.',salt:'Salt absorbed into the blood.',drink:'Water absorbed into the blood.',alc:'Alcohol in the blood.',
+      gmeal:'Glucose absorbed from the intestine; it passes through the liver first.',gup:'Glucose carried to the muscles and other body cells.',gliver:'Glucose released by the liver into the blood.',ins:'Insulin in the blood.',shot:'Injected insulin in the blood.',glg:'Glucagon in the blood.',
+      trh:'TRH from the hypothalamus to the anterior pituitary.',tsh:'TSH in the blood, on its way to the thyroid.',t34:'T₃/T₄ in the blood, reaching cells all over the body.',pill:'T₃/T₄ from the pill.',plt:'Platelets carried in the blood.'}[p.f.id]; break; } }
+  if(!t){ let best=null, bd=1e9; for(const o of sys().organs){ if(o.only&&!o.only(S)) continue; const g=ORG[o.k], d=Math.hypot(g.x-x,g.y-y); const lx=o.lx, onLabel=Math.abs(y-o.ly)<10&&(o.side==='L'?x<lx&&x>lx-200:x>lx&&x<lx+200);
+      if((d<g.r+6||onLabel)&&d<bd){ bd=onLabel?0:d; best=o; } } if(best) t=best.tip; }
+  if(!t) t=sys().rightTip(S,x,y);
+  if(!t&&sys().gauge){ const P=PANEL; if(x>P.x+20&&x<P.x+120&&y>P.y+60&&y<P.y+P.h-40) t=`${sys().gauge.label}. The shaded band is the normal range.`; }
+  if(!t&&x>150&&x<490&&y>40&&y<500) t='The body. Arteries (red) carry blood from the heart; veins (blue) carry it back. Hormones travel in the blood.';
+  if(!t){ tip.hidden=true; return; }
+  tip.textContent=t; tip.hidden=false; const px=e.clientX-r.left, py=e.clientY-r.top;
+  tip.style.left=Math.min(r.width-296,Math.max(4,px+14))+'px'; tip.style.top=Math.max(4,py-60)+'px';
+});
+cv.addEventListener('pointerleave',()=>tip.hidden=true);
+
+// ---------- loop ----------
+let last=performance.now(), uiT=0;
+function frame(now){
+  const raw=Math.min(0.05,(now-last)/1000); last=now;
+  if(!document.hidden){
+    // while a step-by-step highlight is playing, the body runs in slow motion so each step lines up with what you see
+    if(playing){ const sp=raw*SPEEDS[speedIdx]; let d=sp*(tour?SLOW:1); while(d>0){ const h=Math.min(0.03,d); step(h); d-=h; } stepTour(sp); }
+    draw(); uiT+=raw; if(uiT>0.2){ uiT=0; drawGraph(); updateUI(); }
+  }
+  requestAnimationFrame(frame);
+}
+function themeChanged(){ readColors(); draw(); drawGraph(); }
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',themeChanged);
+new MutationObserver(themeChanged).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+new ResizeObserver(()=>{ resize(); draw(); }).observe(stageEl);
+readColors(); resize(); cfg=defaultCfg(SYS.adh); resetSystem(); buildControls(); updateUI();
+requestAnimationFrame(frame);
+window.__fb={get S(){return S;}, get cfg(){return cfg;}, get tour(){return tour;}, SYS, select:selectSystem, step(sec){ for(let t=0;t<sec;t+=0.03) step(0.03); draw(); drawGraph(); updateUI(); },
+  play(sec){ for(let t=0;t<sec;t+=0.03){ step(0.03*(tour?SLOW:1)); stepTour(0.03); } draw(); drawGraph(); updateUI(); },   // like real playback, including slow motion during highlights
+  ev(id){ const e=sys().events.find(q=>q.id===id); e.fn(S); startTour(id); }, set(id,v){ const el=$(id); el.value=v; el.dispatchEvent(new Event(el.tagName==='SELECT'?'change':'input')); }};
+})();
+</script>

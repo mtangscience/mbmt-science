@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Membrane Transport</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+.site-nav{--sn-ink:var(--ink,var(--text-main,var(--head,#17202A)));--sn-muted:var(--muted,var(--text-muted,var(--mute,#566271)));--sn-line:var(--line,var(--border-color,#D5DBE2));--sn-accent:var(--accent,var(--primary,var(--a,#2550C0)));
+  display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;width:100%;box-sizing:border-box;margin:0 auto 14px;padding:0 0 10px;border-bottom:1px solid var(--sn-line);font-family:"JetBrains Mono",Consolas,monospace;font-size:.8rem;letter-spacing:.04em;text-align:left}
+.site-nav a{color:var(--sn-muted);text-decoration:none;padding:4px 2px;border-bottom:2px solid transparent}
+.site-nav a:hover{color:var(--sn-ink)}
+.site-nav a[aria-current="page"]{color:var(--sn-ink);border-bottom-color:var(--sn-accent)}
+.site-nav .site-brand{font-weight:600;color:var(--sn-ink);text-transform:uppercase;letter-spacing:.08em}
+.site-nav .site-links,.site-nav .site-sub{display:flex;gap:16px;flex-wrap:wrap}
+.site-nav .site-sub{flex-basis:100%;font-size:.76rem}
+.site-nav a:focus-visible{outline:3px solid var(--sn-accent);outline-offset:2px}
+</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cpath d=%27M12 3h8M13 3v9L6 26a2 2 0 0 0 2 3h16a2 2 0 0 0 2-3l-7-14V3%27 fill=%27none%27 stroke=%27%232550C0%27 stroke-width=%272.5%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27M9 21h14l3 5a2 2 0 0 1-2 3H8a2 2 0 0 1-2-3z%27 fill=%27%232550C0%27/%3E%3C/svg%3E">
+<style>
+/* Layout: lab bench, matching the ETC and Cell Communication sims. A plasma membrane runs across the stage
+   (outside above, cytoplasm below, equal volumes); the side column holds playback, molecules, conditions and data. */
+:root{
+  --bg:#F2F4F6; --surface:#FFFFFF; --field:#FBFCFD; --ink:#17202A; --muted:#566271; --line:#D5DBE2;
+  --accent:#2550C0; --accent-soft:#E8EEFC; --info-bg:#EEF1F5; --bad:#AE3427;
+  /* scene */
+  --out:#EAF1F7; --in:#FFF8EA; --lip-head:#E58A5F; --lip-tail:#EBC98A;
+  --o:#D3302A; --c:#4A5361; --h:#E9EDF1; --glu:#E3A02F; --na:#6B5BD6; --k:#2E9E5B;
+  --aqp:#3F6FD1; --kch:#2E9E5B; --nach:#6B5BD6; --glut:#E2694B; --pump:#B5478F;
+  --atp:#1C7347; --adp:#6E7883; --p:#F5C518; --p-ink:#3A2C00; --glow:#F5C518; --gray:#A3ACB7;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10151B; --surface:#18202A; --field:#121920; --ink:#E5EAF0; --muted:#9AA6B3; --line:#2B3644;
+  --accent:#8AA8FF; --accent-soft:#1E2A47; --info-bg:#1D2631; --bad:#F2897C;
+  --out:#121A22; --in:#1E1B15; --lip-head:#D9805A; --lip-tail:#8E7A52;
+  --o:#F0554E; --c:#8A96A6; --h:#E9EDF1; --glu:#EFB04A; --na:#8577EA; --k:#4CB571;
+  --aqp:#5C8BEA; --kch:#4CB571; --nach:#8577EA; --glut:#EC7D61; --pump:#D263AA;
+  --atp:#3FA06C; --adp:#7F8A97; --p:#F5C518; --p-ink:#2A2000; --glow:#F5C518; --gray:#56616E;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10151B; --surface:#18202A; --field:#121920; --ink:#E5EAF0; --muted:#9AA6B3; --line:#2B3644;
+  --accent:#8AA8FF; --accent-soft:#1E2A47; --info-bg:#1D2631; --bad:#F2897C;
+  --out:#121A22; --in:#1E1B15; --lip-head:#D9805A; --lip-tail:#8E7A52;
+  --o:#F0554E; --c:#8A96A6; --h:#E9EDF1; --glu:#EFB04A; --na:#8577EA; --k:#4CB571;
+  --aqp:#5C8BEA; --kch:#4CB571; --nach:#8577EA; --glut:#EC7D61; --pump:#D263AA;
+  --atp:#3FA06C; --adp:#7F8A97; --p:#F5C518; --p-ink:#2A2000; --glow:#F5C518; --gray:#56616E;
+  color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 32px}
+sub,sup{font-size:.72em;line-height:0}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.eyebrow{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(1.7rem,4vw,2.3rem);margin:0;letter-spacing:-.01em;line-height:1.05;text-wrap:balance}
+.sub{color:var(--muted);margin:4px 0 0;max-width:62ch}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:start}
+@media (max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.board{background:var(--surface);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.stage{position:relative;width:100%;aspect-ratio:1000/640;max-width:100%;background:var(--out)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tip{position:absolute;pointer-events:none;max-width:280px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:.86rem;line-height:1.35;box-shadow:0 6px 18px rgba(0,0,0,.14)}
+.board-foot{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);font-size:.86rem;color:var(--muted)}
+.key{display:inline-flex;align-items:center;gap:6px}
+.sw{display:inline-grid;place-items:center;min-width:22px;height:20px;padding:0 5px;border-radius:10px;font-family:var(--f-mono);font-size:.68rem;font-weight:600;color:#fff}
+
+aside{display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+.card h2{font-family:var(--f-display);font-weight:600;font-size:.82rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px}
+.btn{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:8px 12px;cursor:pointer;font:inherit;font-weight:700;font-size:.92rem}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--ink);color:var(--surface);border-color:var(--ink);min-width:96px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.transport{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center}
+.speed{display:flex;flex-direction:column;align-items:center;font-variant-numeric:tabular-nums}
+.speed b{font-family:var(--f-display);font-size:1.5rem;line-height:1}
+.speed span{font-size:.74rem;color:var(--muted)}
+.trow{display:flex;gap:8px;margin-top:8px}
+.trow .btn{flex:1}
+
+.mols{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mols label{display:flex;align-items:center;gap:8px;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;background:var(--field);cursor:pointer;font-weight:700;font-size:.92rem}
+.mols label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.mols input{accent-color:var(--accent);width:16px;height:16px;margin:0}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.mini{font-size:.8rem;color:var(--muted);margin:8px 0 0}
+
+.cond{display:flex;flex-direction:column;gap:8px}
+.cond label{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:start;cursor:pointer;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--field)}
+.cond label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.cond input{margin-top:3px;accent-color:var(--accent);width:16px;height:16px;grid-row:span 2}
+.cond b{font-size:.95rem}
+.cond small{color:var(--muted);font-size:.82rem;line-height:1.3}
+.field{display:flex;flex-direction:column;gap:5px;margin-top:10px}
+.field label,.lbl{font-size:.74rem;font-family:var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.lbl{display:block;margin:12px 0 6px}
+.field select{font:inherit;font-weight:700;font-size:.95rem;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer;width:100%}
+.field select:hover{border-color:var(--ink)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg button{border:1.5px solid var(--line);background:var(--field);color:var(--ink);border-radius:8px;padding:7px 8px;cursor:pointer;font:inherit;font-weight:700;font-size:.86rem}
+.seg button:hover{border-color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+
+.left{display:flex;flex-direction:column;gap:14px;min-width:0}
+.conc-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;margin-bottom:10px}
+.conc-head h2{margin:0}
+.conc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 18px;font-variant-numeric:tabular-nums}
+@media (max-width:640px){.conc{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.cm{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center}
+.cm .nm{grid-column:1/-1;display:flex;align-items:center;gap:7px;font-weight:700;font-size:.92rem}
+.cm .sd{font-size:.7rem;font-family:var(--f-mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);width:3.6em}
+.bar{position:relative;height:18px;border-radius:5px;background:var(--info-bg);border:1px solid var(--line);overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;transition:width .3s}
+.bar span{position:absolute;right:6px;top:0;bottom:0;display:flex;align-items:center;font-size:.76rem;font-weight:700;font-family:var(--f-mono)}
+.atp{display:flex;align-items:baseline;gap:8px;font-size:.86rem;color:var(--muted)}
+.atp b{font-family:var(--f-display);font-size:1.2rem;color:var(--ink);font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <nav class="site-nav" aria-label="Site"><a class="site-brand" href="/">Science Classes</a><span class="site-links"><a href="/ap-biology">AP Biology</a><a href="/chemistry">Chemistry</a></span><span class="site-sub"><a href="/ap-biology/simulations" aria-current="page">Simulations</a><a href="/ap-biology/study-hub">Study Hub</a><a href="/ap-biology#review">Review stations</a></span></nav>
+<header>
+    <p class="eyebrow">Unit 2 · Cell Structure and Function</p>
+    <h1>Membrane Transport</h1>
+    <p class="sub">Watch which molecules cross the plasma membrane, how they cross, and which way they go.</p>
+  </header>
+
+  <div class="main">
+    <div class="left">
+    <section class="board" aria-label="Membrane transport simulation">
+      <div class="stage"><canvas id="cv" role="img" aria-label="A plasma membrane with an aquaporin, a potassium channel, a sodium channel, a glucose carrier and a sodium-potassium pump. Molecules move randomly above and below it. Hover a part to see its name."></canvas><div class="tip" id="tip" hidden></div></div>
+      <div class="board-foot" id="legend"></div>
+    </section>
+
+      <div class="card">
+        <div class="conc-head"><h2>Concentration</h2><div class="atp"><span>ATP used by the pump</span><b id="atpOut">0</b></div></div>
+        <div class="conc" id="conc"></div>
+      </div>
+    </div>
+
+    <aside>
+      <div class="card">
+        <h2>Playback</h2>
+        <div class="transport">
+          <button class="btn" id="slower" type="button" aria-label="Slow down">◀◀ Slower</button>
+          <div class="speed"><b id="speedOut">1×</b><span>speed</span></div>
+          <button class="btn" id="faster" type="button" aria-label="Speed up">Faster ▶▶</button>
+        </div>
+        <div class="trow"><button class="btn primary" id="play" type="button" aria-pressed="true">❚❚ Pause</button><button class="btn" id="stepBtn" type="button" disabled>Step</button><button class="btn" id="reset" type="button">Restart</button></div>
+      </div>
+
+      <div class="card">
+        <h2>Molecules</h2>
+        <div class="mols" id="mols"></div>
+        <p class="mini">Turn a molecule on to add it with its usual concentration gradient.</p>
+      </div>
+
+      <div class="card">
+        <h2>Change the conditions</h2>
+        <div class="cond">
+          <label><input type="checkbox" id="atp" checked><b>ATP available</b><small>The Na⁺/K⁺ pump needs ATP to move ions against their gradients.</small></label>
+        </div>
+        <div class="field"><label for="block">Block a transport protein</label>
+          <select id="block"><option value="none">None</option><option value="aqp">Aquaporin</option><option value="kch">K⁺ channel</option><option value="nach">Na⁺ channel</option><option value="glut">Glucose carrier</option><option value="pump">Na⁺/K⁺ pump</option></select></div>
+        <span class="lbl">Show</span>
+        <div class="seg" role="group" aria-label="Focus on one kind of transport">
+          <button type="button" data-focus="all" aria-pressed="true">All</button>
+          <button type="button" data-focus="simple" aria-pressed="false">Simple diffusion</button>
+          <button type="button" data-focus="facil" aria-pressed="false">Facilitated diffusion</button>
+          <button type="button" data-focus="active" aria-pressed="false">Active transport</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $=id=>document.getElementById(id);
+const LW=1000, LH=640;
+// two compartments of equal size, so equal counts = equal concentration
+const OUT={x0:20,x1:860,y0:24,y1:262}, IN={x0:20,x1:860,y0:378,y1:616};
+const MEM={top:268,bot:372,head1:278,head2:362};
+const TYPES={
+  o2: {name:'O₂', r:8,  spd:140, perm:.5, col:'o', desc:'O₂ (oxygen): small and nonpolar, so it diffuses straight through the lipid bilayer.'},
+  co2:{name:'CO₂',r:9,  spd:125, perm:.45, col:'c', desc:'CO₂ (carbon dioxide): small and nonpolar, so it diffuses straight through the lipid bilayer.'},
+  h2o:{name:'H₂O',r:7,  spd:145,perm:.03, col:'o', desc:'H₂O (water): small but polar. A little slips through the bilayer; most crosses through aquaporins.'},
+  glu:{name:'Glucose',r:11,spd:80,perm:0, col:'glu',desc:'Glucose: large and polar, so it can’t cross the bilayer. It needs a carrier protein.'},
+  na: {name:'Na⁺',r:8,  spd:115, perm:0,   col:'na', desc:'Na⁺ (sodium ion): charged, so it can’t cross the bilayer. It crosses through Na⁺ channels or is pumped.'},
+  k:  {name:'K⁺', r:9,  spd:115, perm:0,   col:'k',  desc:'K⁺ (potassium ion): charged, so it can’t cross the bilayer. It crosses through K⁺ channels or is pumped.'},
+};
+const ORDER=['o2','co2','h2o','glu','na','k'];
+const INIT={o2:[16,4],co2:[4,16],h2o:[12,12],glu:[16,4],na:[16,4],k:[4,16]};   // [outside, inside]
+const GROUP={simple:{types:['o2','co2','h2o'],prots:[]}, facil:{types:['h2o','glu','na','k'],prots:['aqp','kch','nach','glut']}, active:{types:['na','k'],prots:['pump']}};
+const FOCUS_CAP={
+  simple:'Simple diffusion: small, nonpolar molecules like O₂ and CO₂ slip straight through the lipid bilayer, from high to low concentration. No protein and no energy needed.',
+  facil:'Facilitated diffusion: ions, glucose and most water need a protein to cross. Channels form a tunnel; carriers change shape. Still high to low, and still no energy.',
+  active:'Active transport: the Na⁺/K⁺ pump uses ATP to move 3 Na⁺ out and 2 K⁺ in, against their gradients (from low to high concentration).'};
+
+// ---------- colors / drawing helpers ----------
+const C={};
+const KEYS=['out','in','lip-head','lip-tail','o','c','h','glu','na','k','aqp','kch','nach','glut','pump','atp','adp','p','p-ink','glow','gray','ink','muted','surface','line','accent','bad'];
+function readColors(){ const cs=getComputedStyle(document.documentElement); for(const k of KEYS) C[k]=cs.getPropertyValue('--'+k).trim(); sprites.clear(); }
+function hexRGB(h){ const n=parseInt(h.slice(1),16); return [n>>16,n>>8&255,n&255]; }
+function mixHex(a,b,t){ const A=hexRGB(a),B=hexRGB(b); return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join(''); }
+const light=(h,t)=>mixHex(h,'#ffffff',t), dark=(h,t)=>mixHex(h,'#000000',t);
+const cv=$('cv'), ctx=cv.getContext('2d'); let K=1;
+function resize(){ const r=cv.getBoundingClientRect(), d=window.devicePixelRatio||1; cv.width=Math.max(1,Math.round(r.width*d)); cv.height=Math.max(1,Math.round(r.height*d)); K=cv.width/LW; }
+const sprites=new Map();
+function sprite(col){ let s=sprites.get(col); if(s) return s; s=document.createElement('canvas'); s.width=s.height=96; const g=s.getContext('2d');
+  const gr=g.createRadialGradient(34,30,4,48,48,47); gr.addColorStop(0,light(col,.5)); gr.addColorStop(.55,col); gr.addColorStop(1,dark(col,.32));
+  g.fillStyle=gr; g.beginPath(); g.arc(48,48,47,0,Math.PI*2); g.fill(); sprites.set(col,s); return s; }
+function ball(x,y,r,col){ ctx.drawImage(sprite(col),x-r,y-r,2*r,2*r); }
+function txt(t,x,y,o={}){ ctx.font=`${o.w||700} ${o.size||13}px ${o.f||'"Atkinson Hyperlegible", "Segoe UI", sans-serif'}`; ctx.textAlign=o.align||'center'; ctx.textBaseline='middle';
+  if(o.halo){ ctx.lineWidth=4; ctx.strokeStyle=o.halo; ctx.lineJoin='round'; ctx.strokeText(t,x,y); } ctx.fillStyle=o.color||C.ink; ctx.fillText(t,x,y); }
+const MONO='"JetBrains Mono", Consolas, monospace';
+function rr(x,y,w,h,r){ ctx.beginPath(); ctx.roundRect(x,y,w,h,r); }
+function pill(label,x,y,col,a=1){ ctx.save(); ctx.globalAlpha*=a; ctx.font=`700 11px ${MONO}`; const w=ctx.measureText(label).width+12; rr(x-w/2,y-9.5,w,19,9.5); ctx.fillStyle=col; ctx.fill(); txt(label,x,y+.5,{size:11,f:MONO,color:'#fff'}); ctx.restore(); }
+function halo(x,y,r,col,a=.5){ const g=ctx.createRadialGradient(x,y,r*.2,x,y,r); const [R,G,B]=hexRGB(col); g.addColorStop(0,`rgba(${R},${G},${B},${a})`); g.addColorStop(1,`rgba(${R},${G},${B},0)`); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill(); }
+function xMark(x,y){ ctx.save(); ctx.lineCap='round'; ctx.lineWidth=6; ctx.strokeStyle=C.surface; for(let k=0;k<2;k++){ ctx.beginPath(); ctx.moveTo(x-10,y-10); ctx.lineTo(x+10,y+10); ctx.moveTo(x+10,y-10); ctx.lineTo(x-10,y+10); ctx.stroke(); ctx.lineWidth=3.5; ctx.strokeStyle=C.bad; } ctx.restore(); }
+
+// ---------- molecules ----------
+function drawMol(t,x,y,a=1,rot=0){
+  ctx.save(); ctx.globalAlpha*=a;
+  if(t==='o2'){ const dx=Math.cos(rot)*4.5, dy=Math.sin(rot)*4.5; ball(x-dx,y-dy,6,C.o); ball(x+dx,y+dy,6,C.o); }
+  else if(t==='co2'){ const dx=Math.cos(rot)*8, dy=Math.sin(rot)*8; ball(x-dx,y-dy,5.5,C.o); ball(x+dx,y+dy,5.5,C.o); ball(x,y,6,C.c); }
+  else if(t==='h2o'){ const a1=rot+2.2, a2=rot-2.2+Math.PI*2; ball(x+Math.cos(rot+0.9)*6,y+Math.sin(rot+0.9)*6,3.6,C.h); ball(x+Math.cos(rot-0.9)*6,y+Math.sin(rot-0.9)*6,3.6,C.h); ball(x,y,6,C.o); }
+  else if(t==='glu'){ ctx.translate(x,y); ctx.rotate(rot*0.3); ctx.beginPath(); for(let i=0;i<6;i++){ const q=Math.PI/6+i*Math.PI/3; ctx.lineTo(11*Math.cos(q),11*Math.sin(q)); } ctx.closePath();
+    const g=ctx.createRadialGradient(-3,-4,1,0,0,12); g.addColorStop(0,light(C.glu,.4)); g.addColorStop(1,dark(C.glu,.15)); ctx.fillStyle=g; ctx.fill(); ctx.lineWidth=1.6; ctx.strokeStyle=dark(C.glu,.35); ctx.stroke(); }
+  else { const r=TYPES[t].r; ball(x,y,r,C[TYPES[t].col]); txt(t==='na'?'Na⁺':'K⁺',x,y+.5,{size:t==='na'?7.5:8.5,f:MONO,color:'#fff'}); }
+  ctx.restore();
+}
+
+// ---------- proteins ----------
+function mkProteins(){ return [
+  {id:'aqp', kind:'channel', x:200, w:56, col:'aqp', acc:['h2o'], name:'Aquaporin', sub:'CHANNEL', busy:0,
+    desc:'Aquaporin: a channel protein that lets water molecules through, one at a time. Facilitated diffusion.'},
+  {id:'kch', kind:'channel', x:330, w:56, col:'kch', acc:['k'], name:'K⁺ channel', sub:'CHANNEL', busy:0,
+    desc:'K⁺ channel: a tunnel that only fits K⁺ ions. They flow from high to low concentration. Facilitated diffusion.'},
+  {id:'nach', kind:'channel', x:460, w:56, col:'nach', acc:['na'], name:'Na⁺ channel', sub:'CHANNEL', busy:0,
+    desc:'Na⁺ channel: a tunnel that only fits Na⁺ ions. They flow from high to low concentration. Facilitated diffusion.'},
+  {id:'glut', kind:'carrier', x:600, w:74, col:'glut', acc:['glu'], name:'Glucose carrier', sub:'CARRIER', open:'out', sh:0, mode:'idle', t:0, bound:null, idleT:1.5,
+    desc:'Glucose carrier: binds glucose, changes shape, and releases it on the other side. Facilitated diffusion: no energy needed.'},
+  {id:'pump', kind:'pump', x:765, w:96, col:'pump', acc:['na','k'], name:'Na⁺/K⁺ pump', sub:'PUMP · ACTIVE', phase:'E1', sh:1, t:0, na:[], k:[], p:false,
+    desc:'Na⁺/K⁺ pump: uses 1 ATP to move 3 Na⁺ out and 2 K⁺ in, against their gradients. Active transport.'},
+]; }
+
+// ---------- state ----------
+let S;
+// no molecules at the start: students check the ones they want
+const cond={on:{o2:false,co2:false,h2o:false,glu:false,na:false,k:false}, atp:true, block:'none', focus:'all'};
+let playing=true, speedIdx=2; const SPEEDS=[0.25,0.5,1,2,4];
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function fresh(){ return {t:0, mols:[], bits:[], prots:mkProteins(), atpUsed:0}; }
+function addMol(t,side){ const B=side==='out'?OUT:IN, r=TYPES[t].r;
+  S.mols.push({t, x:rnd(B.x0+r,B.x1-r), y:rnd(B.y0+r,B.y1-r), dir:rnd(0,Math.PI*2), rot:rnd(0,6.28), side, cool:0}); }
+function spawnType(t){ const [o,i]=INIT[t]; for(let n=0;n<o;n++) addMol(t,'out'); for(let n=0;n<i;n++) addMol(t,'in'); }
+function reset(){ S=fresh(); for(const t of ORDER) if(cond.on[t]) spawnType(t); }
+const prot=id=>S.prots.find(p=>p.id===id);
+const blocked=p=>cond.block===p.id;
+
+// ---------- movement ----------
+const edgeY=side=>side==='out'?OUT.y1:IN.y0;
+function startTransit(m,pts,dur,to,done){ m.side='tr'; m.tr={pts:[[m.x,m.y],...pts],dur,t:0,to,done}; }
+function pathPos(pts,f){ let tot=0; const seg=[]; for(let i=1;i<pts.length;i++){ const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]); seg.push(d); tot+=d; }
+  let want=Math.max(0,Math.min(1,f))*tot; for(let i=0;i<seg.length;i++){ if(want<=seg[i]){ const u=seg[i]?want/seg[i]:0; return [pts[i][0]+(pts[i+1][0]-pts[i][0])*u, pts[i][1]+(pts[i+1][1]-pts[i][1])*u]; } want-=seg[i]; }
+  return pts[pts.length-1]; }
+function land(m,side){ m.side=side; const r=TYPES[m.t].r; m.y=side==='out'?OUT.y1-r-1:IN.y0+r+1; m.dir=side==='out'?-Math.PI/2+rnd(-.8,.8):Math.PI/2+rnd(-.8,.8); m.cool=0.6; }
+// can this protein take this molecule from this side right now?
+function canEnter(p,m){
+  if(blocked(p)||!p.acc.includes(m.t)) return false;
+  if(p.kind==='channel') return !p.busy;
+  if(p.kind==='carrier') return p.mode==='idle'&&!p.bound&&p.open===m.side;
+  if(p.kind==='pump') return (p.phase==='E1'&&m.side==='in'&&m.t==='na'&&p.na.length<3)||(p.phase==='E2'&&m.side==='out'&&m.t==='k'&&p.k.length<2);
+  return false;
+}
+function enter(p,m){
+  const other=m.side==='out'?'in':'out';
+  if(p.kind==='channel'){ p.busy=1; startTransit(m,[[p.x,edgeY(m.side)],[p.x,edgeY(other)]],0.55,other,()=>{ p.busy=0; }); }
+  else if(p.kind==='carrier'){ p.bound=m; m.side='bound'; p.mode='bind'; p.t=0; }
+  else { m.side='bound'; (m.t==='na'?p.na:p.k).push(m); }
+}
+function hitMembrane(m){
+  const reflect=()=>{ m.dir=-m.dir; m.y=m.side==='out'?Math.min(m.y,OUT.y1-TYPES[m.t].r):Math.max(m.y,IN.y0+TYPES[m.t].r); };
+  if(m.cool>0) return reflect();
+  for(const p of S.prots){
+    const half=p.w/2+4;
+    if(Math.abs(m.x-p.x)<half){
+      const mouth=p.kind==='channel'?12:p.kind==='carrier'?18:26;
+      if(Math.abs(m.x-p.x)<mouth&&canEnter(p,m)) return enter(p,m);
+      return reflect();
+    }
+  }
+  if(Math.random()<TYPES[m.t].perm){ const other=m.side==='out'?'in':'out'; const x=m.x+rnd(-8,8);
+    startTransit(m,[[x,edgeY(m.side)],[x,edgeY(other)]],m.t==='h2o'?1.1:0.7,other); return; }
+  reflect();
+}
+function stepMols(dt){
+  for(const m of S.mols){
+    m.rot+=dt*1.5;
+    if(m.side==='tr'){ const tr=m.tr; tr.t+=dt; const [x,y]=pathPos(tr.pts,tr.t/tr.dur); m.x=x; m.y=y; if(tr.t>=tr.dur){ land(m,tr.to); tr.done&&tr.done(); m.tr=null; } continue; }
+    if(m.side==='bound') continue;
+    const T=TYPES[m.t], B=m.side==='out'?OUT:IN;
+    m.cool=Math.max(0,m.cool-dt);
+    m.dir+=(Math.random()-0.5)*7*Math.sqrt(dt);
+    // a protein that can take this molecule draws nearby ones toward its opening (stands in for many random tries)
+    for(const p of S.prots){ if(!canEnter(p,m)) continue; const ty=edgeY(m.side), d=Math.hypot(p.x-m.x,ty-m.y);
+      // the pump binds its ions tightly (high affinity), so it reaches farther than the channels do
+      const R=p.kind==='pump'?520:110;
+      if(d<R){ const want=Math.atan2(ty-m.y,p.x-m.x); let diff=Math.atan2(Math.sin(want-m.dir),Math.cos(want-m.dir)); m.dir+=diff*Math.min(1,dt*(p.kind==='pump'?5:1.6)); } }
+    m.x+=Math.cos(m.dir)*T.spd*dt; m.y+=Math.sin(m.dir)*T.spd*dt;
+    if(m.x<B.x0+T.r){ m.x=B.x0+T.r; m.dir=Math.PI-m.dir; } if(m.x>B.x1-T.r){ m.x=B.x1-T.r; m.dir=Math.PI-m.dir; }
+    if(m.side==='out'){ if(m.y<B.y0+T.r){ m.y=B.y0+T.r; m.dir=-m.dir; } if(m.y>B.y1-T.r) hitMembrane(m); }
+    else { if(m.y>B.y1-T.r){ m.y=B.y1-T.r; m.dir=-m.dir; } if(m.y<B.y0+T.r) hitMembrane(m); }
+  }
+}
+
+// ---------- carrier and pump cycles ----------
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const siteY=p=>300+40*p.sh;
+function stepProteins(dt){
+  for(const p of S.prots){
+    if(p.kind==='carrier'){
+      p.t+=dt;
+      if(p.mode==='idle'){ p.idleT-=dt; if(p.idleT<=0&&!blocked(p)){ p.mode='flip'; p.t=0; p.from=p.sh; p.to=p.open==='out'?1:0; } }
+      else if(p.mode==='bind'){ const m=p.bound, f=Math.min(1,p.t/0.35); m.x+=(p.x-m.x)*Math.min(1,dt*10); m.y+=(siteY(p)-m.y)*Math.min(1,dt*10);
+        if(f>=1){ p.mode='flip'; p.t=0; p.from=p.sh; p.to=p.open==='out'?1:0; } }
+      else if(p.mode==='flip'){ const f=Math.min(1,p.t/0.75); p.sh=p.from+(p.to-p.from)*ease(f); if(p.bound){ p.bound.x=p.x; p.bound.y=siteY(p); }
+        if(f>=1){ p.open=p.to===1?'in':'out';
+          if(p.bound){ const m=p.bound; p.bound=null; startTransit(m,[[p.x,edgeY(p.open)]],0.3,p.open); }
+          p.mode='idle'; p.idleT=rnd(1.0,2.2); } }
+    } else if(p.kind==='pump'){
+      p.t+=dt;
+      const slots=()=>{ p.na.forEach((m,i)=>{ m.x=p.x-15+i*15; m.y=siteY(p)+(i===1?-8:4); }); p.k.forEach((m,i)=>{ m.x=p.x-9+i*18; m.y=siteY(p); }); };
+      if(blocked(p)){ slots(); continue; }
+      if(p.phase==='E1'){ if(p.na.length===3){ p.phase='needATP'; p.t=0; } }
+      else if(p.phase==='needATP'){ if(cond.atp){ p.phase='atp'; p.t=0; p.atpBit={kind:'ATP',x:p.x-70,y:470,a:1}; S.bits.push(p.atpBit); } }
+      else if(p.phase==='atp'){ const b=p.atpBit, f=Math.min(1,p.t/0.6); b.x=p.x-70+(p.x+30-(p.x-70))*ease(f); b.y=470+(404-470)*ease(f);
+        if(f>=1){ b.kind='ADP'; p.p=true; S.atpUsed++; drift(b,[[b.x-40,b.y+60],[b.x-60,b.y+110]],1.8); p.atpBit=null; p.phase='flipOut'; p.t=0; } }
+      else if(p.phase==='flipOut'){ const f=Math.min(1,p.t/0.6); p.sh=1-ease(f);
+        if(f>=1){ p.na.forEach((m,i)=>startTransit(m,[[p.x-16+i*16,OUT.y1]],0.35,'out')); p.na=[]; p.phase='E2'; p.t=0; } }
+      else if(p.phase==='E2'){ if(p.k.length===2){ p.phase='flipIn'; p.t=0; p.p=false; const b={kind:'Pi',x:p.x+30,y:404,a:1}; S.bits.push(b); drift(b,[[p.x+60,470],[p.x+70,520]],1.8); } }
+      else if(p.phase==='flipIn'){ const f=Math.min(1,p.t/0.6); p.sh=ease(f);
+        if(f>=1){ p.k.forEach((m,i)=>startTransit(m,[[p.x-10+i*20,IN.y0]],0.35,'in')); p.k=[]; p.phase='E1'; p.t=0; } }
+      slots();
+    }
+  }
+  for(const b of S.bits) if(b.dr){ b.dr.t+=dt; const f=Math.min(1,b.dr.t/b.dr.dur); const [x,y]=pathPos(b.dr.pts,f); b.x=x; b.y=y; b.a=Math.min(1,(1-f)*2.5); if(f>=1) b.dead=true; }
+  S.bits=S.bits.filter(b=>!b.dead);
+}
+function drift(b,pts,dur){ b.dr={pts:[[b.x,b.y],...pts],dur,t:0}; }
+
+// ---------- drawing ----------
+const inFocus=t=>cond.focus==='all'||GROUP[cond.focus].types.includes(t);
+const protFocus=id=>cond.focus==='all'||GROUP[cond.focus].prots.includes(id);
+function protGrad(x,w,col){ const g=ctx.createLinearGradient(x-w/2,0,x+w/2,0); g.addColorStop(0,light(col,.28)); g.addColorStop(.5,col); g.addColorStop(1,dark(col,.3)); return g; }
+function drawChannel(p){
+  const col=C[p.col], gap=15, half=(p.w-gap)/2, y0=250, h=140;
+  if(p.busy&&!blocked(p)) halo(p.x,320,50,C.glow,.4);
+  for(const sgn of [-1,1]){ const cx=p.x+sgn*(gap/2+half/2); rr(cx-half/2,y0,half,h,10); ctx.fillStyle=protGrad(cx,half,col); ctx.fill(); }
+  ctx.fillStyle=dark(col,.45); ctx.globalAlpha=.35; ctx.fillRect(p.x-gap/2,y0+6,gap,h-12); ctx.globalAlpha=1;
+  if(blocked(p)){ ball(p.x,y0+4,10,C.gray); xMark(p.x,320); }
+}
+function drawCarrier(p){
+  // conformational change: the cavity opens to the outside (sh=0) or to the inside (sh=1), and the body leans to match
+  const col=C[p.col], s=p.sh, x=p.x, y0=250, y1=390, wt=p.w/2-12*s, wb=p.w/2-12*(1-s);
+  ctx.beginPath(); ctx.moveTo(x-wt,y0+10); ctx.quadraticCurveTo(x-wt,y0,x-wt+10,y0); ctx.lineTo(x+wt-10,y0); ctx.quadraticCurveTo(x+wt,y0,x+wt,y0+10);
+  ctx.lineTo(x+wb,y1-10); ctx.quadraticCurveTo(x+wb,y1,x+wb-10,y1); ctx.lineTo(x-wb+10,y1); ctx.quadraticCurveTo(x-wb,y1,x-wb,y1-10); ctx.closePath();
+  ctx.fillStyle=protGrad(x,p.w,col); ctx.fill();
+  const cav=dark(col,.45); ctx.fillStyle=cav;
+  ctx.globalAlpha=.55*(1-s); ctx.beginPath(); ctx.moveTo(x-17,y0); ctx.lineTo(x+17,y0); ctx.lineTo(x,y0+82); ctx.closePath(); ctx.fill();
+  ctx.globalAlpha=.55*s; ctx.beginPath(); ctx.moveTo(x-17,y1); ctx.lineTo(x+17,y1); ctx.lineTo(x,y1-82); ctx.closePath(); ctx.fill(); ctx.globalAlpha=1;
+  if(blocked(p)) xMark(x,320);
+}
+function drawPump(p){
+  const col=C[p.col], s=p.sh, x=p.x, y0=246, y1=394, wt=p.w/2-14*s, wb=p.w/2-14*(1-s);
+  if(p.phase==='atp'||p.phase==='flipOut'||p.phase==='flipIn') halo(x,320,70,C.glow,.35);
+  // ATP-binding domain hanging into the cytoplasm
+  ball(x+30,406,17,dark(col,.08));
+  ctx.beginPath(); ctx.moveTo(x-wt,y0+12); ctx.quadraticCurveTo(x-wt,y0,x-wt+12,y0); ctx.lineTo(x+wt-12,y0); ctx.quadraticCurveTo(x+wt,y0,x+wt,y0+12);
+  ctx.lineTo(x+wb,y1-12); ctx.quadraticCurveTo(x+wb,y1,x+wb-12,y1); ctx.lineTo(x-wb+12,y1); ctx.quadraticCurveTo(x-wb,y1,x-wb,y1-12); ctx.closePath();
+  ctx.fillStyle=protGrad(x,p.w,col); ctx.fill();
+  const cav=dark(col,.45); ctx.fillStyle=cav;
+  ctx.globalAlpha=.55*(1-s); ctx.beginPath(); ctx.moveTo(x-26,y0); ctx.lineTo(x+26,y0); ctx.lineTo(x+14,y0+80); ctx.lineTo(x-14,y0+80); ctx.closePath(); ctx.fill();
+  ctx.globalAlpha=.55*s; ctx.beginPath(); ctx.moveTo(x-26,y1); ctx.lineTo(x+26,y1); ctx.lineTo(x+14,y1-80); ctx.lineTo(x-14,y1-80); ctx.closePath(); ctx.fill(); ctx.globalAlpha=1;
+  if(p.p){ ball(x+30,404,8,C.p); txt('P',x+30,404.5,{size:9,f:MONO,color:C['p-ink']}); }
+  if(blocked(p)) xMark(x,320);
+}
+function drawScene(){
+  ctx.fillStyle=C.out; ctx.fillRect(0,0,LW,MEM.top+6); ctx.fillStyle=C.in; ctx.fillRect(0,MEM.bot-6,LW,LH-MEM.bot+6);
+  // bilayer
+  const spans=S.prots.map(p=>[p.x-p.w/2-3,p.x+p.w/2+3]); const free=x=>!spans.some(([a,b])=>x>a&&x<b);
+  ctx.fillStyle=mixHex(C['lip-tail'],C.in,.55); ctx.fillRect(0,MEM.head1,LW,MEM.head2-MEM.head1);
+  ctx.strokeStyle=C['lip-tail']; ctx.lineWidth=1.7; ctx.beginPath();
+  for(let x=8;x<LW;x+=11){ if(!free(x)) continue; for(const [y,d] of [[MEM.head1,1],[MEM.head2,-1]]){ ctx.moveTo(x-1.5,y+d*6); ctx.quadraticCurveTo(x-3,y+d*20,x-1.5,y+d*34); ctx.moveTo(x+1.5,y+d*6); ctx.quadraticCurveTo(x+3,y+d*20,x+1.5,y+d*34); } }
+  ctx.stroke();
+  for(let x=8;x<LW;x+=11){ if(!free(x)) continue; ball(x,MEM.head1,6,C['lip-head']); ball(x,MEM.head2,6,C['lip-head']); }
+  // proteins
+  for(const p of S.prots){ ctx.save(); ctx.globalAlpha=protFocus(p.id)?1:.22;
+    if(p.kind==='channel') drawChannel(p); else if(p.kind==='carrier') drawCarrier(p); else drawPump(p);
+    txt(p.name,p.x,436,{size:13,color:C.ink,halo:C.in}); txt(p.sub,p.x,452,{size:10,f:MONO,w:600,color:C.muted,halo:C.in});
+    ctx.restore(); }
+  // side labels
+  txt('Outside',930,120,{size:15,color:C.muted}); txt('the cell',930,138,{size:15,color:C.muted});
+  txt('Plasma',930,310,{size:15,color:C.muted}); txt('membrane',930,328,{size:15,color:C.muted});
+  txt('Inside',930,490,{size:15,color:C.muted}); txt('(cytoplasm)',930,508,{size:15,color:C.muted});
+  // molecules
+  for(const m of S.mols){ const a=inFocus(m.t)?1:.15; drawMol(m.t,m.x,m.y,a,m.rot); }
+  for(const b of S.bits){ if(b.kind==='Pi'){ ctx.save(); ctx.globalAlpha=b.a; ball(b.x,b.y,8,C.p); txt('Pᵢ',b.x,b.y+.5,{size:8,f:MONO,color:C['p-ink']}); ctx.restore(); } else pill(b.kind,b.x,b.y,b.kind==='ATP'?C.atp:C.adp,b.a); }
+}
+function wrapLines(t,maxW,size){ ctx.font=`700 ${size}px "Atkinson Hyperlegible", sans-serif`; const words=t.split(' '), lines=[]; let cur='';
+  for(const w of words){ const tt=cur?cur+' '+w:w; if(ctx.measureText(tt).width>maxW&&cur){ lines.push(cur); cur=w; } else cur=tt; } if(cur) lines.push(cur); return lines; }
+function caption(){
+  if(!ORDER.some(t=>cond.on[t])) return 'Check one or more molecules under Molecules to add them on both sides of the membrane.';
+  const p=S.prots.find(q=>q.id===cond.block);
+  if(p){ const why={aqp:'Water can now cross only slowly, straight through the bilayer.',kch:'K⁺ can’t cross by diffusion anymore; only the pump moves it.',nach:'Na⁺ can’t leak back in; only the pump moves it.',
+      glut:'Glucose can’t cross at all, because the bilayer won’t let it through.',pump:'Na⁺ and K⁺ leak through their channels until each is equal on both sides.'}[p.id];
+    return `The ${p.name.toLowerCase().replace('na⁺/k⁺','Na⁺/K⁺').replace('k⁺','K⁺').replace('na⁺','Na⁺')} is blocked. ${why}`; }
+  if(!cond.atp&&(cond.on.na||cond.on.k)) return 'No ATP: the pump is stuck. Na⁺ and K⁺ leak through their channels until each is equal on both sides.';
+  if(cond.focus!=='all') return FOCUS_CAP[cond.focus];
+  return '';
+}
+function drawCaption(){
+  const cap=caption(); if(!cap) return;
+  const sc=Math.max(1,Math.min(2,620/(cv.clientWidth||1000))), fs=15*sc, lh=20*sc, L=wrapLines(cap,900,fs), h=12*sc+L.length*lh, y=LH-8-h;
+  rr(30,y,940,h,10); ctx.fillStyle=C.surface; ctx.globalAlpha=.94; ctx.fill(); ctx.globalAlpha=1; ctx.lineWidth=1.5; ctx.strokeStyle=C.line; ctx.stroke();
+  L.forEach((l,i)=>txt(l,500,y+6*sc+lh/2+i*lh,{size:fs,color:C.ink}));
+}
+function draw(){ ctx.setTransform(K,0,0,K,0,0); drawScene(); drawCaption(); }
+
+// ---------- hover ----------
+const tip=$('tip');
+cv.addEventListener('pointermove',e=>{
+  const r=cv.getBoundingClientRect(), x=(e.clientX-r.left)/r.width*LW, y=(e.clientY-r.top)/r.height*LH;
+  let t=null, bd=16;
+  for(const m of S.mols){ const d=Math.hypot(m.x-x,m.y-y); if(d<bd){ bd=d; t=TYPES[m.t].desc; } }
+  if(!t) for(const p of S.prots) if(Math.abs(x-p.x)<p.w/2+4&&y>244&&y<460) t=p.desc;
+  if(!t&&y>MEM.top&&y<MEM.bot) t='Lipid bilayer: its nonpolar middle lets small nonpolar molecules through but blocks ions and large polar molecules.';
+  if(!t){ tip.hidden=true; return; }
+  tip.textContent=t; tip.hidden=false; const px=e.clientX-r.left, py=e.clientY-r.top;
+  tip.style.left=Math.min(r.width-290,Math.max(4,px+14))+'px'; tip.style.top=Math.max(4,py-56)+'px';
+});
+cv.addEventListener('pointerleave',()=>tip.hidden=true);
+
+// ---------- controls ----------
+const molBox=$('mols'), concBox=$('conc'), legend=$('legend');
+const dotStyle=t=>t==='o2'||t==='h2o'?'var(--o)':t==='co2'?'var(--c)':`var(--${TYPES[t].col})`;
+ORDER.forEach(t=>{ const l=document.createElement('label'); l.innerHTML=`<input type="checkbox" id="m-${t}"><span class="dot" style="background:${dotStyle(t)}"></span>${TYPES[t].name}`; molBox.appendChild(l);
+  l.querySelector('input').onchange=e=>{ cond.on[t]=e.target.checked; if(cond.on[t]) spawnType(t); else removeType(t); buildConc(); updateUI(); }; });
+legend.innerHTML=ORDER.map(t=>`<span class="key"><span class="sw" style="background:${dotStyle(t)}">${TYPES[t].name}</span></span>`).join('')+'<span style="margin-left:auto">Hover any part to name it</span>';
+function removeType(t){
+  for(const p of S.prots){ if(p.kind==='carrier'&&p.bound&&p.bound.t===t){ p.bound=null; p.mode='idle'; p.idleT=1; }
+    if(p.kind==='pump'&&(t==='na'||t==='k')){ p.na=[]; p.k=[]; p.phase='E1'; p.sh=1; p.p=false; if(p.atpBit){ p.atpBit.dead=true; p.atpBit=null; } }
+    if(p.kind==='channel'&&p.acc.includes(t)) p.busy=0; }
+  S.mols=S.mols.filter(m=>m.t!==t);
+  // anything still bound in the pump of the other ion goes back to its side
+  for(const m of S.mols) if(m.side==='bound'&&!S.prots.some(p=>p.bound===m||(p.na||[]).includes(m)||(p.k||[]).includes(m))) land(m,m.y<320?'out':'in');
+}
+function buildConc(){
+  const on=ORDER.filter(t=>cond.on[t]);
+  concBox.innerHTML=on.length?on.map(t=>
+    `<div class="cm"><span class="nm"><span class="dot" style="background:${dotStyle(t)}"></span>${TYPES[t].name}</span>`+
+    `<span class="sd">Out</span><div class="bar"><i id="bo-${t}" style="background:${dotStyle(t)};opacity:.55"></i><span id="no-${t}">0</span></div>`+
+    `<span class="sd">In</span><div class="bar"><i id="bi-${t}" style="background:${dotStyle(t)};opacity:.55"></i><span id="ni-${t}">0</span></div></div>`).join('')
+    :'<p class="mini" style="margin:0">Turn on a molecule to see its concentration on each side.</p>';
+}
+function updateUI(){
+  $('speedOut').textContent=SPEEDS[speedIdx]+'×';
+  $('play').textContent=playing?'❚❚ Pause':'▶ Play'; $('play').setAttribute('aria-pressed',playing?'true':'false');
+  $('stepBtn').disabled=playing;
+  for(const t of ORDER){ if(!cond.on[t]) continue; let o=0,i=0; for(const m of S.mols) if(m.t===t){ if(m.side==='out') o++; else if(m.side==='in') i++; }
+    const tot=Math.max(1,INIT[t][0]+INIT[t][1]); const bo=$('bo-'+t); if(!bo) continue;
+    bo.style.width=Math.min(100,o/tot*100)+'%'; $('bi-'+t).style.width=Math.min(100,i/tot*100)+'%'; $('no-'+t).textContent=o; $('ni-'+t).textContent=i; }
+  $('atpOut').textContent=S.atpUsed;
+  document.querySelectorAll('[data-focus]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.focus===cond.focus?'true':'false'));
+}
+$('play').onclick=()=>{ playing=!playing; updateUI(); };
+$('stepBtn').onclick=()=>{ for(let k=0;k<10;k++) step(0.05); updateUI(); };
+$('reset').onclick=()=>{ reset(); playing=true; updateUI(); };
+$('slower').onclick=()=>{ speedIdx=Math.max(0,speedIdx-1); updateUI(); };
+$('faster').onclick=()=>{ speedIdx=Math.min(SPEEDS.length-1,speedIdx+1); updateUI(); };
+$('atp').onchange=e=>{ cond.atp=e.target.checked; };
+$('block').onchange=e=>{ cond.block=e.target.value; const g=prot('glut'); if(cond.block==='glut'&&g.bound){ const m=g.bound; g.bound=null; g.mode='idle'; land(m,g.open); } };
+document.querySelectorAll('[data-focus]').forEach(b=>b.onclick=()=>{ cond.focus=b.dataset.focus; updateUI(); });
+
+// ---------- loop ----------
+function step(dt){ S.t+=dt; stepMols(dt); stepProteins(dt); }
+let last=performance.now(), uiT=0;
+function frame(now){
+  const raw=Math.min(0.05,(now-last)/1000); last=now;
+  if(playing){ let d=raw*SPEEDS[speedIdx]; while(d>0){ const h=Math.min(0.03,d); step(h); d-=h; } }
+  draw(); uiT+=raw; if(uiT>0.25){ uiT=0; updateUI(); }
+  requestAnimationFrame(frame);
+}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readColors);
+new MutationObserver(readColors).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+new ResizeObserver(resize).observe(cv);
+readColors(); resize(); reset(); buildConc(); updateUI();
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>sprites.clear());
+requestAnimationFrame(frame);
+window.__mt={get S(){return S;}, cond, step(sec){ for(let t=0;t<sec;t+=0.03) step(0.03); draw(); updateUI(); },
+  counts(){ const o={}; for(const t of ORDER){ let a=0,b=0; for(const m of S.mols) if(m.t===t){ if(m.side==='out') a++; else if(m.side==='in') b++; } o[t]=a+'/'+b; } return o; }};
+})();
+</script>

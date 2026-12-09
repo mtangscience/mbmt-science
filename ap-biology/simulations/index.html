@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AP Bio Simulations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+.site-nav{--sn-ink:var(--ink,var(--text-main,var(--head,#17202A)));--sn-muted:var(--muted,var(--text-muted,var(--mute,#566271)));--sn-line:var(--line,var(--border-color,#D5DBE2));--sn-accent:var(--accent,var(--primary,var(--a,#2550C0)));
+  display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;width:100%;box-sizing:border-box;margin:0 auto 14px;padding:0 0 10px;border-bottom:1px solid var(--sn-line);font-family:"JetBrains Mono",Consolas,monospace;font-size:.8rem;letter-spacing:.04em;text-align:left}
+.site-nav a{color:var(--sn-muted);text-decoration:none;padding:4px 2px;border-bottom:2px solid transparent}
+.site-nav a:hover{color:var(--sn-ink)}
+.site-nav a[aria-current="page"]{color:var(--sn-ink);border-bottom-color:var(--sn-accent)}
+.site-nav .site-brand{font-weight:600;color:var(--sn-ink);text-transform:uppercase;letter-spacing:.08em}
+.site-nav .site-links,.site-nav .site-sub{display:flex;gap:16px;flex-wrap:wrap}
+.site-nav .site-sub{flex-basis:100%;font-size:.76rem}
+.site-nav a:focus-visible{outline:3px solid var(--sn-accent);outline-offset:2px}
+</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cpath d=%27M12 3h8M13 3v9L6 26a2 2 0 0 0 2 3h16a2 2 0 0 0 2-3l-7-14V3%27 fill=%27none%27 stroke=%27%232550C0%27 stroke-width=%272.5%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27M9 21h14l3 5a2 2 0 0 1-2 3H8a2 2 0 0 1-2-3z%27 fill=%27%232550C0%27/%3E%3C/svg%3E">
+<style>
+/* Layout: lab-bench hub matching the protein and ETC sims: a short header, then one tile per
+   simulation, each with a small drawn preview of its scene and one sentence. */
+:root{
+  --bg:#F2F4F6; --surface:#FFFFFF; --ink:#17202A; --muted:#566271; --line:#D5DBE2;
+  --accent:#2550C0; --accent-soft:#E8EEFC;
+  --paper:#FFFFFF; --ims:#FFF8E6; --matrix:#EEF6F4; --stage:#F7F9FB;
+  --lip-head:#E58A5F; --lip-tail:#EBC98A;
+  --c1:#3F6FD1; --c2:#22968C; --c3:#8457CF; --c4:#34985A; --cq:#E3902F;
+  --syn-a:#E2694B; --syn-b:#F0A24C; --syn-ring:#4E86BF;
+  --elec:#D3302A; --hplus:#F5C518; --hplus-ink:#3A2C00;
+  --np:#E3902F; --polar:#22968C; --pos:#3F6FD1; --neg:#D3302A; --bond:#566271;
+  --ext:#EAF1F7; --cyto:#FFF8EA; --nuc:#F1ECFA; --env:#8E7CC3; --rec:#3F6FD1; --lig-w:#D6407A; --relay:#22968C;
+  --k1:#6B5BD6; --k2:#8A4FC4; --k3:#A84BA8; --pp:#D2551E; --tf:#2E9E5B; --p:#F5C518; --p-ink:#3A2C00; --dna-a:#4E86BF; --dna-b:#8457CF; --gray:#A3ACB7;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10151B; --surface:#18202A; --ink:#E5EAF0; --muted:#9AA6B3; --line:#2B3644;
+  --accent:#8AA8FF; --accent-soft:#1E2A47;
+  --paper:#161D25; --ims:#211D16; --matrix:#14211F; --stage:#141B22;
+  --lip-head:#D9805A; --lip-tail:#8E7A52;
+  --c1:#5C8BEA; --c2:#33B5AA; --c3:#9C74E6; --c4:#4CB571; --cq:#EFA445;
+  --syn-a:#EC7D61; --syn-b:#F3B25E; --syn-ring:#679FD6;
+  --elec:#F0554E; --hplus:#F5C518; --hplus-ink:#2A2000;
+  --np:#EFA445; --polar:#33B5AA; --pos:#5C8BEA; --neg:#F0554E; --bond:#9AA6B3;
+  --ext:#121A22; --cyto:#1E1B15; --nuc:#211C2E; --env:#9C8AD6; --rec:#5C8BEA; --lig-w:#EC5E95; --relay:#33B5AA;
+  --k1:#8577EA; --k2:#A46DDB; --k3:#C26BC2; --pp:#F07A45; --tf:#4CB571; --p:#F5C518; --p-ink:#2A2000; --dna-a:#679FD6; --dna-b:#9C74E6; --gray:#56616E;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10151B; --surface:#18202A; --ink:#E5EAF0; --muted:#9AA6B3; --line:#2B3644;
+  --accent:#8AA8FF; --accent-soft:#1E2A47;
+  --paper:#161D25; --ims:#211D16; --matrix:#14211F; --stage:#141B22;
+  --lip-head:#D9805A; --lip-tail:#8E7A52;
+  --c1:#5C8BEA; --c2:#33B5AA; --c3:#9C74E6; --c4:#4CB571; --cq:#EFA445;
+  --syn-a:#EC7D61; --syn-b:#F3B25E; --syn-ring:#679FD6;
+  --elec:#F0554E; --hplus:#F5C518; --hplus-ink:#2A2000;
+  --np:#EFA445; --polar:#33B5AA; --pos:#5C8BEA; --neg:#F0554E; --bond:#9AA6B3;
+  --ext:#121A22; --cyto:#1E1B15; --nuc:#211C2E; --env:#9C8AD6; --rec:#5C8BEA; --lig-w:#EC5E95; --relay:#33B5AA;
+  --k1:#8577EA; --k2:#A46DDB; --k3:#C26BC2; --pp:#F07A45; --tf:#4CB571; --p:#F5C518; --p-ink:#2A2000; --dna-a:#679FD6; --dna-b:#9C74E6; --gray:#56616E;
+  color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 40px}
+sub,sup{font-size:.72em;line-height:0}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+.eyebrow{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(1.9rem,5vw,2.6rem);margin:0;letter-spacing:-.01em;line-height:1.05;text-wrap:balance}
+.sub{color:var(--muted);margin:6px 0 0;max-width:60ch}
+
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media (max-width:860px){.tiles{grid-template-columns:minmax(0,1fr)}}
+.tile{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;
+  color:inherit;text-decoration:none;transition:border-color .15s, transform .15s, box-shadow .15s}
+.tile:hover{border-color:var(--ink);transform:translateY(-2px);box-shadow:0 10px 24px rgba(15,25,40,.10)}
+.tile:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.preview{position:relative;width:100%;aspect-ratio:16/9;max-width:100%;background:var(--stage);border-bottom:1px solid var(--line)}
+.preview canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.body{display:flex;flex-direction:column;gap:8px;padding:16px 18px 18px;flex:1}
+.unit{font-family:var(--f-display);font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.tile h2{font-family:var(--f-display);font-weight:800;font-size:1.45rem;line-height:1.1;margin:0;text-wrap:balance}
+.tile p{margin:0;color:var(--muted);max-width:52ch}
+.levels{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.chip{font-family:var(--f-mono);font-size:.72rem;font-weight:600;padding:3px 8px;border-radius:10px;border:1px solid var(--line);color:var(--ink);background:var(--bg)}
+.go{margin-top:auto;padding-top:8px}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:var(--surface);border-radius:8px;padding:9px 14px;font-weight:700;font-size:.92rem}
+.tile:hover .btn{background:var(--accent)}
+.btn svg{width:16px;height:16px}
+footer{font-size:.84rem;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}.tile:hover{transform:none}}
+</style>
+
+<div class="wrap">
+  <nav class="site-nav" aria-label="Site"><a class="site-brand" href="/">Science Classes</a><span class="site-links"><a href="/ap-biology">AP Biology</a><a href="/chemistry">Chemistry</a></span><span class="site-sub"><a href="/ap-biology/simulations" aria-current="page">Simulations</a><a href="/ap-biology/study-hub">Study Hub</a><a href="/ap-biology#review">Review stations</a></span></nav>
+<header>
+    <p class="eyebrow">AP Biology · Virtual Labs</p>
+    <h1>AP Bio Simulations</h1>
+    <p class="sub">Pick a simulation. Each one runs in your browser, and you can change the conditions and watch what happens.</p>
+  </header>
+
+  <main class="tiles">
+    <a class="tile" id="tile-protein" href="/ap-biology/simulations/protein-structure">
+      <div class="preview"><canvas id="pvProtein" aria-hidden="true"></canvas></div>
+      <div class="body">
+        <span class="unit">Unit 1 · Chemistry of Life</span>
+        <h2>Protein Structure</h2>
+        <p>Fold an amino acid chain step by step and see how R-group interactions shape the protein.</p>
+        <div class="levels"><span class="chip">1° Primary</span><span class="chip">2° Secondary</span><span class="chip">3° Tertiary</span><span class="chip">4° Quaternary</span></div>
+        <div class="go"><span class="btn">Open simulation <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></div>
+      </div>
+    </a>
+
+    <a class="tile" id="tile-transport" href="/ap-biology/simulations/membrane-transport">
+      <div class="preview"><canvas id="pvTransport" aria-hidden="true"></canvas></div>
+      <div class="body">
+        <span class="unit">Unit 2 · Cell Structure and Function</span>
+        <h2>Membrane Transport</h2>
+        <p>See which molecules cross the membrane, how they cross, and which way they go.</p>
+        <div class="levels"><span class="chip">Simple diffusion</span><span class="chip">Channels &amp; carriers</span><span class="chip">Na⁺/K⁺ pump</span><span class="chip">No ATP</span></div>
+        <div class="go"><span class="btn">Open simulation <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></div>
+      </div>
+    </a>
+
+    <a class="tile" id="tile-tonicity" href="/ap-biology/simulations/tonicity">
+      <div class="preview"><canvas id="pvTonicity" aria-hidden="true"></canvas></div>
+      <div class="body">
+        <span class="unit">Unit 2 · Cell Structure and Function</span>
+        <h2>Tonicity and Water Potential</h2>
+        <p>Put animal and plant cells in different solutions and calculate the water potential.</p>
+        <div class="levels"><span class="chip">Hypotonic</span><span class="chip">Isotonic</span><span class="chip">Hypertonic</span><span class="chip">Water potential</span></div>
+        <div class="go"><span class="btn">Open simulation <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></div>
+      </div>
+    </a>
+
+    <a class="tile" id="tile-etc" href="/ap-biology/simulations/electron-transport-chain">
+      <div class="preview"><canvas id="pvEtc" aria-hidden="true"></canvas></div>
+      <div class="body">
+        <span class="unit">Unit 3 · Cellular Energetics</span>
+        <h2>Electron Transport Chain</h2>
+        <p>Follow electrons from NADH and FADH<sub>2</sub> as they pump H<sup>+</sup> and power ATP synthase.</p>
+        <div class="levels"><span class="chip">Low O₂</span><span class="chip">H⁺ leak</span><span class="chip">Active transport</span><span class="chip">Passive transport</span></div>
+        <div class="go"><span class="btn">Open simulation <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></div>
+      </div>
+    </a>
+
+    <a class="tile" id="tile-cellcomm" href="/ap-biology/simulations/cell-communication">
+      <div class="preview"><canvas id="pvCell" aria-hidden="true"></canvas></div>
+      <div class="body">
+        <span class="unit">Unit 4 · Cell Communication</span>
+        <h2>Cell Communication</h2>
+        <p>Send a signal to a cell and follow it through reception, transduction and response.</p>
+        <div class="levels"><span class="chip">Water vs. lipid-soluble</span><span class="chip">Receptor malfunction</span><span class="chip">Kinase mutation</span><span class="chip">Phosphatase blocked</span></div>
+        <div class="go"><span class="btn">Open simulation <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></div>
+      </div>
+    </a>
+
+    <a class="tile" id="tile-cellcycle" href="/ap-biology/simulations/cell-cycle-mitosis">
+      <div class="preview"><canvas id="pvCycle" aria-hidden="true"></canvas></div>
+      <div class="body">
+        <span class="unit">Unit 4 · Cell Cycle</span>
+        <h2>Cell Cycle Regulators</h2>
+        <p>Raise and lower cyclin and see how Cdk and MPF move the cell through interphase and mitosis.</p>
+        <div class="levels"><span class="chip">Cyclin</span><span class="chip">Cdk</span><span class="chip">MPF</span><span class="chip">Checkpoints</span></div>
+        <div class="go"><span class="btn">Open simulation <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></div>
+      </div>
+    </a>
+
+    <a class="tile" id="tile-feedback" href="/ap-biology/simulations/feedback">
+      <div class="preview"><canvas id="pvFeedback" aria-hidden="true"></canvas></div>
+      <div class="body">
+        <span class="unit">Unit 4 · Feedback</span>
+        <h2>Feedback Loops</h2>
+        <p>Disturb homeostasis and track which gland responds, which hormone it releases, and what changes in the body.</p>
+        <div class="levels"><span class="chip">ADH</span><span class="chip">Insulin &amp; glucagon</span><span class="chip">T₃ &amp; T₄</span><span class="chip">Blood clotting</span></div>
+        <div class="go"><span class="btn">Open simulation <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></div>
+      </div>
+    </a>
+  </main>
+
+  <footer>Reviewing for a test? Open the <a href="/ap-biology/study-hub">Study Hub</a> for CED objectives and AP-style practice questions.</footer>
+</div>
+
+<script>
+const C={};
+function readColors(){ const cs=getComputedStyle(document.documentElement);
+  for(const k of ['stage','ink','muted','c3','ims','matrix','lip-head','lip-tail','c1','c2','c3','c4','cq','syn-a','syn-b','syn-ring','elec','hplus','hplus-ink','np','polar','pos','neg','bond',
+    'ext','cyto','nuc','env','rec','lig-w','relay','k1','k2','k3','pp','tf','p','p-ink','dna-a','dna-b','gray'])
+    C[k]=cs.getPropertyValue('--'+k).trim(); }
+function shade(hex,t){ const n=parseInt(hex.slice(1),16); let r=n>>16,g=n>>8&255,b=n&255;
+  const m=t>0?255:0, a=Math.abs(t); r=Math.round(r+(m-r)*a); g=Math.round(g+(m-g)*a); b=Math.round(b+(m-b)*a); return `rgb(${r},${g},${b})`; }
+function ball(ctx,x,y,r,col){ const g=ctx.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);
+  g.addColorStop(0,shade(col,.45)); g.addColorStop(.55,col); g.addColorStop(1,shade(col,-.35));
+  ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fillStyle=g; ctx.fill(); }
+function label(ctx,t,x,y,size,col){ ctx.font=`700 ${size}px "JetBrains Mono", Consolas, monospace`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillStyle=col; ctx.fillText(t,x,y); }
+function setup(cv){ const r=cv.getBoundingClientRect(), d=window.devicePixelRatio||1; cv.width=Math.max(1,Math.round(r.width*d)); cv.height=Math.max(1,Math.round(r.height*d));
+  const ctx=cv.getContext('2d'); ctx.setTransform(cv.width/480,0,0,cv.height/270,0,0); return ctx; }
+
+// Protein: a chain of amino acids coiling into an alpha helix, with symbols on charged and polar R groups
+function drawProtein(){
+  const ctx=setup(document.getElementById('pvProtein'));
+  ctx.fillStyle=C.stage; ctx.fillRect(0,0,480,270);
+  const kinds=['np','polar','pos','np','neg','np','polar','np','pos','np','np','polar','neg','np','polar','np','pos','np','neg','polar','np','np','polar','pos'];
+  const sym={pos:'+',neg:'−',polar:'δ',np:''};
+  const pts=[];
+  // straight part on the left, then the helix
+  for(let i=0;i<6;i++) pts.push({x:30+i*26,y:180+Math.sin(i*1.1)*6,z:0,k:kinds[i]});
+  for(let i=0;i<18;i++){ const a=i*1.75, x=196+i*14; pts.push({x, y:135+Math.cos(a)*48, z:Math.sin(a), k:kinds[(i+6)%kinds.length]}); }
+  // backbone
+  ctx.lineWidth=5; ctx.lineCap='round'; ctx.strokeStyle=C.bond; ctx.globalAlpha=.55;
+  ctx.beginPath(); pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)); ctx.stroke(); ctx.globalAlpha=1;
+  // hydrogen bonds along the helix (i to i+4)
+  ctx.setLineDash([3,4]); ctx.lineWidth=1.6; ctx.strokeStyle=C.muted;
+  for(let i=6;i<pts.length-4;i+=3){ ctx.beginPath(); ctx.moveTo(pts[i].x,pts[i].y); ctx.lineTo(pts[i+4].x,pts[i+4].y); ctx.stroke(); }
+  ctx.setLineDash([]);
+  const order=pts.map((p,i)=>i).sort((a,b)=>pts[a].z-pts[b].z);
+  for(const i of order){ const p=pts[i], r=13+p.z*3; ball(ctx,p.x,p.y,r,C[p.k]); if(sym[p.k]) label(ctx,sym[p.k],p.x,p.y+.5,p.k==='polar'?11:14,'#fff'); }
+}
+
+// ETC: inner membrane with the four complexes, H+ above, electrons inside, ATP synthase on the right
+function drawEtc(){
+  const ctx=setup(document.getElementById('pvEtc'));
+  const top=118, bot=152;
+  ctx.fillStyle=C.ims; ctx.fillRect(0,0,480,top); ctx.fillStyle=C.matrix; ctx.fillRect(0,bot,480,270-bot);
+  // lipid bilayer
+  for(let x=6;x<480;x+=12){ ctx.strokeStyle=C['lip-tail']; ctx.lineWidth=1.6;
+    ctx.beginPath(); ctx.moveTo(x,top+4); ctx.lineTo(x+1,top+16); ctx.moveTo(x,bot-4); ctx.lineTo(x+1,bot-16); ctx.stroke(); }
+  for(let x=6;x<480;x+=12){ ball(ctx,x,top,5.5,C['lip-head']); ball(ctx,x,bot,5.5,C['lip-head']); }
+  // complexes
+  function prot(x,y0,y1,w,col,lean){ const g=ctx.createLinearGradient(x-w/2,0,x+w/2,0);
+    g.addColorStop(0,shade(col,.25)); g.addColorStop(.5,col); g.addColorStop(1,shade(col,-.3));
+    ctx.save(); ctx.translate(x,(y0+y1)/2); ctx.rotate(lean); ctx.beginPath(); ctx.roundRect(-w/2,-(y1-y0)/2,w,y1-y0,w*.42); ctx.fillStyle=g; ctx.fill(); ctx.restore(); }
+  prot(70,92,206,40,C.c1,.05); prot(140,128,186,32,C.c2,-.03); prot(214,88,180,42,C.c3,-.04); prot(300,92,180,40,C.c4,.07);
+  ctx.save(); ctx.translate(176,124); ctx.scale(1,.42); ball(ctx,0,0,16,C.cq); ctx.restore();
+  // ATP synthase: ring in the membrane, stalk, spinning head below
+  ctx.fillStyle=C.muted; ctx.fillRect(400,150,6,46);
+  for(let k=0;k<7;k++){ ball(ctx,370+k*9,135,8,C['syn-ring']); }
+  const head=[[-16,0],[16,0],[0,-10],[0,12],[-14,14],[14,14]];
+  head.forEach(([dx,dy],k)=>ball(ctx,403+dx,214+dy,14,k%2?C['syn-b']:C['syn-a']));
+  // electrons inside complexes
+  for(const [x,y] of [[66,150],[76,150],[210,132],[220,132]]){ ball(ctx,x,y,6,C.elec); label(ctx,'−',x,y+.5,10,'#fff'); }
+  // H+ spread in the intermembrane space
+  const H=[[34,30],[96,58],[150,22],[184,74],[248,40],[292,18],[336,62],[374,30],[430,52],[120,96],[262,90],[456,92],[60,78],[210,16],[404,88]];
+  for(const [x,y] of H){ ball(ctx,x,y,9,C.hplus); label(ctx,'H+',x,y+.5,7.5,C['hplus-ink']); }
+  for(const [x,y] of [[60,248],[350,236]]){ ball(ctx,x,y,9,C.hplus); label(ctx,'H+',x,y+.5,7.5,C['hplus-ink']); }
+}
+// Cell communication: plasma membrane with a receptor holding its ligand, relay protein, a kinase cascade, part of the nucleus
+function drawCell(){
+  const ctx=setup(document.getElementById('pvCell'));
+  const memY=x=>78+((x-240)/240)**2*40;
+  ctx.fillStyle=C.ext; ctx.fillRect(0,0,480,270);
+  ctx.beginPath(); ctx.moveTo(0,memY(0)); for(let x=0;x<=480;x+=8) ctx.lineTo(x,memY(x)); ctx.lineTo(480,270); ctx.lineTo(0,270); ctx.closePath(); ctx.fillStyle=C.cyto; ctx.fill();
+  // nucleus with DNA
+  ctx.beginPath(); ctx.ellipse(420,300,130,100,0,0,Math.PI*2); ctx.fillStyle=C.nuc; ctx.fill(); ctx.lineWidth=3; ctx.strokeStyle=C.env; ctx.stroke();
+  for(const [col,sg] of [[C['dna-a'],1],[C['dna-b'],-1]]){ ctx.strokeStyle=col; ctx.lineWidth=2.5; ctx.beginPath();
+    for(let x=330;x<=480;x+=2){ const y=255+sg*Math.sin((x-330)/22*Math.PI*2)*6; x===330?ctx.moveTo(x,y):ctx.lineTo(x,y); } ctx.stroke(); }
+  // lipid bilayer
+  ctx.strokeStyle=C['lip-tail']; ctx.lineWidth=1.4; ctx.beginPath();
+  for(let x=4;x<480;x+=10){ const y=memY(x); ctx.moveTo(x,y-4); ctx.lineTo(x,y-1); ctx.moveTo(x,y+1); ctx.lineTo(x,y+4); } ctx.stroke();
+  for(let x=4;x<480;x+=10){ const y=memY(x); ball(ctx,x,y-8,4.6,C['lip-head']); ball(ctx,x,y+8,4.6,C['lip-head']); }
+  // receptor (active) with ligand in its binding site
+  const rx=170, ry=memY(170);
+  ctx.save(); ctx.globalAlpha=.4; ball(ctx,rx,ry-12,46,C.p); ctx.restore();
+  ctx.fillStyle=C.rec; ctx.beginPath(); ctx.roundRect(rx-9,ry-16,18,44,6); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(rx-20,ry-14); ctx.lineTo(rx-20,ry-50); ctx.lineTo(rx-9,ry-50); ctx.lineTo(rx,ry-36); ctx.lineTo(rx+9,ry-50); ctx.lineTo(rx+20,ry-50); ctx.lineTo(rx+20,ry-14); ctx.closePath(); ctx.fill();
+  ctx.fillStyle=C['lig-w']; ctx.beginPath(); ctx.moveTo(rx-9,ry-50); ctx.lineTo(rx+9,ry-50); ctx.lineTo(rx,ry-36); ctx.closePath(); ctx.fill();
+  // relay protein, kinases (two lobes, phosphate on the active ones), phosphatase, transcription factor
+  ball(ctx,212,ry+30,13,C.relay);
+  function kin(x,y,col,on,lab){ ball(ctx,x+2,y+5,15,on?col:C.gray); ball(ctx,x-5,y-9,10,on?col:C.gray); label(ctx,lab,x+2,y+6,9,'#fff');
+    if(on){ ball(ctx,x+14,y-12,6.5,C.p); label(ctx,'P',x+14,y-11.5,7.5,C['p-ink']); } }
+  kin(214,170,C.k1,true,'K1'); kin(266,196,C.k2,true,'K2'); kin(318,172,C.k3,false,'K3');
+  ball(ctx,120,190,12,C.pp); label(ctx,'PP',120,191,8,'#fff');
+  ball(ctx,372,236,15,C.tf); label(ctx,'TF',372,237,8.5,'#fff');
+}
+// Membrane transport: bilayer with a channel, a carrier and a pump; small molecules and ions on both sides
+function drawTransport(){
+  const ctx=setup(document.getElementById('pvTransport'));
+  const top=112, bot=158;
+  ctx.fillStyle=C.ext; ctx.fillRect(0,0,480,top); ctx.fillStyle=C.cyto; ctx.fillRect(0,bot,480,270-bot);
+  ctx.strokeStyle=C['lip-tail']; ctx.lineWidth=1.5; ctx.beginPath();
+  for(let x=6;x<480;x+=11){ ctx.moveTo(x,top+5); ctx.lineTo(x,top+19); ctx.moveTo(x,bot-5); ctx.lineTo(x,bot-19); } ctx.stroke();
+  const spans=[[100,140],[220,270],[340,400]], free=x=>!spans.some(([a,b])=>x>a&&x<b);
+  for(let x=6;x<480;x+=11) if(free(x)){ ball(ctx,x,top,5,C['lip-head']); ball(ctx,x,bot,5,C['lip-head']); }
+  function body(x,w,col,r){ const g=ctx.createLinearGradient(x-w/2,0,x+w/2,0); g.addColorStop(0,shade(col,.28)); g.addColorStop(.5,col); g.addColorStop(1,shade(col,-.3)); ctx.fillStyle=g; return g; }
+  // channel (two halves with a pore)
+  for(const dx of [-12,12]){ body(120+dx,16,C.k2); ctx.beginPath(); ctx.roundRect(120+dx-8,96,16,78,6); ctx.fill(); }
+  // carrier with a cavity open to the outside
+  body(245,46,C.pp); ctx.beginPath(); ctx.moveTo(222,96); ctx.lineTo(268,96); ctx.lineTo(258,176); ctx.lineTo(232,176); ctx.closePath(); ctx.fill();
+  ctx.fillStyle=shade(C.pp,-.45); ctx.globalAlpha=.5; ctx.beginPath(); ctx.moveTo(234,96); ctx.lineTo(256,96); ctx.lineTo(245,138); ctx.closePath(); ctx.fill(); ctx.globalAlpha=1;
+  // pump with ATP domain and phosphate
+  body(370,56,C.k3); ctx.beginPath(); ctx.roundRect(342,92,56,88,10); ctx.fill(); ball(ctx,388,186,11,C.k3); ball(ctx,392,186,6,C.p); label(ctx,'P',392,186.5,7,C['p-ink']);
+  // molecules: O2 pairs, ions, glucose rings
+  const o2=(x,y)=>{ ball(ctx,x-3.5,y,5,C.elec); ball(ctx,x+3.5,y,5,C.elec); };
+  for(const [x,y] of [[40,40],[180,60],[300,30],[440,70],[70,214],[300,236]]) o2(x,y);
+  for(const [x,y] of [[150,40],[330,62],[90,80]]){ ball(ctx,x,y,7,C.k1); label(ctx,'+',x,y+.5,8,'#fff'); }
+  for(const [x,y] of [[200,214],[430,232]]){ ball(ctx,x,y,7,C.tf); label(ctx,'+',x,y+.5,8,'#fff'); }
+  ctx.fillStyle=C.cq; for(const [x,y] of [[250,52],[410,36],[160,240]]){ ctx.beginPath(); for(let i=0;i<6;i++){ const q=Math.PI/6+i*Math.PI/3; ctx.lineTo(x+8*Math.cos(q),y+8*Math.sin(q)); } ctx.closePath(); ctx.fill(); }
+}
+// Tonicity: a beaker with three cells, shriveled, normal and swollen
+function drawTonicity(){
+  const ctx=setup(document.getElementById('pvTonicity'));
+  ctx.fillStyle=C.stage; ctx.fillRect(0,0,480,270);
+  ctx.fillStyle=C.ext; ctx.beginPath(); ctx.roundRect(40,58,400,190,[0,0,18,18]); ctx.fill();
+  ctx.strokeStyle=C.bond; ctx.globalAlpha=.45; ctx.lineWidth=6; ctx.lineJoin='round'; ctx.beginPath(); ctx.moveTo(32,26); ctx.lineTo(36,30); ctx.lineTo(36,234); ctx.quadraticCurveTo(36,252,54,252); ctx.lineTo(426,252); ctx.quadraticCurveTo(444,252,444,234); ctx.lineTo(444,30); ctx.stroke(); ctx.globalAlpha=1;
+  const cell=(cx,cy,r,cren)=>{ ctx.beginPath(); for(let k=0;k<=120;k++){ const a=k/120*Math.PI*2, rad=r*(1+cren*Math.sin(a*12)); const x=cx+Math.cos(a)*rad, y=cy+Math.sin(a)*rad; k?ctx.lineTo(x,y):ctx.moveTo(x,y); } ctx.closePath();
+    ctx.fillStyle=C.cyto; ctx.fill(); ctx.lineWidth=4; ctx.strokeStyle=C['lip-head']; ctx.stroke(); ball(ctx,cx+r*.2,cy-r*.1,r*.28,C.c3); };
+  cell(110,156,32,.09); cell(240,156,46,0); cell(372,156,60,0);
+  ctx.fillStyle=C.cq; for(const [x,y] of [[70,90],[150,100],[90,214],[150,226],[60,170],[175,200],[195,86],[280,224],[300,92],[420,96],[430,226],[318,236]]){ ctx.beginPath(); ctx.arc(x,y,3.5,0,Math.PI*2); ctx.fill(); }
+  label(ctx,'hyper',110,212,11,C.muted); label(ctx,'iso',240,216,11,C.muted); label(ctx,'hypo',372,230,11,C.muted);
+}
+// Cell cycle: a cell in metaphase (spindle, chromosomes on the plate, MPF waiting on each side) and the cell-cycle dial
+function drawCycle(){
+  const ctx=setup(document.getElementById('pvCycle'));
+  ctx.fillStyle=C.stage; ctx.fillRect(0,0,480,270);
+  const cx=160, cy=135, R=108;
+  const g=ctx.createRadialGradient(cx-40,cy-45,10,cx,cy,R*1.1); g.addColorStop(0,shade(C.cyto,.35)); g.addColorStop(1,C.cyto);
+  ctx.beginPath(); ctx.arc(cx,cy,R,0,Math.PI*2); ctx.fillStyle=g; ctx.fill(); ctx.lineWidth=5; ctx.strokeStyle=C['lip-head']; ctx.stroke();
+  // spindle fibers from the two centrosomes to the chromosomes on the plate
+  const ys=[-48,-16,16,48], poles=[[cx-88,cy],[cx+88,cy]];
+  ctx.strokeStyle=C.muted; ctx.lineWidth=1.2; ctx.globalAlpha=.7; ctx.beginPath();
+  for(const [px,py] of poles) for(const y of ys){ ctx.moveTo(px,py); ctx.lineTo(cx,cy+y); } ctx.stroke(); ctx.globalAlpha=1;
+  ctx.setLineDash([4,5]); ctx.strokeStyle=C.muted; ctx.beginPath(); ctx.moveTo(cx,cy-80); ctx.lineTo(cx,cy+80); ctx.stroke(); ctx.setLineDash([]);
+  // duplicated chromosomes (X shapes) with centromeres
+  ys.forEach((y,i)=>{ const col=i%2?C.c2:C['lig-w'], L=i<2?15:11; ctx.strokeStyle=col; ctx.lineWidth=5; ctx.lineCap='round'; ctx.beginPath();
+    for(const s of [-1,1]){ ctx.moveTo(cx+s*7,cy+y-L); ctx.quadraticCurveTo(cx+s*2,cy+y,cx+s*7,cy+y+L); } ctx.stroke(); ball(ctx,cx,cy+y,4,shade(col,-.4)); });
+  for(const [px,py] of poles){ ball(ctx,px-3,py,4,C.ink); ball(ctx,px+3,py+2,4,C.ink); }
+  // MPF (Cdk with cyclin bound), waiting on each side
+  const mpf=(x,y,rot)=>{ ctx.save(); ctx.globalAlpha=.35; ball(ctx,x,y,17,C.hplus); ctx.restore();
+    ctx.save(); ctx.translate(x,y); ctx.rotate(rot); ctx.beginPath(); ctx.moveTo(0,0); ctx.ellipse(0,0,9,9,0,0.25,Math.PI*2-0.25); ctx.closePath(); ctx.fillStyle=C.c1; ctx.fill();
+    ctx.beginPath(); ctx.ellipse(9,0,6.5,4.5,0,0,Math.PI*2); ctx.fillStyle=C.cq; ctx.fill(); ctx.restore(); };
+  for(const [x,y,r] of [[cx-58,cy-62,.4],[cx-70,cy+52,-.6],[cx-38,cy+76,2.4],[cx+56,cy-64,2.8],[cx+70,cy+48,3.6],[cx+40,cy-84,1.2]]) mpf(x,y,r);
+  // the dial: G1, S, G2, M with the pointer in M
+  const dx=375, dy=135, dr=72, segs=[[.38,C.c1],[.27,C.c3],[.2,C.c2],[.15,C.cq]]; let a0=-Math.PI/2;
+  for(const [fr,col] of segs){ const a1=a0+fr*Math.PI*2; ctx.beginPath(); ctx.moveTo(dx,dy); ctx.arc(dx,dy,dr,a0,a1); ctx.closePath(); ctx.fillStyle=col; ctx.globalAlpha=col===C.cq?1:.45; ctx.fill(); ctx.globalAlpha=1; ctx.lineWidth=3; ctx.strokeStyle=C.stage; ctx.stroke(); a0=a1; }
+  ctx.beginPath(); ctx.arc(dx,dy,dr*.34,0,Math.PI*2); ctx.fillStyle=C.stage; ctx.fill();
+  const lab=[['G1',.19],['S',.515],['G2',.75],['M',.925]]; for(const [t,q] of lab){ const a=-Math.PI/2+q*Math.PI*2; label(ctx,t,dx+Math.cos(a)*dr*.68,dy+Math.sin(a)*dr*.68,t==='M'?12:13,C.ink); }
+  const pa=-Math.PI/2+.9*Math.PI*2; ctx.strokeStyle=C.ink; ctx.lineWidth=4; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(dx,dy); ctx.lineTo(dx+Math.cos(pa)*(dr-8),dy+Math.sin(pa)*(dr-8)); ctx.stroke(); ball(ctx,dx,dy,6,C.ink);
+  // the interphase bracket around G1, S and G2
+  ctx.strokeStyle=C.muted; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(dx,dy,dr+8,-Math.PI/2+.012*Math.PI*2,-Math.PI/2+.838*Math.PI*2); ctx.stroke();
+}
+// Feedback: a body with the brain glands and kidneys, a hormone flowing in the blood, and a gauge with its set point band
+function drawFeedback(){
+  const ctx=setup(document.getElementById('pvFeedback'));
+  ctx.fillStyle=C.stage; ctx.fillRect(0,0,480,270);
+  // body silhouette
+  const body=C.gray, edge=shade(C.gray,-.2);
+  ctx.lineCap='round'; ctx.lineJoin='round';
+  for(const [col,w] of [[edge,30],[shade(body,.55),25]]){ ctx.strokeStyle=col; ctx.lineWidth=w;
+    for(const pts of [[[132,92],[112,140],[104,190]],[[228,92],[248,140],[256,190]],[[160,190],[158,250]],[[200,190],[202,250]]]){ ctx.beginPath(); pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.stroke(); } }
+  ctx.fillStyle=shade(body,.55); ctx.strokeStyle=edge; ctx.lineWidth=2.5;
+  ctx.beginPath(); ctx.roundRect(126,80,108,118,[22,22,16,16]); ctx.fill(); ctx.stroke();
+  ctx.fillRect(170,62,20,22); ctx.beginPath(); ctx.ellipse(180,44,22,26,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  // brain with hypothalamus and pituitary
+  ctx.fillStyle=C['lig-w']; ctx.globalAlpha=.55; ctx.beginPath(); ctx.ellipse(180,38,16,11,0,0,Math.PI*2); ctx.fill(); ctx.globalAlpha=1;
+  ball(ctx,180,50,5,C.k1); ball(ctx,180,58,4,C.k2);
+  // kidneys (one darkened, as when highlighted)
+  ctx.fillStyle=shade(C.pp,-.35); ctx.beginPath(); ctx.ellipse(166,158,7,11,-0.2,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle=C.pp; ctx.beginPath(); ctx.ellipse(194,158,7,11,0.2,0,Math.PI*2); ctx.fill();
+  // blood vessel and hormone particles flowing from the pituitary to the kidneys
+  ctx.strokeStyle=C.elec; ctx.globalAlpha=.35; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(180,60); ctx.lineTo(184,100); ctx.lineTo(184,150); ctx.lineTo(170,158); ctx.stroke(); ctx.globalAlpha=1;
+  for(const [x,y] of [[181,70],[183,84],[184,98],[184,112],[184,126],[184,140],[178,153]]) ball(ctx,x,y,4.2,C.k1);
+  // water drops spreading out
+  ctx.fillStyle=C.c1; for(const [x,y] of [[146,128],[214,130],[150,182],[210,184],[118,150],[242,150]]){ ctx.beginPath(); ctx.moveTo(x,y-6); ctx.quadraticCurveTo(x+5,y+1,x,y+4); ctx.quadraticCurveTo(x-5,y+1,x,y-6); ctx.fill(); }
+  // gauge with set point band
+  const gx=340, gy=40, gh=190;
+  ctx.fillStyle='rgba(28,115,71,.18)'; ctx.fillRect(gx,gy+80,40,34);
+  ctx.strokeStyle=C.muted; ctx.lineWidth=2; ctx.beginPath(); ctx.roundRect(gx,gy,40,gh,10); ctx.stroke();
+  ctx.setLineDash([4,3]); ctx.strokeStyle=C.c4; for(const y of [gy+80,gy+114]){ ctx.beginPath(); ctx.moveTo(gx,y); ctx.lineTo(gx+40,y); ctx.stroke(); } ctx.setLineDash([]);
+  const g=ctx.createLinearGradient(gx,0,gx+40,0); g.addColorStop(0,shade(C.neg,.3)); g.addColorStop(1,C.neg); ctx.fillStyle=g; ctx.beginPath(); ctx.roundRect(gx+7,gy+56,26,gh-62,6); ctx.fill();
+  label(ctx,'set point',gx+82,gy+97,11,C.c4);
+}
+function drawAll(){ readColors(); drawProtein(); drawTransport(); drawTonicity(); drawEtc(); drawCell(); drawCycle(); drawFeedback(); }
+function start(){ drawAll(); }
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(drawAll);
+start();
+new ResizeObserver(drawAll).observe(document.querySelector('.tiles'));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',drawAll);
+new MutationObserver(drawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+</script>

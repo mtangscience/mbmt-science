@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tonicity and Water Potential</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+.site-nav{--sn-ink:var(--ink,var(--text-main,var(--head,#17202A)));--sn-muted:var(--muted,var(--text-muted,var(--mute,#566271)));--sn-line:var(--line,var(--border-color,#D5DBE2));--sn-accent:var(--accent,var(--primary,var(--a,#2550C0)));
+  display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;width:100%;box-sizing:border-box;margin:0 auto 14px;padding:0 0 10px;border-bottom:1px solid var(--sn-line);font-family:"JetBrains Mono",Consolas,monospace;font-size:.8rem;letter-spacing:.04em;text-align:left}
+.site-nav a{color:var(--sn-muted);text-decoration:none;padding:4px 2px;border-bottom:2px solid transparent}
+.site-nav a:hover{color:var(--sn-ink)}
+.site-nav a[aria-current="page"]{color:var(--sn-ink);border-bottom-color:var(--sn-accent)}
+.site-nav .site-brand{font-weight:600;color:var(--sn-ink);text-transform:uppercase;letter-spacing:.08em}
+.site-nav .site-links,.site-nav .site-sub{display:flex;gap:16px;flex-wrap:wrap}
+.site-nav .site-sub{flex-basis:100%;font-size:.76rem}
+.site-nav a:focus-visible{outline:3px solid var(--sn-accent);outline-offset:2px}
+</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cpath d=%27M12 3h8M13 3v9L6 26a2 2 0 0 0 2 3h16a2 2 0 0 0 2-3l-7-14V3%27 fill=%27none%27 stroke=%27%232550C0%27 stroke-width=%272.5%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27M9 21h14l3 5a2 2 0 0 1-2 3H8a2 2 0 0 1-2-3z%27 fill=%27%232550C0%27/%3E%3C/svg%3E">
+<style>
+/* Layout: lab bench, matching the other AP Bio sims. A beaker with one cell on the stage, the worked
+   water potential equations in a full-width card under it, and the controls in the side column. */
+:root{
+  --bg:#F2F4F6; --surface:#FFFFFF; --field:#FBFCFD; --ink:#17202A; --muted:#566271; --line:#D5DBE2;
+  --accent:#2550C0; --accent-soft:#E8EEFC; --info-bg:#EEF1F5; --bad:#AE3427; --ok:#1C7347; --warn:#9A6410;
+  /* scene */
+  --stage:#F7F9FB; --glass:#B9C7D6; --sol:#DCEBF7; --cyto:#FCE9E1; --mem:#D9805A; --nucleus:#9C7BC9;
+  --wall:#4E9A5A; --plantcyto:#EEF6E2; --vac:#D6E8F7; --chloro:#3E9B4F;
+  --water:#3D8BC4; --sucrose:#E3902F; --glucose:#D9A22C; --na:#6B5BD6; --cl:#2E9E8F; --ca:#C2508F;
+  --cell-mark:#D2551E; --sol-mark:#2550C0;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10151B; --surface:#18202A; --field:#121920; --ink:#E5EAF0; --muted:#9AA6B3; --line:#2B3644;
+  --accent:#8AA8FF; --accent-soft:#1E2A47; --info-bg:#1D2631; --bad:#F2897C; --ok:#62C792; --warn:#E7B85A;
+  --stage:#141B22; --glass:#4A5A6C; --sol:#16283A; --cyto:#3A2620; --mem:#D9805A; --nucleus:#9C7BC9;
+  --wall:#5FB16C; --plantcyto:#1F2A18; --vac:#1B3048; --chloro:#4CB571;
+  --water:#6BB0E6; --sucrose:#EFA445; --glucose:#E7B85A; --na:#8577EA; --cl:#3FBFAE; --ca:#D263AA;
+  --cell-mark:#F08A4B; --sol-mark:#8AA8FF;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10151B; --surface:#18202A; --field:#121920; --ink:#E5EAF0; --muted:#9AA6B3; --line:#2B3644;
+  --accent:#8AA8FF; --accent-soft:#1E2A47; --info-bg:#1D2631; --bad:#F2897C; --ok:#62C792; --warn:#E7B85A;
+  --stage:#141B22; --glass:#4A5A6C; --sol:#16283A; --cyto:#3A2620; --mem:#D9805A; --nucleus:#9C7BC9;
+  --wall:#5FB16C; --plantcyto:#1F2A18; --vac:#1B3048; --chloro:#4CB571;
+  --water:#6BB0E6; --sucrose:#EFA445; --glucose:#E7B85A; --na:#8577EA; --cl:#3FBFAE; --ca:#D263AA;
+  --cell-mark:#F08A4B; --sol-mark:#8AA8FF;
+  color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 32px}
+sub,sup{font-size:.72em;line-height:0}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.eyebrow{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(1.7rem,4vw,2.3rem);margin:0;letter-spacing:-.01em;line-height:1.05;text-wrap:balance}
+.sub{color:var(--muted);margin:4px 0 0;max-width:62ch}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:start}
+@media (max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.left{display:flex;flex-direction:column;gap:14px;min-width:0}
+.board{background:var(--surface);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.stage{position:relative;width:100%;aspect-ratio:1000/640;max-width:100%;background:var(--stage)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tip{position:absolute;pointer-events:none;max-width:280px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:.86rem;line-height:1.35;box-shadow:0 6px 18px rgba(0,0,0,.14)}
+.board-foot{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);font-size:.86rem;color:var(--muted)}
+.key{display:inline-flex;align-items:center;gap:6px}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block}
+
+aside{display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+.card h2{font-family:var(--f-display);font-weight:600;font-size:.82rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px}
+.btn{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:8px 12px;cursor:pointer;font:inherit;font-weight:700;font-size:.92rem}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--ink);color:var(--surface);border-color:var(--ink);min-width:96px}
+.transport{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center}
+.speed{display:flex;flex-direction:column;align-items:center;font-variant-numeric:tabular-nums}
+.speed b{font-family:var(--f-display);font-size:1.5rem;line-height:1}
+.speed span{font-size:.74rem;color:var(--muted)}
+.trow{display:flex;gap:8px;margin-top:8px}
+.trow .btn{flex:1}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg button{border:1.5px solid var(--line);background:var(--field);color:var(--ink);border-radius:8px;padding:8px;cursor:pointer;font:inherit;font-weight:700;font-size:.92rem}
+.seg button:hover{border-color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.field{display:flex;flex-direction:column;gap:5px;margin-top:10px}
+.field:first-of-type{margin-top:0}
+.field label{font-size:.74rem;font-family:var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.field label output{font-family:var(--f-display);font-size:1.05rem;font-weight:800;color:var(--ink);letter-spacing:0;text-transform:none;font-variant-numeric:tabular-nums}
+.field select{font:inherit;font-weight:700;font-size:.95rem;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer;width:100%}
+.field select:hover{border-color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--accent);height:24px;cursor:pointer}
+.mini{font-size:.8rem;color:var(--muted);margin:6px 0 0}
+.ton{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:-2px 0 12px;font-size:.88rem;color:var(--muted)}
+.ton b{font-family:var(--f-mono);font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--surface);padding:4px 11px;border-radius:999px;transition:background-color .2s}
+
+/* water potential card */
+.wp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:760px){.wp{grid-template-columns:minmax(0,1fr)}}
+.wp h3{font-family:var(--f-display);font-weight:800;font-size:1rem;margin:0 0 6px;display:flex;align-items:center;gap:8px}
+.eq{font-family:var(--f-mono);font-size:.82rem;line-height:1.55;color:var(--ink);overflow-wrap:anywhere}
+.eq .row{padding:5px 0;border-top:1px dashed var(--line)}
+.eq .row:first-of-type{border-top:0}
+.eq .res{font-weight:700}
+.eq .lbl{display:block;font-family:var(--f-body);font-size:.76rem;color:var(--muted)}
+.mid{display:flex;flex-direction:column;gap:8px}
+.mid canvas{width:100%;height:auto;display:block}
+.verdict{font-weight:700;font-size:.95rem;text-align:center}
+.const{font-size:.76rem;color:var(--muted);text-align:center}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <nav class="site-nav" aria-label="Site"><a class="site-brand" href="/">Science Classes</a><span class="site-links"><a href="/ap-biology">AP Biology</a><a href="/chemistry">Chemistry</a></span><span class="site-sub"><a href="/ap-biology/simulations" aria-current="page">Simulations</a><a href="/ap-biology/study-hub">Study Hub</a><a href="/ap-biology#review">Review stations</a></span></nav>
+<header>
+    <p class="eyebrow">Unit 2 · Cell Structure and Function</p>
+    <h1>Tonicity and Water Potential</h1>
+    <p class="sub">Change the solutes inside and outside a cell, watch which way water moves, and calculate the water potential.</p>
+  </header>
+
+  <div class="main">
+    <div class="left">
+      <section class="board" aria-label="Tonicity simulation">
+        <div class="stage"><canvas id="cv" role="img" aria-label="A beaker of solution with one cell in it. Solute particles are shown inside and outside the cell, and water molecules cross the membrane. Hover a part to see its name."></canvas><div class="tip" id="tip" hidden></div></div>
+        <div class="board-foot" id="legend"></div>
+      </section>
+
+      <div class="card">
+        <h2>Water potential (ψ)</h2>
+        <div class="wp">
+          <div><h3><span class="dot" style="background:var(--cell-mark)"></span>Inside the cell</h3><div class="eq" id="eqCell"></div></div>
+          <div class="mid"><canvas id="line" width="640" height="260" role="img" aria-label="Number line of water potential in bars, with markers for the cell and the beaker solution."></canvas>
+            <div class="verdict" id="verdict"></div>
+            <div class="const">R = 0.0831 L·bar/(mol·K) · T in kelvin = °C + 273 · water moves from higher ψ to lower ψ</div></div>
+          <div><h3><span class="dot" style="background:var(--sol-mark)"></span>Beaker solution</h3><div class="eq" id="eqSol"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <aside>
+      <div class="card">
+        <h2>Playback</h2>
+        <div class="transport">
+          <button class="btn" id="slower" type="button" aria-label="Slow down">◀◀ Slower</button>
+          <div class="speed"><b id="speedOut">1×</b><span>speed</span></div>
+          <button class="btn" id="faster" type="button" aria-label="Speed up">Faster ▶▶</button>
+        </div>
+        <div class="trow"><button class="btn primary" id="play" type="button" aria-pressed="true">❚❚ Pause</button><button class="btn" id="reset" type="button">Restart</button></div>
+        <p class="mini">Restart puts the cell back to its normal size. Pause right away to read the starting values.</p>
+      </div>
+
+      <div class="card">
+        <h2>Cell</h2>
+        <div class="ton" id="cellTon" aria-live="polite"></div>
+        <div class="seg" role="group" aria-label="Type of cell">
+          <button type="button" id="animal" aria-pressed="true">Animal cell</button>
+          <button type="button" id="plant" aria-pressed="false">Plant cell</button>
+        </div>
+        <div class="field" style="margin-top:12px"><label for="inSol">Solute in the cell</label>
+          <select id="inSol"></select></div>
+        <div class="field"><label for="inC">Concentration <output id="inCOut">0.30 M</output></label>
+          <input type="range" id="inC" min="0" max="1" step="0.05" value="0.3"></div>
+        <p class="mini">Measured at the cell’s normal size. It gets more dilute as the cell swells.</p>
+      </div>
+
+      <div class="card">
+        <h2>Beaker</h2>
+        <div class="ton" id="beakTon" aria-live="polite"></div>
+        <div class="field"><label for="outSol">Solute in the beaker</label>
+          <select id="outSol"></select></div>
+        <div class="field"><label for="outC">Concentration <output id="outCOut">0.30 M</output></label>
+          <input type="range" id="outC" min="0" max="1" step="0.05" value="0.3"></div>
+        <div class="field"><label for="temp">Temperature <output id="tempOut">22 °C</output></label>
+          <input type="range" id="temp" min="0" max="40" step="1" value="22"></div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $=id=>document.getElementById(id);
+const LW=1000, LH=640, R=0.0831;
+const SOL={
+  sucrose:{name:'Sucrose (i = 1)',short:'sucrose',i:1,parts:['sucrose']},
+  glucose:{name:'Glucose (i = 1)',short:'glucose',i:1,parts:['glucose']},
+  nacl:{name:'NaCl (i = 2)',short:'NaCl',i:2,parts:['na','cl']},
+  cacl2:{name:'CaCl₂ (i = 3)',short:'CaCl₂',i:3,parts:['ca','cl','cl']},
+};
+const PNAME={sucrose:'Sucrose',glucose:'Glucose',na:'Na⁺',cl:'Cl⁻',ca:'Ca²⁺'};
+const BEAKER={x0:110,x1:890,y0:96,y1:604};    // the water inside the glass
+const CELL={cx:500,cy:352,R0:150, W0:380,H0:270};
+const DENS=30;            // particles drawn per osmol/L in a normal-size cell
+const AREA_RATIO=4.6;     // beaker water area ÷ normal cell area
+const L=0.05, E=60;       // water permeability (per bar per s) and plant wall stiffness (bar per unit stretch)
+
+// ---------- colors / helpers ----------
+const C={};
+const KEYS=['stage','glass','sol','cyto','mem','nucleus','wall','plantcyto','vac','chloro','water','sucrose','glucose','na','cl','ca','cell-mark','sol-mark','ink','muted','surface','line','accent','bad','ok','warn'];
+function readColors(){ const cs=getComputedStyle(document.documentElement); for(const k of KEYS) C[k]=cs.getPropertyValue('--'+k).trim(); }
+function hexRGB(h){ const n=parseInt(h.slice(1),16); return [n>>16,n>>8&255,n&255]; }
+function mixHex(a,b,t){ const A=hexRGB(a),B=hexRGB(b); return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join(''); }
+const light=(h,t)=>mixHex(h,'#ffffff',t), dark=(h,t)=>mixHex(h,'#000000',t);
+const rgba=(h,a)=>{ const [r,g,b]=hexRGB(h); return `rgba(${r},${g},${b},${a})`; };
+const cv=$('cv'), ctx=cv.getContext('2d'); let K=1;
+function resize(){ const r=cv.getBoundingClientRect(), d=window.devicePixelRatio||1; cv.width=Math.max(1,Math.round(r.width*d)); cv.height=Math.max(1,Math.round(r.height*d)); K=cv.width/LW; }
+function txt(t,x,y,o={}){ ctx.font=`${o.w||700} ${o.size||13}px ${o.f||'"Atkinson Hyperlegible", "Segoe UI", sans-serif'}`; ctx.textAlign=o.align||'center'; ctx.textBaseline='middle';
+  if(o.halo){ ctx.lineWidth=4; ctx.strokeStyle=o.halo; ctx.lineJoin='round'; ctx.strokeText(t,x,y); } ctx.fillStyle=o.color||C.ink; ctx.fillText(t,x,y); }
+const MONO='"JetBrains Mono", Consolas, monospace';
+function rr(x,y,w,h,r){ ctx.beginPath(); ctx.roundRect(x,y,w,h,r); }
+const rnd=(a,b)=>a+Math.random()*(b-a);
+
+// ---------- state ----------
+const cond={cell:'animal', inSol:'sucrose', inC:0.30, outSol:'sucrose', outC:0.30, T:22};
+let playing=true, speedIdx=2; const SPEEDS=[0.25,0.5,1,2,4];
+let S;
+function fresh(){ return {t:0, V:1, lysed:false, burstT:0, inP:[], outP:[], water:[], waterT:0, flow:0, frags:[]}; }
+// particles: inside ones live in unit coordinates of the cell so they move with it; outside ones fill the beaker
+function makeParticles(){
+  const si=SOL[cond.inSol], so=SOL[cond.outSol];
+  const nIn=Math.round(cond.inC*DENS), nOut=Math.round(cond.outC*DENS*AREA_RATIO);
+  S.inP=[]; for(let k=0;k<nIn;k++) for(const p of si.parts){ const a=rnd(0,Math.PI*2), r=Math.sqrt(Math.random())*0.86; S.inP.push({k:p,u:Math.cos(a)*r,v:Math.sin(a)*r,ph:rnd(0,6.28)}); }
+  S.outP=[]; for(let k=0;k<nOut;k++) for(const p of so.parts) S.outP.push({k:p,x:rnd(BEAKER.x0+8,BEAKER.x1-8),y:rnd(BEAKER.y0+10,BEAKER.y1-8),ph:rnd(0,6.28)});
+}
+// water molecules are permanent: they only ever move between the beaker and the cell.
+// The cell holds WC per unit of its volume; the beaker starts with the same amount of water per area as a normal cell.
+const WC=28;
+function makeWater(){
+  S.water=[]; S.waterT=0; S.pairT=0.3;
+  for(let k=0;k<Math.round(WC*S.V);k++){ const a=rnd(0,Math.PI*2), r=Math.sqrt(Math.random())*0.86; S.water.push({at:'in',u:Math.cos(a)*r,v:Math.sin(a)*r,dir:rnd(0,6.28)}); }
+  const nOut=Math.round(WC*AREA_RATIO); let n=0, guard=0;
+  while(n<nOut&&guard++<5000){ const x=rnd(BEAKER.x0+10,BEAKER.x1-10), y=rnd(BEAKER.y0+12,BEAKER.y1-10); if(waterBlocked(x,y)) continue; S.water.push({at:'out',x,y,dir:rnd(0,6.28)}); n++; }
+}
+function reset(){ S=fresh(); makeParticles(); makeWater(); }
+
+// ---------- water potential ----------
+const TK=()=>cond.T+273;
+function cellVals(){
+  const i=SOL[cond.inSol].i, Cn=cond.inC/S.V, ps=-i*Cn*R*TK();
+  const pp=cond.cell==='plant'&&S.V>1?E*(S.V-1):0;
+  return {i,C:Cn,ps,pp,psi:ps+pp};
+}
+function solVals(){ const i=SOL[cond.outSol].i, ps=-i*cond.outC*R*TK(); return {i,C:cond.outC,ps,pp:0,psi:ps}; }
+// tonicity compares the solution's total solute concentration (osmolarity) with the cell's, at the cell's normal size
+function tonicity(){ const d=SOL[cond.outSol].i*cond.outC-SOL[cond.inSol].i*cond.inC; return Math.abs(d)<0.025?'isotonic':d>0?'hypertonic':'hypotonic'; }
+function cellState(){
+  if(cond.cell==='animal'){ if(S.lysed) return 'Lysed (burst)'; if(S.V>1.06) return 'Swollen'; if(S.V<0.94) return 'Shriveled (crenated)'; return 'Normal'; }
+  if(S.V>1.012) return 'Turgid (firm)'; if(S.V<0.97) return 'Plasmolyzed'; return 'Flaccid (limp)';
+}
+
+// ---------- step ----------
+function step(dt){
+  S.t+=dt;
+  if(S.lysed){ S.burstT+=dt; for(const f of S.frags){ f.d=Math.min(f.max,f.d+f.v*dt*Math.max(0,1-S.burstT/3)); } stepWater(dt); return; }
+  const c=cellVals(), s=solVals();
+  let dV=L*(s.psi-c.psi)*dt;
+  // an empty cell can't lose more water than it has
+  S.V=Math.max(cond.cell==='plant'?0.42:0.4, S.V+dV);
+  if(cond.cell==='plant') S.V=Math.min(S.V,1.2);
+  S.flow=dV/dt;
+  if(cond.cell==='animal'&&S.V>=1.6){
+    // the burst cell's water joins the beaker right where it is
+    for(const w of S.water) if(w.at!=='out'){ const [x,y]=waterXY(w); Object.assign(w,{at:'out',x,y}); }
+    S.lysed=true; S.burstT=0; S.frags=[]; for(let k=0;k<9;k++){ const a=k/9*Math.PI*2+rnd(-.1,.1); S.frags.push({a,len:rnd(.35,.55),d:0,v:rnd(50,90),max:rnd(40,75)}); } }
+  stepWater(dt);
+  for(const p of S.inP) p.ph+=dt*2; for(const p of S.outP) p.ph+=dt*2;
+}
+// ---------- water molecules ----------
+// The number inside the cell follows the cell's volume. Molecules cross both ways all the time (no net change),
+// and when the cell gains or loses volume, extra molecules cross in that direction. None are ever created or removed.
+function waterBlocked(x,y){   // where beaker water can't sit: inside the animal cell, or inside the plant cell's protoplast
+  if(S.lysed) return false;
+  if(cond.cell==='animal') return Math.hypot(x-CELL.cx,y-CELL.cy)<animalR()+8;
+  const b=plantBox(); return Math.abs(x-CELL.cx)<b.pw/2+8&&Math.abs(y-CELL.cy)<b.ph/2+8;
+}
+function toUnit(x,y){   // stage coords → unit coords inside the cell (inverse of cellPoint)
+  if(cond.cell==='animal'){ const r=animalR(); return [(x-CELL.cx)/r,(y-CELL.cy)/r]; }
+  const b=plantBox(); return [(x-CELL.cx)/(b.pw/2*0.95),(y-CELL.cy)/(b.ph/2*0.92)];
+}
+function crossPath(w){   // where a crossing molecule is: from its start, to the membrane, through it
+  const f=w.t/w.dur, inn=w.inward, mid=membranePt(w.a,inn?16:-16), end=membranePt(w.a,inn?-22:24);
+  if(f<0.45){ const k=f/0.45; return [lerp(w.sx,mid[0],k),lerp(w.sy,mid[1],k)]; }
+  const k=(f-0.45)/0.55; return [lerp(mid[0],end[0],k),lerp(mid[1],end[1],k)];
+}
+const lerp=(a,b,t)=>a+(b-a)*t;
+function waterXY(w){ return w.at==='in'?cellPoint(w.u,w.v):w.at==='out'?[w.x,w.y]:crossPath(w); }
+function startCross(inward){
+  const pool=S.water.filter(w=>w.at===(inward?'out':'in'));
+  if(!pool.length) return;
+  const cx=CELL.cx, cy=CELL.cy;
+  // the molecules closest to the membrane on that side are the ones that cross
+  const scored=pool.map(w=>{ const [x,y]=waterXY(w), a=Math.atan2(y-cy,x-cx), [mx,my]=membranePt(a,0);
+    return {w,x,y,a,d:inward?Math.hypot(x-cx,y-cy)-Math.hypot(mx-cx,my-cy):Math.hypot(mx-cx,my-cy)-Math.hypot(x-cx,y-cy)}; }).sort((p,q)=>p.d-q.d);
+  const pick=scored[Math.floor(Math.random()*Math.min(5,scored.length))];
+  Object.assign(pick.w,{at:'cross',inward,a:pick.a,sx:pick.x,sy:pick.y,t:0,dur:rnd(0.9,1.2)});
+}
+function stepWater(dt){
+  if(!S.lysed){
+    let inN=0; for(const w of S.water) if(w.at==='in'||(w.at==='cross'&&w.inward)) inN++;   // in the cell, or on the way in
+    const target=Math.round(WC*S.V), gap=target-inN;
+    S.waterT-=dt;
+    if(gap!==0&&S.waterT<=0){ startCross(gap>0); S.waterT=0.08/Math.max(1,Math.abs(gap)/4); }
+    S.pairT-=dt; if(S.pairT<=0){ S.pairT=rnd(0.45,0.7); startCross(true); startCross(false); }   // two-way traffic, no net change
+  }
+  for(const w of S.water){
+    if(w.at==='cross'){ w.t+=dt; if(w.t>=w.dur){ const [x,y]=crossPath({...w,t:w.dur});
+        if(w.inward){ let [u,v]=toUnit(x,y); const r=Math.hypot(u,v); if(r>0.86){ u*=0.86/r; v*=0.86/r; } Object.assign(w,{at:'in',u,v}); }
+        else Object.assign(w,{at:'out',x,y}); }
+      continue; }
+    w.dir+=(Math.random()-.5)*4*Math.sqrt(dt);
+    if(w.at==='in'){ w.u+=Math.cos(w.dir)*0.1*dt; w.v+=Math.sin(w.dir)*0.1*dt; const r=Math.hypot(w.u,w.v); if(r>0.86){ w.u*=0.86/r; w.v*=0.86/r; w.dir+=Math.PI; } }
+    else {
+      w.x+=Math.cos(w.dir)*26*dt; w.y+=Math.sin(w.dir)*26*dt;
+      if(w.x<BEAKER.x0+8||w.x>BEAKER.x1-8){ w.x=Math.max(BEAKER.x0+8,Math.min(BEAKER.x1-8,w.x)); w.dir=Math.PI-w.dir; }
+      if(w.y<BEAKER.y0+10||w.y>BEAKER.y1-8){ w.y=Math.max(BEAKER.y0+10,Math.min(BEAKER.y1-8,w.y)); w.dir=-w.dir; }
+      // a growing cell pushes nearby beaker water aside
+      if(waterBlocked(w.x,w.y)){ const a=Math.atan2(w.y-CELL.cy,w.x-CELL.cx); const [mx,my]=membranePt(a,cond.cell==='animal'?10:12); w.x=lerp(w.x,mx,Math.min(1,dt*6)); w.y=lerp(w.y,my,Math.min(1,dt*6)); w.dir=a; }
+    }
+  }
+}
+
+// ---------- geometry of the cell ----------
+function animalR(){ return CELL.R0*Math.sqrt(Math.min(S.V,1.6)); }
+function plantBox(){
+  // wall: bulges a little when turgid; protoplast: shrinks away from the wall when water leaves
+  const bulge=S.V>1?1+(S.V-1)*0.7:1, W=CELL.W0*bulge, H=CELL.H0*bulge;
+  const sc=S.V<1?Math.sqrt(S.V):1;
+  return {W,H,pw:(W-26)*sc,ph:(H-26)*sc};
+}
+function cellPoint(u,v){   // unit coords → stage coords inside the cell
+  if(cond.cell==='animal'){ const r=animalR()*(S.lysed?1+Math.min(S.burstT,2.5)*0.35:1); return [CELL.cx+u*r,CELL.cy+v*r]; }
+  const b=plantBox(); return [CELL.cx+u*b.pw/2*0.95,CELL.cy+v*b.ph/2*0.92];
+}
+function insideCell(x,y){
+  if(cond.cell==='animal'){ if(S.lysed) return false; const r=animalR()+6; return (x-CELL.cx)**2+(y-CELL.cy)**2<r*r; }
+  const b=plantBox(); return Math.abs(x-CELL.cx)<b.W/2+4&&Math.abs(y-CELL.cy)<b.H/2+4;
+}
+function membranePt(a,off=0){
+  if(cond.cell==='animal'){ const r=animalR()+off; return [CELL.cx+Math.cos(a)*r,CELL.cy+Math.sin(a)*r]; }
+  const b=plantBox(), hx=b.pw/2, hy=b.ph/2; const t=Math.min(Math.abs(hx/Math.cos(a)||1e9),Math.abs(hy/Math.sin(a)||1e9));
+  return [CELL.cx+Math.cos(a)*(t+off),CELL.cy+Math.sin(a)*(t+off)];
+}
+
+// ---------- drawing ----------
+function particle(k,x,y){ ctx.beginPath(); ctx.arc(x,y,k==='sucrose'||k==='glucose'?4.2:3.4,0,Math.PI*2); ctx.fillStyle=C[k]; ctx.fill(); }
+function drawBeaker(){
+  ctx.fillStyle=C.stage; ctx.fillRect(0,0,LW,LH);
+  // solution
+  const g=ctx.createLinearGradient(0,BEAKER.y0,0,BEAKER.y1); g.addColorStop(0,light(C.sol,.15)); g.addColorStop(1,C.sol);
+  ctx.fillStyle=g; rr(BEAKER.x0,BEAKER.y0,BEAKER.x1-BEAKER.x0,BEAKER.y1-BEAKER.y0,[0,0,22,22]); ctx.fill();
+  ctx.strokeStyle=rgba(C.water,.35); ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(BEAKER.x0,BEAKER.y0); ctx.lineTo(BEAKER.x1,BEAKER.y0); ctx.stroke();
+  // glass
+  ctx.strokeStyle=C.glass; ctx.lineWidth=8; ctx.lineJoin='round'; ctx.beginPath();
+  ctx.moveTo(BEAKER.x0-14,40); ctx.lineTo(BEAKER.x0-4,46); ctx.lineTo(BEAKER.x0-4,BEAKER.y1-18); ctx.quadraticCurveTo(BEAKER.x0-4,BEAKER.y1+4,BEAKER.x0+18,BEAKER.y1+4);
+  ctx.lineTo(BEAKER.x1-18,BEAKER.y1+4); ctx.quadraticCurveTo(BEAKER.x1+4,BEAKER.y1+4,BEAKER.x1+4,BEAKER.y1-18); ctx.lineTo(BEAKER.x1+4,46); ctx.stroke();
+  ctx.strokeStyle=rgba('#ffffff',.5); ctx.lineWidth=5; ctx.beginPath(); ctx.moveTo(BEAKER.x0+14,70); ctx.lineTo(BEAKER.x0+14,BEAKER.y1-40); ctx.stroke();
+  // volume marks
+  ctx.strokeStyle=C.glass; ctx.lineWidth=2; for(let k=0;k<5;k++){ const y=BEAKER.y1-60-k*95; ctx.beginPath(); ctx.moveTo(BEAKER.x1-4,y); ctx.lineTo(BEAKER.x1-30,y); ctx.stroke(); }
+  // solutes outside the cell
+  for(const p of S.outP){ const x=p.x+Math.sin(p.ph)*2.5, y=p.y+Math.cos(p.ph*1.2)*2.5; if(insideCell(x,y)) continue; particle(p.k,x,y); }
+}
+function drawAnimal(){
+  const r=animalR(), cr=Math.max(0,Math.min(1,(0.94-S.V)/0.35));   // crenation as it shrinks
+  if(S.lysed){
+    const f=Math.min(1,S.burstT/2.5), rr0=r*(1+Math.min(S.burstT,2.5)*0.25), bt=Math.min(S.burstT,2.5);
+    ctx.save(); ctx.globalAlpha=Math.max(.15,1-f*.7); ctx.beginPath(); ctx.arc(CELL.cx,CELL.cy,rr0,0,Math.PI*2); ctx.fillStyle=rgba(C.cyto,.35); ctx.fill(); ctx.restore();
+    ctx.lineCap='round'; ctx.strokeStyle=C.mem; ctx.lineWidth=7;
+    for(const fr of S.frags){ const rad=r+fr.d; ctx.beginPath(); ctx.arc(CELL.cx,CELL.cy,rad,fr.a,fr.a+fr.len); ctx.stroke(); }
+    ctx.beginPath(); ctx.ellipse(CELL.cx+20+bt*14,CELL.cy-10+bt*8,34,26,0.3,0,Math.PI*2); ctx.fillStyle=C.nucleus; ctx.globalAlpha=.7; ctx.fill(); ctx.globalAlpha=1;
+    return; }
+  ctx.beginPath();
+  for(let k=0;k<=180;k++){ const a=k/180*Math.PI*2, rad=r*(1+cr*0.09*Math.sin(a*14)); const x=CELL.cx+Math.cos(a)*rad, y=CELL.cy+Math.sin(a)*rad; k?ctx.lineTo(x,y):ctx.moveTo(x,y); }
+  ctx.closePath();
+  const g=ctx.createRadialGradient(CELL.cx-r*.35,CELL.cy-r*.4,r*.1,CELL.cx,CELL.cy,r); g.addColorStop(0,light(C.cyto,.35)); g.addColorStop(1,C.cyto);
+  ctx.fillStyle=g; ctx.fill(); ctx.lineWidth=7; ctx.strokeStyle=C.mem; ctx.stroke(); ctx.lineWidth=2; ctx.strokeStyle=light(C.mem,.45); ctx.stroke();
+  const nr=Math.min(36,r*.24); const ng=ctx.createRadialGradient(CELL.cx+18,CELL.cy-14,3,CELL.cx+26,CELL.cy-6,nr*1.3);
+  ng.addColorStop(0,light(C.nucleus,.35)); ng.addColorStop(1,C.nucleus); ctx.beginPath(); ctx.ellipse(CELL.cx+26,CELL.cy-6,nr*1.25,nr,0.3,0,Math.PI*2); ctx.fillStyle=ng; ctx.fill();
+}
+function drawPlant(){
+  const b=plantBox(), x=CELL.cx, y=CELL.cy;
+  // gap between wall and a shrunken protoplast is filled by the outside solution
+  rr(x-b.W/2,y-b.H/2,b.W,b.H,22); ctx.fillStyle=C.sol; ctx.fill();
+  // protoplast (cytoplasm + membrane), large central vacuole, chloroplasts, nucleus
+  const pw=b.pw, ph=b.ph, wob=S.V<0.97?Math.min(1,(0.97-S.V)/0.3):0;
+  ctx.beginPath();
+  for(let k=0;k<=200;k++){ const a=k/200*Math.PI*2; const [mx,my]=membranePt(a); const d=1+wob*0.05*Math.sin(a*5+1); const px=x+(mx-x)*d, py=y+(my-y)*d; k?ctx.lineTo(px,py):ctx.moveTo(px,py); }
+  ctx.closePath(); ctx.fillStyle=C.plantcyto; ctx.fill(); ctx.lineWidth=4; ctx.strokeStyle=C.mem; ctx.stroke();
+  // the central vacuole holds most of the cell's water, so it grows and shrinks the most
+  const vf=Math.max(0.35,Math.min(0.88,0.35+0.5*S.V)), vw=pw*vf, vh=ph*(vf-0.08); rr(x-vw/2-8,y-vh/2+4,vw,vh,Math.min(vw,vh)*0.3); const vg=ctx.createLinearGradient(0,y-vh/2,0,y+vh/2); vg.addColorStop(0,light(C.vac,.2)); vg.addColorStop(1,C.vac); ctx.fillStyle=vg; ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle=dark(C.vac,.15); ctx.stroke();
+  for(let k=0;k<10;k++){ const a=k/10*Math.PI*2+0.3; const [mx,my]=membranePt(a,-13); ctx.save(); ctx.translate(mx,my); ctx.rotate(a+Math.PI/2); ctx.beginPath(); ctx.ellipse(0,0,10,5.5,0,0,Math.PI*2); ctx.fillStyle=C.chloro; ctx.fill(); ctx.restore(); }
+  ctx.beginPath(); ctx.ellipse(x+pw/2-36,y+ph/2-30,Math.min(22,pw*.08),Math.min(18,ph*.09),0,0,Math.PI*2); ctx.fillStyle=C.nucleus; ctx.fill();
+  // cell wall
+  ctx.lineWidth=12; ctx.strokeStyle=C.wall; rr(x-b.W/2,y-b.H/2,b.W,b.H,22); ctx.stroke(); ctx.lineWidth=2; ctx.strokeStyle=light(C.wall,.35); rr(x-b.W/2+4,y-b.H/2+4,b.W-8,b.H-8,19); ctx.stroke();
+}
+function drawWater(){
+  const g=r=>{ const gr=ctx.createRadialGradient(-1.3,-1.4,.4,0,0,r); gr.addColorStop(0,light(C.water,.5)); gr.addColorStop(1,C.water); return gr; };
+  const fill=g(4.2);
+  for(const w of S.water){ const [x,y]=waterXY(w); ctx.save(); ctx.translate(x,y); ctx.beginPath(); ctx.arc(0,0,4.2,0,Math.PI*2); ctx.fillStyle=fill; ctx.fill(); ctx.restore(); }
+}
+function drawBanner(){
+  const ton=tonicity(), state=cellState();
+  const tCol={isotonic:C.ok,hypotonic:C.accent,hypertonic:C.warn}[ton];
+  const sc=Math.max(1,Math.min(1.9,620/(cv.clientWidth||1000))), fs=15*sc, h1=30*sc, h2=28*sc;
+  ctx.font=`700 ${fs}px ${MONO}`; const t1=`${ton.toUpperCase()} SOLUTION`, w1=ctx.measureText(t1).width+26*sc;
+  rr(LW/2-w1/2,8,w1,h1,h1/2); ctx.fillStyle=tCol; ctx.fill(); txt(t1,LW/2,8+h1/2+.5,{size:fs,f:MONO,color:C.surface});
+  const t2=`${cond.cell==='animal'?'Animal':'Plant'} cell: ${state}`; ctx.font=`700 ${fs}px "Atkinson Hyperlegible", sans-serif`; const w2=ctx.measureText(t2).width+24*sc;
+  const y2=14+h1; rr(LW/2-w2/2,y2,w2,h2,h2/2); ctx.fillStyle=C.surface; ctx.fill(); ctx.lineWidth=1.5; ctx.strokeStyle=C.line; ctx.stroke(); txt(t2,LW/2,y2+h2/2+.5,{size:fs,color:S.lysed?C.bad:C.ink});
+}
+function captionText(){
+  if(S.lysed) return 'The cell took in so much water that it burst (lysis). Animal cells have no wall to push back. Press Restart to try again.';
+  const ton=tonicity(), a=cond.cell==='animal';
+  if(ton==='hypotonic') return a?'Hypotonic solution: it has fewer solutes than the cell, so water moves in. With no cell wall, the animal cell swells and can burst.'
+    :'Hypotonic solution: water moves in until the cell wall pushes back (pressure potential). The plant cell becomes turgid, its healthy state.';
+  if(ton==='hypertonic') return a?'Hypertonic solution: it has more solutes than the cell, so water moves out. The animal cell shrivels.'
+    :'Hypertonic solution: water moves out of the cell. The membrane pulls away from the cell wall (plasmolysis).';
+  return a?'Isotonic solution: equal solute concentrations, so water moves in and out at the same rate. The animal cell stays normal.'
+    :'Isotonic solution: no net water movement and no pressure on the wall, so the plant cell is flaccid (limp).';
+}
+function wrapLines(t,maxW,size){ ctx.font=`700 ${size}px "Atkinson Hyperlegible", sans-serif`; const words=t.split(' '), lines=[]; let cur='';
+  for(const w of words){ const tt=cur?cur+' '+w:w; if(ctx.measureText(tt).width>maxW&&cur){ lines.push(cur); cur=w; } else cur=tt; } if(cur) lines.push(cur); return lines; }
+function drawCaption(){
+  const sc=Math.max(1,Math.min(2,620/(cv.clientWidth||1000))), fs=15*sc, lh=20*sc, Ls=wrapLines(captionText(),880,fs), h=12*sc+Ls.length*lh, y=LH-8-h;
+  rr(40,y,920,h,10); ctx.fillStyle=C.surface; ctx.globalAlpha=.94; ctx.fill(); ctx.globalAlpha=1; ctx.lineWidth=1.5; ctx.strokeStyle=C.line; ctx.stroke();
+  Ls.forEach((l,i)=>txt(l,500,y+6*sc+lh/2+i*lh,{size:fs,color:C.ink}));
+}
+function draw(){
+  ctx.setTransform(K,0,0,K,0,0);
+  drawBeaker();
+  if(cond.cell==='animal') drawAnimal(); else drawPlant();
+  for(const p of S.inP){ const [x,y]=cellPoint(p.u+Math.sin(p.ph)*.012,p.v+Math.cos(p.ph*1.2)*.012); particle(p.k,x,y); }
+  drawWater(); drawBanner(); drawCaption();
+}
+
+// ---------- water potential card ----------
+const f2=v=>(Math.abs(v)<0.005?0:v).toFixed(2);
+function eqHTML(v,isCell){
+  const ppText=isCell?(cond.cell==='plant'?(v.pp>0?'The cell wall pushes back on the swollen cell.':'Not pressed against the wall, so no pressure.'):'Animal cell: no cell wall, so no pressure.'):'Open beaker: no pressure.';
+  return `<div class="row"><span class="lbl">Solute potential</span>ψ<sub>S</sub> = −iCRT = −(${v.i})(${v.C.toFixed(2)})(0.0831)(${TK()})<br><span class="res">ψ<sub>S</sub> = ${f2(v.ps)} bar</span></div>`+
+    `<div class="row"><span class="lbl">Pressure potential · ${ppText}</span><span class="res">ψ<sub>P</sub> = ${f2(v.pp)} bar</span></div>`+
+    `<div class="row"><span class="lbl">Water potential</span>ψ = ψ<sub>S</sub> + ψ<sub>P</sub> = ${f2(v.ps)} + ${f2(v.pp)}<br><span class="res">ψ = ${f2(v.psi)} bar</span></div>`;
+}
+const lc=$('line'), lg=lc.getContext('2d');
+function drawLine(c,s){
+  const W=lc.width, H=lc.height, pad=40;
+  const lo=Math.min(-2,Math.floor(Math.min(c.psi,s.psi)/5)*5-5), hi=Math.max(2,Math.ceil(Math.max(c.psi,s.psi)/5)*5+2);
+  const X=v=>pad+(v-lo)/(hi-lo)*(W-2*pad), y=H/2+6;
+  lg.clearRect(0,0,W,H);
+  lg.strokeStyle=C.line; lg.lineWidth=4; lg.beginPath(); lg.moveTo(pad,y); lg.lineTo(W-pad,y); lg.stroke();
+  lg.font=`26px ${MONO}`; lg.fillStyle=C.muted; lg.textAlign='center'; lg.textBaseline='top';
+  const stepV=(hi-lo)>30?10:5;
+  for(let v=Math.ceil(lo/stepV)*stepV; v<=hi; v+=stepV){ lg.strokeStyle=C.line; lg.lineWidth=2; lg.beginPath(); lg.moveTo(X(v),y-8); lg.lineTo(X(v),y+8); lg.stroke(); lg.fillText(String(v),X(v),y+14); }
+  lg.fillText('ψ (bar): lower ← → higher',W/2,H-30);
+  for(const [v,col,lab,up] of [[c.psi,C['cell-mark'],'cell',true],[s.psi,C['sol-mark'],'beaker',false]]){
+    const x=X(v); lg.fillStyle=col; lg.beginPath(); lg.arc(x,y,13,0,Math.PI*2); lg.fill();
+    lg.font=`700 28px ${MONO}`; lg.textBaseline=up?'bottom':'top'; lg.fillText(`${lab} ${f2(v)}`,Math.min(W-130,Math.max(130,x)),up?y-20:y+48);
+  }
+}
+function updatePanel(){
+  const c=cellVals(), s=solVals();
+  $('eqCell').innerHTML=S.lysed?'<div class="row"><span class="res">The cell burst, so it has no water potential of its own anymore.</span></div>':eqHTML(c,true);
+  $('eqSol').innerHTML=eqHTML(s,false);
+  drawLine(S.lysed?s:c,s);
+  const d=s.psi-c.psi;
+  $('verdict').textContent=S.lysed?'The cell has burst.':Math.abs(d)<0.05?'ψ is equal: water moves both ways at the same rate (no net movement).':d>0?'ψ is higher in the beaker, so water moves INTO the cell.':'ψ is higher in the cell, so water moves OUT of the cell.';
+}
+
+// ---------- hover ----------
+const tip=$('tip');
+cv.addEventListener('pointermove',e=>{
+  const r=cv.getBoundingClientRect(), x=(e.clientX-r.left)/r.width*LW, y=(e.clientY-r.top)/r.height*LH;
+  let t=null;
+  for(const w of S.water){ const [wx,wy]=waterXY(w); if(Math.hypot(wx-x,wy-y)<8){
+    t=w.at==='cross'?'Water molecule crossing the membrane. Water crosses both ways; the net flow is toward lower water potential.'
+      :w.at==='in'?'Water molecule inside the cell.':'Water molecule in the beaker.'; break; } }
+  if(!t) for(const p of S.outP){ if(Math.hypot(p.x-x,p.y-y)<6&&!insideCell(p.x,p.y)){ t=`${PNAME[p.k]} in the beaker solution.`; break; } }
+  if(!t&&insideCell(x,y)){
+    if(cond.cell==='animal') t=S.lysed?'Pieces of the burst cell membrane.':'Animal cell: a membrane but no cell wall. The dots are solute inside the cell.';
+    else { const b=plantBox(); const nearWall=Math.abs(Math.abs(x-CELL.cx)-b.W/2)<10||Math.abs(Math.abs(y-CELL.cy)-b.H/2)<10;
+      t=nearWall?'Cell wall: rigid, so it pushes back when the cell fills with water (pressure potential).':'Plant cell: membrane, cytoplasm with chloroplasts, and a large central vacuole that holds water.'; }
+  }
+  if(!t&&x>BEAKER.x0&&x<BEAKER.x1&&y>BEAKER.y0&&y<BEAKER.y1) t='Beaker solution. Its water potential is set only by its solutes (open beaker, ψP = 0).';
+  if(!t){ tip.hidden=true; return; }
+  tip.textContent=t; tip.hidden=false; const px=e.clientX-r.left, py=e.clientY-r.top;
+  tip.style.left=Math.min(r.width-290,Math.max(4,px+14))+'px'; tip.style.top=Math.max(4,py-56)+'px';
+});
+cv.addEventListener('pointerleave',()=>tip.hidden=true);
+
+// ---------- controls ----------
+for(const id of ['inSol','outSol']) $(id).innerHTML=Object.entries(SOL).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('');
+function buildLegend(){
+  const ks=new Set([...SOL[cond.inSol].parts,...SOL[cond.outSol].parts]);
+  $('legend').innerHTML=[...ks].map(k=>`<span class="key"><span class="dot" style="background:var(--${k})"></span>${PNAME[k]}</span>`).join('')+
+    '<span class="key"><span class="dot" style="background:var(--water)"></span>water</span><span style="margin-left:auto">Hover any part to name it</span>';
+}
+function updateUI(){
+  $('speedOut').textContent=SPEEDS[speedIdx]+'×';
+  $('play').textContent=playing?'❚❚ Pause':'▶ Play'; $('play').setAttribute('aria-pressed',playing?'true':'false');
+  $('inCOut').textContent=cond.inC.toFixed(2)+' M'; $('outCOut').textContent=cond.outC.toFixed(2)+' M'; $('tempOut').textContent=cond.T+' °C';
+  updateTon();
+  $('animal').setAttribute('aria-pressed',cond.cell==='animal'?'true':'false'); $('plant').setAttribute('aria-pressed',cond.cell==='plant'?'true':'false');
+  updatePanel();
+}
+function updateTon(){
+  // each side's tonicity compared with the other: if the beaker is hypertonic, the cell is hypotonic (and the reverse)
+  const ton=tonicity(), flip={hypertonic:'hypotonic',hypotonic:'hypertonic',isotonic:'isotonic'}, col=t=>({isotonic:'var(--ok)',hypotonic:'var(--accent)',hypertonic:'var(--warn)'})[t];
+  const cap=t=>t[0].toUpperCase()+t.slice(1);
+  $('beakTon').innerHTML=`<b style="background:${col(ton)}">${cap(ton)}</b><span>compared with the cell</span>`;
+  $('cellTon').innerHTML=S.lysed?`<b style="background:var(--bad)">Burst</b><span>the cell took in too much water</span>`
+    :`<b style="background:${col(flip[ton])}">${cap(flip[ton])}</b><span>compared with the beaker</span>`;
+  updateTon.k=ton+S.lysed;   // remembered so the loop only rebuilds the tags when something changes
+}
+$('play').onclick=()=>{ playing=!playing; updateUI(); };
+$('reset').onclick=()=>{ reset(); updateUI(); };
+$('slower').onclick=()=>{ speedIdx=Math.max(0,speedIdx-1); updateUI(); };
+$('faster').onclick=()=>{ speedIdx=Math.min(SPEEDS.length-1,speedIdx+1); updateUI(); };
+$('animal').onclick=()=>{ cond.cell='animal'; reset(); updateUI(); };
+$('plant').onclick=()=>{ cond.cell='plant'; reset(); updateUI(); };
+$('inSol').onchange=e=>{ cond.inSol=e.target.value; makeParticles(); buildLegend(); updateUI(); };
+$('outSol').onchange=e=>{ cond.outSol=e.target.value; makeParticles(); buildLegend(); updateUI(); };
+$('inC').oninput=e=>{ cond.inC=+e.target.value; makeParticles(); updateUI(); };
+$('outC').oninput=e=>{ cond.outC=+e.target.value; makeParticles(); updateUI(); };
+$('temp').oninput=e=>{ cond.T=+e.target.value; updateUI(); };
+
+// ---------- loop ----------
+let last=performance.now(), uiT=0;
+function frame(now){
+  const raw=Math.min(0.05,(now-last)/1000); last=now;
+  if(playing){ let d=raw*SPEEDS[speedIdx]; while(d>0){ const h=Math.min(0.03,d); step(h); d-=h; } }
+  draw(); uiT+=raw; if(uiT>0.2){ uiT=0; updatePanel(); if(updateTon.k!==tonicity()+S.lysed) updateTon(); }
+  requestAnimationFrame(frame);
+}
+function themeChanged(){ readColors(); updatePanel(); }
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',themeChanged);
+new MutationObserver(themeChanged).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+new ResizeObserver(resize).observe(cv);
+readColors(); resize(); reset(); buildLegend(); updateUI();
+requestAnimationFrame(frame);
+window.__tl={get S(){return S;}, cond, step(sec){ for(let t=0;t<sec;t+=0.03) step(0.03); draw(); updateUI(); },
+  set(id,v){ const el=$(id); el.value=v; el.dispatchEvent(new Event(el.tagName==='SELECT'?'change':'input')); }, vals(){ return {cell:cellVals(),sol:solVals(),ton:tonicity(),state:cellState(),V:S.V}; }};
+})();
+</script>

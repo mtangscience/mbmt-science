@@ -1,0 +1,1967 @@
+<title>Molecules & Compounds</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+.site-nav{--sn-ink:var(--ink,var(--text-main,var(--head,#17202A)));--sn-muted:var(--muted,var(--text-muted,var(--mute,#566271)));--sn-line:var(--line,var(--border-color,#D5DBE2));--sn-accent:var(--accent,var(--primary,var(--a,#2550C0)));
+  display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;width:100%;box-sizing:border-box;margin:0 auto 14px;padding:0 0 10px;border-bottom:1px solid var(--sn-line);font-family:"JetBrains Mono",Consolas,monospace;font-size:.8rem;letter-spacing:.04em;text-align:left}
+.site-nav a{color:var(--sn-muted);text-decoration:none;padding:4px 2px;border-bottom:2px solid transparent}
+.site-nav a:hover{color:var(--sn-ink)}
+.site-nav a[aria-current="page"]{color:var(--sn-ink);border-bottom-color:var(--sn-accent)}
+.site-nav .site-brand{font-weight:600;color:var(--sn-ink);text-transform:uppercase;letter-spacing:.08em}
+.site-nav .site-links,.site-nav .site-sub{display:flex;gap:16px;flex-wrap:wrap}
+.site-nav .site-sub{flex-basis:100%;font-size:.76rem}
+.site-nav a:focus-visible{outline:3px solid var(--sn-accent);outline-offset:2px}
+</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cpath d=%27M12 3h8M13 3v9L6 26a2 2 0 0 0 2 3h16a2 2 0 0 0 2-3l-7-14V3%27 fill=%27none%27 stroke=%27%232550C0%27 stroke-width=%272.5%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27M9 21h14l3 5a2 2 0 0 1-2 3H8a2 2 0 0 1-2-3z%27 fill=%27%232550C0%27/%3E%3C/svg%3E">
+<style>
+/* Layout: lab-bench notebook. Element-tile target picker on top, one column of question cards below. */
+:root{
+  --bg:#F2F4F6; --surface:#FFFFFF; --field:#FBFCFD; --ink:#17202A; --muted:#566271; --line:#D5DBE2;
+  --accent:#2550C0; --accent-soft:#E8EEFC;
+  --c41:#B86A0E; --c42:#0E7672; --c43:#6A47BE;
+  --ok:#1C7347; --ok-bg:#E3F3EA; --bad:#AE3427; --bad-bg:#FBE9E6; --info-bg:#EEF1F5;
+  --metal:#F4E9D8; --metalloid:#E3EEE2; --nonmetal:#E2ECF7; --noble:#EDE7F6;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10151B; --surface:#18202A; --field:#121920; --ink:#E5EAF0; --muted:#9AA6B3; --line:#2B3644;
+  --accent:#8AA8FF; --accent-soft:#1E2A47;
+  --c41:#E8A04A; --c42:#4CC2BC; --c43:#A98BF0;
+  --ok:#62C792; --ok-bg:#15301F; --bad:#F2897C; --bad-bg:#3A1D1A; --info-bg:#1D2631;
+  --metal:#3A2E1E; --metalloid:#22331F; --nonmetal:#1C2B3D; --noble:#2B2340;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10151B; --surface:#18202A; --field:#121920; --ink:#E5EAF0; --muted:#9AA6B3; --line:#2B3644;
+  --accent:#8AA8FF; --accent-soft:#1E2A47;
+  --c41:#E8A04A; --c42:#4CC2BC; --c43:#A98BF0;
+  --ok:#62C792; --ok-bg:#15301F; --bad:#F2897C; --bad-bg:#3A1D1A; --info-bg:#1D2631;
+  --metal:#3A2E1E; --metalloid:#22331F; --nonmetal:#1C2B3D; --noble:#2B2340;
+  color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+sub,sup{font-size:.72em;line-height:0}
+.mono{font-family:var(--f-mono)}
+header.top{padding-block:36px 18px}
+.eyebrow{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(2rem,6vw,2.9rem);line-height:1.05;margin:0 0 10px;letter-spacing:-.01em;text-wrap:balance}
+.lede{margin:0;color:var(--muted);max-width:62ch}
+
+.targets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-block:8px 6px}
+.tile{--tc:var(--accent);position:relative;display:grid;gap:2px;text-align:left;padding:10px 12px 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;min-width:0;transition:border-color .15s, background .15s}
+.tile:hover{border-color:var(--tc)}
+.tile:focus-visible{outline:2px solid var(--tc);outline-offset:2px}
+.tile[aria-selected="true"]{border-color:var(--tc);box-shadow:inset 0 0 0 1.5px var(--tc);background:color-mix(in srgb,var(--tc) 9%,var(--surface))}
+.tile-sym{font-family:var(--f-display);font-weight:800;font-size:clamp(1.15rem,5vw,2.1rem);line-height:1.05;color:var(--tc);white-space:nowrap}
+.tile-name{font-size:.95rem;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.tile-prog{font-family:var(--f-mono);font-size:.72rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.tile[data-t="41"]{--tc:var(--c41)} .tile[data-t="42"]{--tc:var(--c42)} .tile[data-t="43"]{--tc:var(--c43)}
+
+details.ref{margin-top:14px;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+details.ref>summary{cursor:pointer;padding:10px 14px;font-weight:700;font-size:.95rem}
+details.ref>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ref-body{padding:0 14px 14px;display:grid;gap:10px}
+.ptable-scroll{overflow-x:auto}
+.ptable{display:grid;grid-template-columns:repeat(8,minmax(40px,1fr));gap:3px;min-width:340px;font-variant-numeric:tabular-nums}
+.ptable .gh{font-family:var(--f-mono);font-size:.66rem;color:var(--muted);text-align:center;line-height:1.25}
+.el{border-radius:3px;padding:3px 2px;text-align:center;line-height:1.15;color:var(--ink)}
+.el b{display:block;font-family:var(--f-display);font-size:1rem}
+.el span{font-family:var(--f-mono);font-size:.66rem;color:var(--muted)}
+.el.m{background:var(--metal)} .el.md{background:var(--metalloid)} .el.n{background:var(--nonmetal)} .el.g{background:var(--noble)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-2px;margin-right:5px}
+
+main{padding-block:18px 48px}
+.panel{display:grid;gap:18px}
+.target-head{display:grid;gap:8px}
+.target-label{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--tc)}
+.can{font-family:var(--f-display);font-weight:600;font-size:1.25rem;line-height:1.3;margin:0;text-wrap:balance}
+.panel[data-t="41"]{--tc:var(--c41)} .panel[data-t="42"]{--tc:var(--c42)} .panel[data-t="43"]{--tc:var(--c43)}
+
+.levelbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;padding:3px;background:var(--surface)}
+.seg button{font:inherit;font-weight:700;font-size:.92rem;border:0;background:none;color:var(--muted);padding:6px 14px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.meter{display:flex;align-items:center;gap:10px;font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.meter-track{width:120px;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.meter-fill{height:100%;background:var(--tc);width:0;transition:width .3s}
+.level-note{margin:0;font-size:.92rem;color:var(--muted)}
+
+.refresher{border:1px dashed var(--line);border-radius:6px;background:transparent}
+.refresher>summary{cursor:pointer;padding:9px 14px;font-weight:700;font-size:.92rem;color:var(--muted)}
+.refresher .ref-body{font-size:.94rem}
+.refresher ol,.refresher ul{margin:0;padding-left:1.2em}
+.scale{display:grid;gap:4px}
+.scale-bar{display:flex;height:30px;border-radius:4px;overflow:hidden;font-size:.74rem;font-weight:700;color:var(--ink)}
+.scale-bar div{display:flex;align-items:center;justify-content:center;text-align:center;padding:0 4px;line-height:1.1}
+.scale-ticks{position:relative;height:1.2em;font-family:var(--f-mono);font-size:.72rem;color:var(--muted)}
+.scale-ticks span{position:absolute;top:0;transform:translateX(-50%)}
+.scale-ticks span:first-child{transform:none}
+
+.qlist{display:grid;gap:16px}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px;display:grid;gap:14px;min-width:0}
+.qhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.qcode{font-family:var(--f-mono);font-weight:600;font-size:.82rem;color:var(--tc)}
+.tag{font-size:.72rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 9px}
+.badge{margin-left:auto;font-size:.78rem;font-weight:700;border-radius:999px;padding:2px 10px}
+.badge.correct{background:var(--ok-bg);color:var(--ok)}
+.badge.revealed{background:var(--info-bg);color:var(--muted)}
+.badge.done{background:var(--accent-soft);color:var(--accent)}
+.prompt{min-width:0}
+.prompt p{margin:0 0 8px}
+.prompt p:last-child{margin-bottom:0}
+.visual{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:center;padding:12px;border-radius:6px;background:var(--info-bg)}
+.visual figure{margin:0;text-align:center}
+.visual figcaption{font-size:.8rem;color:var(--muted)}
+.datatable{overflow-x:auto}
+.datatable table{border-collapse:collapse;font-size:.9rem;min-width:100%}
+.datatable th,.datatable td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+.datatable th{font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+
+.fields{display:grid;gap:10px}
+.field{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,230px);gap:4px 14px;align-items:center;padding:8px 10px;border-radius:6px;border:1px solid transparent}
+.field:nth-child(odd){background:color-mix(in srgb,var(--info-bg) 60%,transparent)}
+.flabel{min-width:0}
+.fctl{display:grid;gap:3px;min-width:0}
+.fmsg{grid-column:1/-1;font-size:.86rem;color:var(--bad)}
+.fmsg:empty{display:none}
+.field.is-ok{border-color:color-mix(in srgb,var(--ok) 45%,transparent)}
+.field.is-bad{border-color:color-mix(in srgb,var(--bad) 45%,transparent)}
+.field.is-ok .mark::after{content:"✓";color:var(--ok);font-weight:700;margin-left:6px}
+.field.is-bad .mark::after{content:"✗";color:var(--bad);font-weight:700;margin-left:6px}
+.field.wide{grid-template-columns:1fr}
+@media (max-width:560px){.field{grid-template-columns:1fr}}
+select,input[type=text],textarea{font:inherit;font-size:1rem;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:6px;padding:7px 10px;width:100%;min-width:0}
+input.formula,input.num{font-family:var(--f-mono)}
+textarea{min-height:130px;resize:vertical;line-height:1.5}
+select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+.preview{font-family:var(--f-mono);font-size:.82rem;color:var(--muted);min-height:1.2em}
+.checks{display:grid;gap:6px}
+.checks label{display:flex;gap:9px;align-items:flex-start;cursor:pointer}
+.checks input{margin-top:5px;accent-color:var(--accent)}
+
+.choices{display:grid;gap:8px}
+.choices.pics{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pics .lewis{max-height:190px;width:auto}
+.choice{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:6px;padding:10px 12px;cursor:pointer;background:var(--field);min-width:0}
+.choice input{margin-top:5px;accent-color:var(--accent);flex:none}
+.choice:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.choice:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.choice.is-ok{border-color:var(--ok);background:var(--ok-bg)}
+.choice.is-bad{border-color:var(--bad);background:var(--bad-bg)}
+.choice.is-answer{border-color:var(--ok);border-style:dashed}
+.ctext{min-width:0}
+.pics .ctext{display:grid;justify-items:center;gap:4px;width:100%}
+.ctext .cap{font-family:var(--f-mono);font-size:.8rem;color:var(--muted)}
+
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:inherit;font-weight:700;font-size:.92rem;border-radius:6px;padding:8px 16px;cursor:pointer;border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.fb{border-left:4px solid var(--muted);background:var(--info-bg);border-radius:4px 6px 6px 4px;padding:12px 14px;display:grid;gap:8px;font-size:.96rem}
+.fb.ok{border-color:var(--ok);background:var(--ok-bg)}
+.fb.bad{border-color:var(--bad);background:var(--bad-bg)}
+.fb-title{font-weight:700}
+.fb.ok .fb-title{color:var(--ok)} .fb.bad .fb-title{color:var(--bad)}
+.fb p{margin:0}
+.hint{font-size:.93rem}
+.hint b{color:var(--muted)}
+.why{display:grid;gap:8px;padding-top:8px;border-top:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}
+.why .visual{background:color-mix(in srgb,var(--surface) 70%,transparent)}
+.rubric{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.rubric li{display:flex;gap:8px}
+.rubric .yes{color:var(--ok);font-weight:700} .rubric .no{color:var(--muted);font-weight:700}
+.model{border-left:3px solid var(--line);padding-left:12px;font-style:italic}
+
+.lewis{color:var(--ink);display:block;max-width:100%;height:auto;overflow:visible}
+.lewis text{fill:currentColor;font-family:var(--f-mono);font-weight:600;font-size:20px}
+.lewis text.chg{font-size:15px}
+.lewis line,.lewis path{stroke:currentColor;stroke-width:2;fill:none}
+.lewis circle{fill:currentColor}
+
+.lds{--ldsw:min(1180px,calc(100vw - 48px));width:var(--ldsw);margin-left:calc(50% - var(--ldsw) / 2)}
+.lds iframe{display:block;width:100%;height:1100px;border:0;background:var(--bg)}
+
+footer{border-top:1px solid var(--line);padding-block:20px 40px;color:var(--muted);font-size:.88rem}
+footer .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<nav class="site-nav" aria-label="Site"><a class="site-brand" href="/">Science Classes</a><span class="site-links"><a href="/ap-biology">AP Biology</a><a href="/chemistry">Chemistry</a></span><span class="site-sub"><a href="/chemistry#simulations">Simulations</a><a href="/chemistry#practice" aria-current="page">Study &amp; practice</a></span></nav>
+<header class="top">
+  <div class="wrap">
+    <p class="eyebrow">Unit 4 · Study &amp; Practice</p>
+    <h1>Molecules &amp; Compounds</h1>
+    <p class="lede">Pick a learning target, then choose Basic or Challenge (LT 4.2 also has LDS Practice for drawing Lewis dot structures). Check each answer to get feedback. After two tries you can show the answer, and every question explains the chemistry once you finish it.</p>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="targets" role="tablist" aria-label="Learning targets" id="tiles"></nav>
+</div>
+
+<main class="wrap" id="panels"></main>
+
+<footer>
+  <div class="wrap row">
+    <span>Your progress is saved in this browser only.</span>
+    <span class="confirm" id="resetArea"><button class="btn" id="resetBtn" type="button">Reset all progress</button></span>
+  </div>
+</footer>
+
+<template id="ldsTemplate">
+<title>Lewis Dot Structure Practice</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap">
+<style>
+/* Layout: lab bench — problem card + parts tray (atoms, bonding pair, lone pair) + Check across the top, graph-paper workspace left, readout sidebar right; stacks on phones. */
+:root{
+  --bg:#F2F4F6; --panel:#ffffff; --ink:#15222a; --muted:#566872; --line:#cfd9de; --grid:#d6e0e5;
+  --accent:#0d6e8a; --accent-ink:#ffffff; --pair:#a1306a; --bond:#15222a; --tile:#f3f7f9;
+  --ok:#1d7f48; --ok-ink:#ffffff; --ok-bg:#e1f3e8; --warn:#9a6410; --warn-bg:#fbefd9; --bad:#b42c2c; --bad-bg:#fbe3e3;
+  --hl:#cfe8f0;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10151B; --panel:#162027; --ink:#e4edf1; --muted:#93a5ae; --line:#2a3842; --grid:#22313a;
+  --accent:#4fb4d3; --accent-ink:#06222b; --pair:#f08cbf; --bond:#e4edf1; --tile:#1c2932;
+  --ok:#5bd08d; --ok-ink:#06210f; --ok-bg:#163326; --warn:#e7b85a; --warn-bg:#352a14; --bad:#f27b7b; --bad-bg:#3a1c1c;
+  --hl:#1d3d4a; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#10151B; --panel:#162027; --ink:#e4edf1; --muted:#93a5ae; --line:#2a3842; --grid:#22313a;
+  --accent:#4fb4d3; --accent-ink:#06222b; --pair:#f08cbf; --bond:#e4edf1; --tile:#1c2932;
+  --ok:#5bd08d; --ok-ink:#06210f; --ok-bg:#163326; --warn:#e7b85a; --warn-bg:#352a14; --bad:#f27b7b; --bad-bg:#3a1c1c;
+  --hl:#1d3d4a; color-scheme:dark;}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 28px}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 20px}
+h1{font-family:var(--f-display);font-weight:800;font-size:1.7rem;margin:0;letter-spacing:-.01em;text-wrap:balance}
+.sub{color:var(--muted);margin:2px 0 0}
+.solved{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.9rem}
+.solved b{color:var(--ink)}
+
+.picker{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:.88rem;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+select,button{font:inherit}
+select{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:7px 10px;max-width:100%}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:700}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* Problem card */
+.problem{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:14px 26px;align-items:center}
+.prompt{min-width:0}
+.lbl{font-size:.76rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.formula{font-family:var(--f-display);font-weight:800;font-size:2.4rem;line-height:1.05}
+.formula sub,.formula sup{font-size:.55em}
+.pname{color:var(--muted);font-size:.95rem}
+.tag{display:inline-block;font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:middle}
+.parts{display:flex;flex-wrap:wrap;gap:12px 22px;flex:1;min-width:0}
+.group{display:flex;flex-direction:column;gap:6px;min-width:0}
+.tray{display:flex;flex-wrap:wrap;gap:8px}
+.tile{position:relative;width:58px;height:62px;border:1.5px solid var(--ink);border-radius:6px;background:var(--tile);color:var(--ink);
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.45rem;cursor:grab;touch-action:none;padding:0}
+.tile .z{position:absolute;top:3px;left:5px;font-size:.62rem;font-weight:400;color:var(--muted)}
+.tile .ix{position:absolute;bottom:3px;right:5px;font-size:.62rem;color:var(--muted)}
+.tile.used{opacity:.28;cursor:default;border-style:dashed}
+.tile:not(.used):hover{border-color:var(--accent);box-shadow:0 2px 0 var(--accent)}
+.tile.elec{width:92px;flex-direction:column;gap:4px;border-color:var(--pair);font-size:.78rem;font-weight:700}
+.tile.elec .e{font-weight:400;color:var(--muted);font-size:.7rem}
+.tile.elec svg{color:var(--pair)}
+.tile.elec.bondtile{border-color:var(--bond)} .tile.elec.bondtile svg{color:var(--bond)}
+.checkbox{margin-left:auto;display:flex;align-items:center}
+.checkbtn{background:var(--ok);color:var(--ok-ink);border:0;border-radius:10px;padding:14px 34px;font-family:var(--f-display);font-weight:800;font-size:1.3rem;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.checkbtn:hover{filter:brightness(1.07)}
+.checkbtn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.ghost{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-50%) scale(1.05);box-shadow:0 8px 20px rgba(0,0,0,.25);opacity:.95}
+
+.feedback{flex-basis:100%;border-radius:8px;padding:10px 12px;font-size:.98rem;display:none}
+.feedback.show{display:block}
+.feedback.ok{background:var(--ok-bg);border-left:5px solid var(--ok)}
+.feedback.warn{background:var(--warn-bg);border-left:5px solid var(--warn)}
+.feedback.bad{background:var(--bad-bg);border-left:5px solid var(--bad)}
+.feedback.info{background:var(--hl);border-left:5px solid var(--accent)}
+
+.main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:start}
+@media (max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.checkbox{margin-left:0}}
+
+.board{background:var(--panel);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;min-width:0}
+.board-top{padding:10px 14px;border-bottom:1px solid var(--line);font-size:.9rem;color:var(--muted);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px}
+.board-top #tip{flex:1;min-width:200px}
+.btn3d{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:170px}
+.btn3d:disabled{opacity:.5;cursor:not-allowed}
+.view3d{position:relative;height:300px;background:radial-gradient(ellipse at 50% 40%,var(--tile),var(--panel) 70%)}
+#c3d{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline:none}
+#c3d:active{cursor:grabbing}
+#c3d:focus-visible{box-shadow:inset 0 0 0 3px var(--accent)}
+.v3-controls{position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:8px 14px;font-size:.88rem;color:var(--muted);pointer-events:none}
+.v3-controls>*{pointer-events:auto}
+.v3-controls label{display:flex;gap:7px;align-items:center}
+.paper{background-color:var(--panel);display:flex;align-items:center;justify-content:center;padding:6px;overflow-x:auto}
+svg#mol{width:100%;max-width:760px;height:auto;max-height:280px;user-select:none;-webkit-user-select:none;overflow:visible}
+.board-foot{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between;align-items:center;padding:10px 14px;border-top:1px solid var(--line);font-size:.88rem;color:var(--muted)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.legend svg{vertical-align:middle}
+.toast{min-height:1.4em;color:var(--warn);font-weight:700}
+
+/* SVG pieces */
+.cellbox{fill:none;stroke:var(--grid);stroke-width:1}
+.cellmark{fill:var(--grid)}
+.droptarget{fill:var(--hl);stroke:var(--accent);stroke-width:2;stroke-dasharray:5 4}
+.spot{stroke:var(--accent);stroke-width:2;stroke-dasharray:4 5;opacity:.45;fill:none}
+.spotdot{fill:var(--accent);opacity:.3}
+.spot.on{opacity:1;stroke-width:4}
+.spotdot.on{opacity:1}
+.atomg{cursor:grab;touch-action:none;outline:none}
+.atomg .ahit{fill:transparent}
+.atomg:hover .ahit,.atomg:focus-visible .ahit{fill:var(--hl)}
+.dragging{opacity:.25}
+.atom{font-family:var(--f-body);font-weight:700;font-size:32px;fill:var(--ink);pointer-events:none}
+.atom.ok{fill:var(--ok)} .atom.under,.atom.over{fill:var(--bad)}
+.bondline{stroke:var(--bond);stroke-width:3.2;stroke-linecap:round;pointer-events:none}
+.zone{cursor:grab;outline:none;touch-action:none}
+.zone .hit{stroke:transparent;stroke-width:24;pointer-events:stroke}
+.zone:hover .bondline,.zone:focus-visible .bondline{stroke:var(--accent)}
+.lp{cursor:grab;touch-action:none}
+.lp .hit{fill:transparent;pointer-events:all}
+.lp .dot{fill:var(--pair);pointer-events:none}
+.lp:hover .dot{fill:var(--accent)}
+.hlc{fill:var(--hl)}
+.bracket{fill:none;stroke:var(--ink);stroke-width:2.4}
+.charge{font-family:var(--f-body);font-weight:700;font-size:22px;fill:var(--ink)}
+.empty-msg{font-family:var(--f-body);font-size:17px;fill:var(--muted)}
+
+/* Sidebar */
+aside{display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.card h2{font-family:var(--f-display);font-weight:600;font-size:.82rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px}
+.big{display:flex;align-items:baseline;gap:8px}
+.big .n{font-family:var(--f-display);font-weight:800;font-size:2.6rem;line-height:1;font-variant-numeric:tabular-nums}
+.big .u{color:var(--muted)}
+.breakdown{width:100%;border-collapse:collapse;margin-top:10px;font-variant-numeric:tabular-nums;font-size:.92rem}
+.breakdown td{padding:3px 0;border-bottom:1px dashed var(--line)}
+.breakdown td:last-child{text-align:right;font-weight:700}
+.breakdown tr.tot td{border-bottom:0;border-top:1.5px solid var(--ink);font-weight:700}
+.meter{margin-top:12px}
+.meter-row{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums;font-size:.92rem}
+.bar{height:10px;border-radius:5px;background:var(--grid);overflow:hidden;margin:6px 0 4px}
+.bar span{display:block;height:100%;background:var(--accent);transition:width .2s}
+.left{font-weight:700}
+
+.atoms{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.atoms li{display:grid;grid-template-columns:2.6rem 1fr auto;align-items:center;gap:8px;padding:5px 6px;border-radius:8px}
+.atoms li:hover{background:var(--hl)}
+.sym{font-weight:700;font-size:1.05rem}
+.sym sub{font-size:.65em;color:var(--muted)}
+.cnt{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.9rem}
+.cnt b{color:var(--ink)}
+.pill{font-size:.75rem;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.pill.under,.pill.over{background:var(--bad-bg);color:var(--bad)}
+.pill.tray{background:var(--grid);color:var(--muted)}
+.rule-note{font-size:.82rem;color:var(--muted);margin:10px 0 0}
+.status-note{font-size:.84rem;color:var(--muted);margin:0 0 8px;font-style:italic}
+.leftcol{display:flex;flex-direction:column;gap:14px;min-width:0}
+.vsepr{display:flex;flex-direction:column;gap:10px;padding-block:12px}
+.vsepr label{font-size:.8rem!important}
+.vs-counts input{padding:4px!important;font-size:1.1rem!important}
+.vsepr h2{margin:0}
+.vs-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.vs-q{margin:0;font-size:.98rem}
+.vs-body{display:grid;grid-template-columns:minmax(230px,1.3fr) repeat(3,minmax(0,1fr));gap:12px 14px;align-items:start}
+.vs-countbox{display:flex;flex-direction:column;gap:6px;min-width:0}
+@media (max-width:1000px){.vs-body{grid-template-columns:repeat(3,minmax(0,1fr))}.vs-countbox{grid-column:1/-1}}
+@media (max-width:560px){.vs-body{grid-template-columns:minmax(0,1fr)}}
+.vs-foot{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.vs-foot .feedback{flex:1 1 260px;margin:0}
+.vsepr label{display:flex;flex-direction:column;gap:4px;font-size:.86rem;font-weight:700;color:var(--muted)}
+.vsepr select{width:100%;font-weight:400;color:var(--ink);border-width:1.5px}
+.vs-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.vs-counts label{font-size:.8rem;text-align:center}
+.vs-counts input{width:100%;min-width:0;font:inherit;font-size:1.25rem;font-weight:700;text-align:center;color:var(--ink);background:var(--panel);border:1.5px solid var(--line);border-radius:8px;padding:6px 4px;font-variant-numeric:tabular-nums}
+.vs-note{margin:0;font-size:.8rem;color:var(--muted);flex-basis:100%}
+.vsepr select.ok,.vs-counts input.ok{border-color:var(--ok);background:var(--ok-bg)}
+.vsepr select.bad,.vs-counts input.bad{border-color:var(--bad);background:var(--bad-bg)}
+/* line up every box and menu along one bottom edge, whatever their label length */
+.vs-body,.vs-counts{align-items:end}
+.vsepr label{justify-content:flex-end}
+.vs-counts input,.vsepr select{height:40px;box-sizing:border-box}
+.vs-counts input{padding:0 4px!important}
+.checkbtn.sm{padding:10px 34px;font-size:1.1rem}
+.vsepr .feedback{font-size:.92rem}
+
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.how{font-size:.88rem;color:var(--muted)}
+.how ol{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:5px}
+@media (prefers-reduced-motion:reduce){.bar span{transition:none}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Lewis Dot Structure Practice</h1>
+      <p class="sub">Build the molecule from the parts tray, then press Check.</p>
+    </div>
+    <div class="solved" id="solved">Solved: <b>0</b></div>
+  </header>
+
+  <div class="picker">
+    <div class="chips" id="chips" role="group" aria-label="Practice set"></div>
+    <select id="pick" aria-label="Choose a molecule or ion"></select>
+    <button class="btn primary" id="newBtn">New problem</button>
+  </div>
+
+  <section class="problem" aria-label="Problem">
+    <div class="prompt">
+      <div class="lbl">Draw the Lewis structure for</div>
+      <div class="formula" id="formula"></div>
+      <div class="pname"><span id="pname"></span><span class="tag" id="ptag"></span></div>
+    </div>
+    <div class="parts" id="parts">
+      <div class="group">
+        <div class="lbl">Atoms</div>
+        <div class="tray" id="tray"></div>
+      </div>
+      <div class="group">
+        <div class="lbl">Electrons</div>
+        <div class="tray">
+          <button class="tile elec bondtile" data-part="bond" aria-label="Bonding pair: drag between two atoms">
+            <svg width="40" height="10" aria-hidden="true"><line x1="3" y1="5" x2="37" y2="5" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>
+            Bonding pair<span class="e">2 e⁻</span></button>
+          <button class="tile elec" data-part="lp" aria-label="Lone pair: drag next to an atom">
+            <svg width="22" height="10" aria-hidden="true"><circle cx="6" cy="5" r="3.7" fill="currentColor"/><circle cx="16" cy="5" r="3.7" fill="currentColor"/></svg>
+            Lone pair<span class="e">2 e⁻</span></button>
+        </div>
+      </div>
+    </div>
+    <div class="checkbox"><button class="checkbtn" id="checkBtn">Check</button></div>
+    <div class="feedback" id="feedback" aria-live="polite"></div>
+  </section>
+
+  <div class="main">
+    <div class="leftcol">
+    <section class="board" aria-label="Workspace">
+      <div class="board-top"><span id="tip"></span>
+        <button class="btn btn3d" id="view3d" disabled title="Build and check a correct Lewis structure first"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5 14 5v6l-6 3.5L2 11V5z M2 5l6 3.5L14 5 M8 8.5v6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span id="view3dLbl">View 3D shape</span></button>
+      </div>
+      <div class="paper" id="paper2d"><svg id="mol" role="img" aria-label="Workspace grid for building the Lewis structure"></svg></div>
+      <div class="view3d" id="paper3d" hidden>
+        <canvas id="c3d" tabindex="0" role="img" aria-label="3D model of the molecule. Drag or use the arrow keys to rotate it."></canvas>
+        <div class="v3-controls">
+          <label for="outerLp"><input type="checkbox" id="outerLp" checked> Show lone pairs on outer atoms</label>
+          <button class="btn" id="resetView">Reset view</button>
+        </div>
+      </div>
+      <div class="board-foot">
+        <div class="legend">
+          <span><svg width="30" height="10" aria-hidden="true"><line x1="3" y1="5" x2="27" y2="5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg> bonding pair (2 e⁻)</span>
+          <span><svg width="22" height="10" aria-hidden="true"><circle cx="7" cy="5" r="3.4" fill="currentColor"/><circle cx="15" cy="5" r="3.4" fill="currentColor"/></svg> lone pair (2 e⁻)</span>
+        </div>
+        <div class="toast" id="toast" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <div class="card vsepr">
+      <div class="vs-head"><h2>VSEPR shape</h2><p class="vs-q" id="vsQ"></p>
+        <p class="vs-note" id="vsNote">Count pairs around the central atom. A double or triple bond counts as 1 bonding pair.</p></div>
+      <div class="vs-body">
+        <div class="vs-countbox" id="vsCounts">
+          <div class="vs-counts">
+            <label for="vsTot">Total pairs<input id="vsTot" type="text" inputmode="numeric" maxlength="1" autocomplete="off"></label>
+            <label for="vsBp">Bonding pairs<input id="vsBp" type="text" inputmode="numeric" maxlength="1" autocomplete="off"></label>
+            <label for="vsLp">Lone pairs<input id="vsLp" type="text" inputmode="numeric" maxlength="1" autocomplete="off"></label>
+          </div>
+        </div>
+        <label for="vsEg">Underlying shape (electron geometry)
+          <select id="vsEg"><option value="">Choose…</option><option>linear</option><option>trigonal planar</option><option>tetrahedral</option><option>trigonal bipyramidal</option><option>octahedral</option></select></label>
+        <label for="vsMg">Actual shape (molecular geometry)
+          <select id="vsMg"><option value="">Choose…</option><option>linear</option><option>bent</option><option>trigonal planar</option><option>trigonal pyramidal</option><option>tetrahedral</option><option>trigonal bipyramidal</option><option>seesaw</option><option>T-shaped</option><option>octahedral</option><option>square pyramidal</option><option>square planar</option></select></label>
+        <label for="vsAng">Bond angle (from the underlying shape)
+          <select id="vsAng"><option value="">Choose…</option><option value="180">180°</option><option value="120">120°</option><option value="109.5">109.5°</option><option value="120/90">120° and 90°</option><option value="90">90°</option></select></label>
+      </div>
+      <div class="vs-foot"><button class="checkbtn sm" id="vsCheck">Check</button><div class="feedback" id="vsFb" aria-live="polite"></div></div>
+    </div>
+    </div>
+
+    <aside>
+      <div class="card">
+        <h2>Total valence electrons</h2>
+        <div class="big"><span class="n" id="total">0</span><span class="u">e⁻ available</span></div>
+        <table class="breakdown" id="breakdown"></table>
+        <div class="meter">
+          <div class="meter-row"><span>Placed in drawing</span><span><b id="placed">0</b> e⁻</span></div>
+          <div class="bar"><span id="barFill" style="width:0"></span></div>
+          <div class="meter-row"><span>Still to place</span><span class="left" id="left">0 e⁻</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Octet rule</h2>
+        <p class="status-note" id="statusNote"></p>
+        <ul class="atoms" id="atomList"></ul>
+        <p class="rule-note">Targets: H = 2, every other atom = 8. Shared bond electrons count for both atoms.</p>
+      </div>
+
+    </aside>
+  </div>
+</div>
+
+<script>
+(function(){
+const VAL={H:1,Be:2,B:3,C:4,N:5,O:6,F:7,Si:4,P:5,S:6,Cl:7,Br:7};
+const Z={H:1,Be:4,B:5,C:6,N:7,O:8,F:9,Si:14,P:15,S:16,Cl:17,Br:35};
+const TARGET=s=>s==='H'?2:s==='Be'?4:s==='B'?6:8;
+const CATS=[['all','All'],['single','Single bonds'],['multiple','Double & triple bonds'],['ion','Polyatomic ions']];
+const CATNAME={single:'Single bonds',multiple:'Multiple bonds',ion:'Polyatomic ion'};
+const P=(id,formula,name,cat,charge,atoms,bonds)=>({id,formula,name,cat,charge,atoms:atoms.map(([s,c,r])=>({s,c,r})),bonds});
+const plus=(c,o)=>[[c,1,1],[o,1,0],[o,0,1],[o,2,1],[o,1,2]];
+const plusB=[[0,1,1],[0,2,1],[0,3,1],[0,4,1]];
+const tri=(c,o)=>[[c,1,0],[o,0,0],[o,2,0],[o,1,1]];
+const triB=[[0,1,1],[0,2,1],[0,3,1]];
+const tee=(c,o)=>[[c,1,1],[o,0,1],[o,2,1],[o,1,0]];
+const bent=(c,o)=>[[c,1,0],[o,0,0],[o,1,1]];
+const bentB=[[0,1,1],[0,2,1]];
+const lin3=(a,b,c)=>[[a,0,0],[b,1,0],[c,2,0]];
+const two=(a,b)=>[[a,0,0],[b,1,0]];
+
+const PROBLEMS=[
+ P('h2','H<sub>2</sub>','hydrogen','single',0,two('H','H'),[[0,1,1]]),
+ P('hcl','HCl','hydrogen chloride','single',0,two('H','Cl'),[[0,1,1]]),
+ P('f2','F<sub>2</sub>','fluorine','single',0,two('F','F'),[[0,1,1]]),
+ P('cl2','Cl<sub>2</sub>','chlorine','single',0,two('Cl','Cl'),[[0,1,1]]),
+ P('h2o','H<sub>2</sub>O','water','single',0,bent('O','H'),bentB),
+ P('h2s','H<sub>2</sub>S','hydrogen sulfide','single',0,bent('S','H'),bentB),
+ P('of2','OF<sub>2</sub>','oxygen difluoride','single',0,bent('O','F'),bentB),
+ P('nh3','NH<sub>3</sub>','ammonia','single',0,tri('N','H'),triB),
+ P('pcl3','PCl<sub>3</sub>','phosphorus trichloride','single',0,tri('P','Cl'),triB),
+ P('ncl3','NCl<sub>3</sub>','nitrogen trichloride','single',0,tri('N','Cl'),triB),
+ P('ch4','CH<sub>4</sub>','methane','single',0,plus('C','H'),plusB),
+ P('ccl4','CCl<sub>4</sub>','carbon tetrachloride','single',0,plus('C','Cl'),plusB),
+ P('sih4','SiH<sub>4</sub>','silane','single',0,plus('Si','H'),plusB),
+ P('ch3cl','CH<sub>3</sub>Cl','chloromethane','single',0,[['C',1,1],['H',1,0],['H',0,1],['H',1,2],['Cl',2,1]],plusB),
+ P('ch2cl2','CH<sub>2</sub>Cl<sub>2</sub>','dichloromethane','single',0,[['C',1,1],['Cl',0,1],['Cl',2,1],['H',1,0],['H',1,2]],plusB),
+ P('hocl','HOCl','hypochlorous acid','single',0,lin3('H','O','Cl'),[[0,1,1],[1,2,1]]),
+ P('h2o2','H<sub>2</sub>O<sub>2</sub>','hydrogen peroxide','single',0,[['H',0,0],['O',1,0],['O',2,0],['H',3,0]],[[0,1,1],[1,2,1],[2,3,1]]),
+ P('n2h4','N<sub>2</sub>H<sub>4</sub>','hydrazine','single',0,[['N',1,0],['N',2,0],['H',0,0],['H',3,0],['H',1,1],['H',2,1]],[[0,1,1],[0,2,1],[1,3,1],[0,4,1],[1,5,1]]),
+ P('ch3oh','CH<sub>3</sub>OH','methanol','single',0,[['C',1,1],['O',2,1],['H',1,0],['H',0,1],['H',1,2],['H',3,1]],[[0,1,1],[0,2,1],[0,3,1],[0,4,1],[1,5,1]]),
+ P('c2h6','C<sub>2</sub>H<sub>6</sub>','ethane','single',0,[['C',1,1],['C',2,1],['H',0,1],['H',1,0],['H',1,2],['H',2,0],['H',2,2],['H',3,1]],[[0,1,1],[0,2,1],[0,3,1],[0,4,1],[1,5,1],[1,6,1],[1,7,1]]),
+
+ P('o2','O<sub>2</sub>','oxygen','multiple',0,two('O','O'),[[0,1,2]]),
+ P('n2','N<sub>2</sub>','nitrogen','multiple',0,two('N','N'),[[0,1,3]]),
+ P('co','CO','carbon monoxide','multiple',0,two('C','O'),[[0,1,3]]),
+ P('co2','CO<sub>2</sub>','carbon dioxide','multiple',0,lin3('O','C','O'),[[0,1,2],[1,2,2]]),
+ P('cs2','CS<sub>2</sub>','carbon disulfide','multiple',0,lin3('S','C','S'),[[0,1,2],[1,2,2]]),
+ P('hcn','HCN','hydrogen cyanide','multiple',0,lin3('H','C','N'),[[0,1,1],[1,2,3]]),
+ P('ch2o','CH<sub>2</sub>O','formaldehyde','multiple',0,[['C',1,1],['O',2,1],['H',1,0],['H',1,2]],[[0,1,2],[0,2,1],[0,3,1]]),
+ P('c2h4','C<sub>2</sub>H<sub>4</sub>','ethene (ethylene)','multiple',0,[['C',0,1],['C',1,1],['H',0,0],['H',0,2],['H',1,0],['H',1,2]],[[0,1,2],[0,2,1],[0,3,1],[1,4,1],[1,5,1]]),
+ P('c2h2','C<sub>2</sub>H<sub>2</sub>','ethyne (acetylene)','multiple',0,[['H',0,0],['C',1,0],['C',2,0],['H',3,0]],[[0,1,1],[1,2,3],[2,3,1]]),
+ P('so2','SO<sub>2</sub>','sulfur dioxide','multiple',0,lin3('O','S','O'),[[0,1,1],[1,2,2]]),
+ P('o3','O<sub>3</sub>','ozone','multiple',0,lin3('O','O','O'),[[0,1,1],[1,2,2]]),
+
+ P('nh4','NH<sub>4</sub><sup>+</sup>','ammonium ion','ion',1,plus('N','H'),plusB),
+ P('h3o','H<sub>3</sub>O<sup>+</sup>','hydronium ion','ion',1,tri('O','H'),triB),
+ P('oh','OH<sup>−</sup>','hydroxide ion','ion',-1,two('O','H'),[[0,1,1]]),
+ P('cn','CN<sup>−</sup>','cyanide ion','ion',-1,two('C','N'),[[0,1,3]]),
+ P('clo','ClO<sup>−</sup>','hypochlorite ion','ion',-1,two('Cl','O'),[[0,1,1]]),
+ P('clo2','ClO<sub>2</sub><sup>−</sup>','chlorite ion','ion',-1,lin3('O','Cl','O'),[[0,1,1],[1,2,1]]),
+ P('clo3','ClO<sub>3</sub><sup>−</sup>','chlorate ion','ion',-1,tri('Cl','O'),triB),
+ P('clo4','ClO<sub>4</sub><sup>−</sup>','perchlorate ion','ion',-1,plus('Cl','O'),plusB),
+ P('so3','SO<sub>3</sub><sup>2−</sup>','sulfite ion','ion',-2,tri('S','O'),triB),
+ P('so4','SO<sub>4</sub><sup>2−</sup>','sulfate ion','ion',-2,plus('S','O'),plusB),
+ P('po4','PO<sub>4</sub><sup>3−</sup>','phosphate ion','ion',-3,plus('P','O'),plusB),
+ P('no2','NO<sub>2</sub><sup>−</sup>','nitrite ion','ion',-1,lin3('O','N','O'),[[0,1,1],[1,2,2]]),
+ P('no3','NO<sub>3</sub><sup>−</sup>','nitrate ion','ion',-1,tee('N','O'),[[0,1,1],[0,2,1],[0,3,2]]),
+ P('co3','CO<sub>3</sub><sup>2−</sup>','carbonate ion','ion',-2,tee('C','O'),[[0,1,1],[0,2,1],[0,3,2]]),
+];
+const RESONANCE=new Set(['so2','o3','no2','no3','co3']);
+
+const COLS=6,ROWS=3,CELL=96,M=30;
+const DIRS={u:[0,-1],r:[1,0],d:[0,1],l:[-1,0]};
+const DIR_ORDER=['u','d','l','r'];
+const $=id=>document.getElementById(id);
+const svg=$('mol');
+
+let cat='all',cur=null,atoms=[],bonds=[],hist=[],hover=-1,checked=false;
+let drag=null,justDragged=false;
+let solved=new Set();
+try{const s=JSON.parse(localStorage.getItem('lewis-solved')||'[]');if(Array.isArray(s))solved=new Set(s)}catch(e){}
+
+// ---------- helpers ----------
+const totalValence=p=>p.atoms.reduce((t,a)=>t+VAL[a.s],0)-p.charge;
+const X=a=>(a.c+.5)*CELL, Y=a=>(a.r+.5)*CELL;
+const adj=(A,B)=>Math.abs(A.c-B.c)+Math.abs(A.r-B.r)===1;
+function dirTo(A,B){const dx=Math.sign(B.c-A.c),dy=Math.sign(B.r-A.r);return dx===1?'r':dx===-1?'l':dy===1?'d':'u'}
+const occupant=(c,r)=>atoms.find(a=>a.placed&&a.c===c&&a.r===r);
+const findBond=(a,b)=>bonds.find(x=>(x.a===a&&x.b===b)||(x.a===b&&x.b===a));
+const other=(b,i)=>b.a===i?b.b:b.a;
+function bondDirs(i){return new Set(bonds.filter(b=>b.a===i||b.b===i).map(b=>dirTo(atoms[i],atoms[other(b,i)])))}
+function atomE(i){return bonds.reduce((t,b)=>t+((b.a===i||b.b===i)?b.o*2:0),0)+atoms[i].lp.size*2}
+function placedE(){return bonds.reduce((t,b)=>t+b.o*2,0)+atoms.reduce((t,a)=>t+a.lp.size*2,0)}
+function statusOf(i){if(!atoms[i].placed)return 'tray';const e=atomE(i),t=TARGET(atoms[i].s);return e===t?'ok':e<t?'under':'over'}
+function labelsOf(p){const n={},seen={};p.atoms.forEach(a=>n[a.s]=(n[a.s]||0)+1);
+  return p.atoms.map(a=>{seen[a.s]=(seen[a.s]||0)+1;return n[a.s]>1?`${a.s}<sub>${seen[a.s]}</sub>`:a.s})}
+let LAB=[];
+const plain=h=>h.replace(/<sub>(\d+)<\/sub>/g,(m,d)=>String.fromCharCode(...[...d].map(ch=>0x2080+ +ch)));
+function lpPos(a,d){const [dx,dy]=DIRS[d],dist=dx?(a.s.length>1?31:24):25;return {x:X(a)+dx*dist,y:Y(a)+dy*dist,px:dy?6:0,py:dx?6:0}}
+
+// Remove bonds between atoms that are no longer side by side; move lone pairs off sides that now hold bonds.
+function normalize(){
+  let broke=0,lost=0;
+  bonds=bonds.filter(b=>{const ok=atoms[b.a].placed&&atoms[b.b].placed&&adj(atoms[b.a],atoms[b.b]);if(!ok)broke++;return ok});
+  atoms.forEach((a,i)=>{
+    if(!a.placed){a.lp=new Set();return}
+    const bd=bondDirs(i),keep=new Set([...a.lp].filter(d=>!bd.has(d)));let move=a.lp.size-keep.size;
+    for(const d of DIR_ORDER){if(!move)break;if(!bd.has(d)&&!keep.has(d)){keep.add(d);move--}}
+    lost+=move;a.lp=keep;
+  });
+  return {broke,lost};
+}
+
+// ---------- state ----------
+function snap(){return {atoms:atoms.map(a=>({...a,lp:new Set(a.lp)})),bonds:bonds.map(b=>({...b}))}}
+function restore(s){atoms=s.atoms;bonds=s.bonds}
+function commit(){hist.push(snap());if(hist.length>300)hist.shift()}
+function load(p){
+  cur=p;LAB=[];
+  atoms=[];
+  bonds=[];hist=[];hover=-1;checked=false;lewisDone=false;if(in3D)show2D();setFeedback();toast('');$('pick').value=p.id;renderAll();
+  resetVSEPR();
+}
+
+// ---------- VSEPR ----------
+// For molecules with two central atoms, ask about one of them (both match except in CH3OH, where we ask about C).
+const VS_CENTER={h2o2:1,n2h4:0,ch3oh:0,c2h6:0,c2h4:0,c2h2:1};
+const VS_EACH=new Set(['h2o2','n2h4','c2h6','c2h4','c2h2']);
+const VS_SEL=['vsEg','vsMg','vsAng'],VS_NUM=['vsTot','vsBp','vsLp'];
+function vseprKey(p){
+  if(p.atoms.length===2)return {two:true,eg:'linear',mg:'linear',ang:'180'};
+  let ci=VS_CENTER[p.id];
+  if(ci===undefined){const deg=p.atoms.map((a,i)=>p.bonds.filter(([x,y])=>x===i||y===i).length);ci=deg.indexOf(Math.max(...deg))}
+  const nb=p.bonds.filter(([a,b])=>a===ci||b===ci).length;
+  const be=p.bonds.reduce((t,[a,b,o])=>t+((a===ci||b===ci)?o*2:0),0);
+  const lp=(TARGET(p.atoms[ci].s)-be)/2,dom=nb+lp;
+  return {sym:p.atoms[ci].s,each:VS_EACH.has(p.id),nb,lp,dom,
+    eg:{2:'linear',3:'trigonal planar',4:'tetrahedral'}[dom],
+    mg:dom===2?'linear':dom===3?(lp?'bent':'trigonal planar'):['tetrahedral','trigonal pyramidal','bent','linear'][lp],
+    ang:{2:'180',3:'120',4:'109.5'}[dom]};
+}
+function resetVSEPR(){
+  const k=vseprKey(cur);
+  $('vsQ').innerHTML=k.two?`What is the shape of ${cur.formula}?`:`What is the shape ${k.each?'around each':'around the central'} <b>${k.sym}</b> atom in ${cur.formula}?`;
+  [...VS_SEL,...VS_NUM].forEach(id=>{$(id).value='';$(id).className=''});vsFeedback();
+  $('vsCounts').hidden=$('vsNote').hidden=!!k.two;
+}
+function vsFeedback(kind,html){const f=$('vsFb');if(!kind){f.className='feedback';f.innerHTML='';return}f.className='feedback show '+kind;f.innerHTML=html}
+function checkVSEPR(){
+  const k=vseprKey(cur),ans=[k.eg,k.mg,k.ang],vals=VS_SEL.map(id=>$(id).value);
+  const nums=k.two?[]:VS_NUM.map(id=>$(id).value.trim()),nAns=[k.dom,k.nb,k.lp].map(String);
+  if(nums.some(v=>!v))return vsFeedback('warn','Fill in all three pair counts first.');
+  if(nums.some(v=>!/^\d$/.test(v)))return vsFeedback('warn','Type a whole number (like 2) in each pair-count box.');
+  if(vals.some(v=>!v))return vsFeedback('warn','Choose an answer in all three menus first.');
+  const ok=vals.map((v,i)=>v===ans[i]),nOk=nums.map((v,i)=>v===nAns[i]);
+  VS_SEL.forEach((id,i)=>$(id).className=ok[i]?'ok':'bad');
+  if(!k.two)VS_NUM.forEach((id,i)=>$(id).className=nOk[i]?'ok':'bad');
+  const right=ok.filter(Boolean).length+nOk.filter(Boolean).length,of=ok.length+nOk.length;
+  if(right===of)return vsFeedback('ok',`<b>✓ Correct!</b> ${k.two?'Any molecule with only two atoms is linear.':`${k.sym} has ${k.dom} electron pairs (${k.nb} bonding pair${k.nb>1?'s':''}${k.lp?` + ${k.lp} lone pair${k.lp>1?'s':''}`:''}).`}`);
+  let tip='';
+  if(nOk.some(x=>!x)){
+    tip=`Look at ${k.sym} in your Lewis structure. Bonding pairs = the number of atoms bonded to ${k.sym} (a double or triple bond still counts as 1). Lone pairs = the unshared pairs of dots on ${k.sym}. Total pairs = bonding pairs + lone pairs.`;
+    if(+nums[0]!==+nums[1]+ +nums[2])tip+=' Your total doesn’t equal your bonding pairs plus your lone pairs.';
+  }
+  else if(!ok[0])tip=k.two?'With only two atoms, there is just one direction to point.':`Count the electron domains around ${k.sym}: each bonded atom counts once (single, double, or triple bond), and each lone pair counts once. Build the Lewis structure first if you need to see them.`;
+  else if(!ok[1])tip='Lone pairs push on the bonds but are invisible in the actual shape. Name the shape using only the atoms.';
+  else if(!ok[2])tip='The bond angle comes from the underlying shape.';
+  vsFeedback('bad',`<b>✗ Not quite.</b> ${right} of ${of} are correct. ${tip}`);
+}
+$('vsCheck').onclick=checkVSEPR;
+VS_SEL.forEach(id=>$(id).addEventListener('change',()=>{$(id).className='';vsFeedback()}));
+VS_NUM.forEach(id=>$(id).addEventListener('input',()=>{$(id).className='';vsFeedback()}));
+function changed(){checked=false;lewisDone=false;if(in3D)show2D();setFeedback();renderAll()}
+
+// ---------- drawing ----------
+function render(){
+  const W=COLS*CELL,H=ROWS*CELL;
+  svg.setAttribute('viewBox',`${-M} ${-M} ${W+2*M} ${H+2*M}`);
+  const D=drag&&drag.active?drag:null;
+  let g=`<rect class="cellbox" x="0" y="0" width="${W}" height="${H}" rx="8"/>`;
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+    const t=D&&D.kind==='atom'&&D.target&&D.target.c===c&&D.target.r===r;
+    if(t)g+=`<rect class="droptarget" x="${c*CELL+8}" y="${r*CELL+8}" width="${CELL-16}" height="${CELL-16}" rx="10"/>`;
+    else if(!occupant(c,r))g+=`<circle class="cellmark" cx="${(c+.5)*CELL}" cy="${(r+.5)*CELL}" r="2.6"/>`;
+  }
+  const placed=atoms.filter(a=>a.placed);
+  if(!placed.length&&!D)g+=`<text class="empty-msg" x="${W/2}" y="${H/2}" text-anchor="middle" dominant-baseline="central">Drag atoms from the tray above to start building.</text>`;
+  if(cur.charge&&placed.length){
+    const x0=Math.min(...placed.map(X))-62,x1=Math.max(...placed.map(X))+62,y0=Math.min(...placed.map(Y))-56,y1=Math.max(...placed.map(Y))+56;
+    g+=`<path class="bracket" d="M${x0+11} ${y0} H${x0} V${y1} H${x0+11}"/><path class="bracket" d="M${x1-11} ${y0} H${x1} V${y1} H${x1-11}"/>`;
+    const q=Math.abs(cur.charge);g+=`<text class="charge" x="${x1+5}" y="${y0+6}">${q>1?q:''}${cur.charge>0?'+':'−'}</text>`;
+  }
+  if(hover>=0&&atoms[hover].placed){const a=atoms[hover];g+=`<circle class="hlc" cx="${X(a)}" cy="${Y(a)}" r="36"/>`}
+  // drop spots while dragging electrons
+  if(D&&D.kind==='bond')bondSpots().forEach(s=>{
+    const A=atoms[s.a],B=atoms[s.b],on=D.target&&D.target.a===s.a&&D.target.b===s.b;
+    const dx=Math.sign(B.c-A.c),dy=Math.sign(B.r-A.r);
+    g+=`<line class="spot${on?' on':''}" x1="${X(A)+dx*30}" y1="${Y(A)+dy*28}" x2="${X(B)-dx*30}" y2="${Y(B)-dy*28}"/>`;
+  });
+  if(D&&D.kind==='lp')lpSpots().forEach(s=>{
+    const p=lpPos(atoms[s.i],s.d),on=D.target&&D.target.i===s.i&&D.target.d===s.d;
+    g+=`<circle class="spotdot${on?' on':''}" cx="${p.x-p.px}" cy="${p.y-p.py}" r="3.7"/><circle class="spotdot${on?' on':''}" cx="${p.x+p.px}" cy="${p.y+p.py}" r="3.7"/>`;
+  });
+  // atoms
+  atoms.forEach((a,i)=>{
+    if(!a.placed)return;
+    const cls=checked?statusOf(i):'';
+    const dr=D&&D.kind==='atom'&&D.i===i?' dragging':'';
+    g+=`<g class="atomg${dr}" data-atom="${i}" tabindex="0" role="button" aria-label="${a.s} atom ${plain(LAB[i])}">`+
+      `<circle class="ahit" cx="${X(a)}" cy="${Y(a)}" r="34"/>`+
+      `<text class="atom ${cls}" x="${X(a)}" y="${Y(a)+1}" text-anchor="middle" dominant-baseline="central">${a.s}</text></g>`;
+  });
+  // bonds
+  const hr=a=>a.s.length>1?27:19,vr=21;
+  bonds.forEach((b,k)=>{
+    const A=atoms[b.a],B=atoms[b.b],dx=Math.sign(B.c-A.c),dy=Math.sign(B.r-A.r);
+    const ra=dx?hr(A):vr,rb=dx?hr(B):vr;
+    const x1=X(A)+dx*ra,y1=Y(A)+dy*ra,x2=X(B)-dx*rb,y2=Y(B)-dy*rb;
+    const shown=b.o-(D&&D.kind==='bond'&&D.from==='grid'&&D.k===k?1:0);
+    let inner='';
+    for(let j=0;j<shown;j++){const off=(j-(shown-1)/2)*8.5;inner+=`<line class="bondline" x1="${x1-dy*off}" y1="${y1+dx*off}" x2="${x2-dy*off}" y2="${y2+dx*off}"/>`}
+    inner+=`<line class="hit" x1="${x1+dx*8}" y1="${y1+dy*8}" x2="${x2-dx*8}" y2="${y2-dy*8}"/>`;
+    g+=`<g class="zone" data-bond="${k}" tabindex="0" role="button" aria-label="${['','Single','Double','Triple'][b.o]} bond between ${A.s} and ${B.s}">${inner}</g>`;
+  });
+  // lone pairs
+  atoms.forEach((a,i)=>{
+    if(!a.placed)return;
+    a.lp.forEach(d=>{
+      const p=lpPos(a,d),dr=D&&D.kind==='lp'&&D.from==='grid'&&D.ai===i&&D.d===d?' dragging':'';
+      g+=`<g class="lp${dr}" data-lp="${i}" data-dir="${d}"><circle class="hit" cx="${p.x}" cy="${p.y}" r="12"/>`+
+        `<circle class="dot" cx="${p.x-p.px}" cy="${p.y-p.py}" r="3.7"/><circle class="dot" cx="${p.x+p.px}" cy="${p.y+p.py}" r="3.7"/></g>`;
+    });
+  });
+  svg.innerHTML=g;
+}
+
+function renderTray(){
+  const syms=[...new Set(cur.formula.replace(/<[^>]+>[^<]*<\/[^>]+>/g,' ').match(/[A-Z][a-z]?/g))];
+  cur.atoms.forEach(a=>{if(!syms.includes(a.s))syms.push(a.s)});
+  $('tray').innerHTML=syms.map(s=>`<button class="tile" data-s="${s}" aria-label="Drag a ${s} atom onto the workspace"><span class="z">${Z[s]}</span>${s}</button>`).join('');
+}
+
+function renderSide(){
+  const p=cur,total=totalValence(p),pl=placedE(),left=total-pl;
+  $('formula').innerHTML=p.formula;
+  $('pname').textContent=p.name[0].toUpperCase()+p.name.slice(1);
+  $('ptag').textContent=CATNAME[p.cat];
+  $('total').textContent=total;
+  const n={};p.atoms.forEach(a=>n[a.s]=(n[a.s]||0)+1);
+  let rows='';Object.keys(n).forEach(s=>{rows+=`<tr><td>${s} &nbsp;${n[s]} × ${VAL[s]}</td><td>${n[s]*VAL[s]}</td></tr>`});
+  if(p.charge<0)rows+=`<tr><td>Charge ${Math.abs(p.charge)>1?Math.abs(p.charge):''}− (add ${-p.charge})</td><td>+${-p.charge}</td></tr>`;
+  if(p.charge>0)rows+=`<tr><td>Charge ${p.charge>1?p.charge:''}+ (remove ${p.charge})</td><td>−${p.charge}</td></tr>`;
+  rows+=`<tr class="tot"><td>Total</td><td>${total}</td></tr>`;
+  $('breakdown').innerHTML=rows;
+  $('placed').textContent=pl;
+  $('barFill').style.width=Math.min(100,pl/total*100)+'%';
+  $('left').textContent=left>=0?`${left} e⁻`:`${-left} e⁻ over`;
+  $('statusNote').textContent=checked?'Results from your last check:':'Press Check to see which atoms meet their target.';
+  $('atomList').innerHTML=atoms.map((a,i)=>{
+    const e=atomE(i),t=TARGET(a.s),s=statusOf(i);
+    let pill='';
+    if(s==='tray')pill='<span class="pill tray">Not placed</span>';
+    else if(checked)pill=`<span class="pill ${s}">${s==='ok'?(t===8?'Octet ✓':`Full (${t}) ✓`):s==='under'?`✗ Needs ${t-e}`:`✗ ${e-t} too many`}</span>`;
+    return `<li data-i="${i}"><span class="sym">${LAB[i]}</span><span class="cnt"><b>${s==='tray'?'–':e}</b> / ${t} e⁻</span>${pill||'<span></span>'}</li>`;
+  }).join('')||'<li><span class="cnt" style="grid-column:1/-1">No atoms on the workspace yet.</span></li>';
+  $('solved').innerHTML=`Solved: <b>${[...solved].filter(id=>PROBLEMS.some(q=>q.id===id)).length}</b> of ${PROBLEMS.length}`;
+  $('tip').textContent=!atoms.length?'Drag atoms from the top onto the grid. Each tile can be used as many times as you need. Atoms that bond must sit side by side.'
+    :'Drag atoms, bonding pairs, and lone pairs from the top. Drop a second bonding pair on a bond to make it double. Drag anything off the workspace to remove it.';
+  if(in3D)$('tip').textContent='Drag the model to rotate it (or use the arrow keys). Lines are bonding pairs; bubbles are lone pairs.';
+  else if(lewisDone)$('tip').textContent='Correct! Press View 3D shape to see this molecule in 3D.';
+  $('view3d').disabled=!lewisDone;
+  $('view3d').title=lewisDone?'':'Build and check a correct Lewis structure first';
+}
+function renderAll(){LAB=labelsOf({atoms});render();renderTray();renderSide()}
+
+let toastT;
+function toast(msg){$('toast').textContent=msg;clearTimeout(toastT);if(msg)toastT=setTimeout(()=>$('toast').textContent='',3500)}
+function setFeedback(kind,html){const f=$('feedback');if(!kind){f.className='feedback';f.innerHTML='';return}f.className='feedback show '+kind;f.innerHTML=html}
+
+// ---------- drop spots ----------
+function bondSpots(){const out=[];atoms.forEach((A,i)=>{if(!A.placed)return;atoms.forEach((B,j)=>{if(j>i&&B.placed&&adj(A,B))out.push({a:i,b:j})})});return out}
+function lpSpots(){
+  const out=[];
+  atoms.forEach((a,i)=>{if(!a.placed)return;const bd=bondDirs(i);
+    DIR_ORDER.forEach(d=>{const src=drag&&drag.from==='grid'&&drag.ai===i&&drag.d===d;if(!bd.has(d)&&(!a.lp.has(d)||src))out.push({i,d})})});
+  return out;
+}
+function nearest(list,pt,posFn,maxd){let best=null,bd=maxd;list.forEach(s=>{const p=posFn(s),d=Math.hypot(p.x-pt.x,p.y-pt.y);if(d<bd){bd=d;best=s}});return best}
+function findTarget(kind,x,y){
+  if(kind==='atom')return cellAt(x,y);
+  const pt=svgPoint(x,y);if(!pt||!insideSvg(x,y))return null;
+  if(kind==='bond')return nearest(bondSpots(),pt,s=>({x:(X(atoms[s.a])+X(atoms[s.b]))/2,y:(Y(atoms[s.a])+Y(atoms[s.b]))/2}),CELL*0.42);
+  return nearest(lpSpots(),pt,s=>lpPos(atoms[s.i],s.d),30);
+}
+
+// ---------- dragging ----------
+function svgPoint(x,y){const m=svg.getScreenCTM();if(!m)return null;const p=svg.createSVGPoint();p.x=x;p.y=y;return p.matrixTransform(m.inverse())}
+function insideSvg(x,y){const r=svg.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom}
+function cellAt(x,y){
+  if(!insideSvg(x,y))return null;const p=svgPoint(x,y);if(!p)return null;
+  const c=Math.floor(p.x/CELL),r=Math.floor(p.y/CELL);
+  return (c>=0&&c<COLS&&r>=0&&r<ROWS)?{c,r}:null;
+}
+function beginDrag(e,info){if(e.button!==undefined&&e.button!==0)return;drag={...info,x0:e.clientX,y0:e.clientY,active:false,target:null,ghost:null}}
+$('tray').addEventListener('pointerdown',e=>{const t=e.target.closest('.tile');if(!t)return;beginDrag(e,{kind:'atom',s:t.dataset.s,from:'tray'})});
+document.querySelectorAll('[data-part]').forEach(t=>t.addEventListener('pointerdown',e=>beginDrag(e,{kind:t.dataset.part,from:'tray'})));
+svg.addEventListener('pointerdown',e=>{
+  const el=e.target.closest('[data-atom],[data-bond],[data-lp]');if(!el)return;
+  if(el.dataset.atom!==undefined)beginDrag(e,{kind:'atom',i:+el.dataset.atom,from:'grid'});
+  else if(el.dataset.bond!==undefined)beginDrag(e,{kind:'bond',k:+el.dataset.bond,from:'grid'});
+  else beginDrag(e,{kind:'lp',ai:+el.dataset.lp,d:el.dataset.dir,from:'grid'});
+});
+function ghostHTML(d){
+  if(d.kind==='atom'){const s=d.from==='tray'?d.s:atoms[d.i].s;return `<div class="tile ghost"><span class="z">${Z[s]}</span>${s}</div>`}
+  if(d.kind==='bond')return `<div class="tile elec bondtile ghost" style="width:70px;height:34px"><svg width="44" height="10"><line x1="3" y1="5" x2="41" y2="5" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></div>`;
+  return `<div class="tile elec ghost" style="width:44px;height:34px"><svg width="22" height="10"><circle cx="6" cy="5" r="3.7" fill="currentColor"/><circle cx="16" cy="5" r="3.7" fill="currentColor"/></svg></div>`;
+}
+window.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  if(drag.active&&e.buttons===0){endDrag(false);return}
+  if(!drag.active){
+    if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<6)return;
+    drag.active=true;
+    const w=document.createElement('div');w.innerHTML=ghostHTML(drag);drag.ghost=w.firstChild;document.body.appendChild(drag.ghost);
+    if(drag.kind!=='atom'&&!atoms.some(a=>a.placed))toast('Place some atoms on the grid first.');
+    render();
+  }
+  e.preventDefault();
+  drag.ghost.style.left=e.clientX+'px';drag.ghost.style.top=e.clientY+'px';
+  const t=findTarget(drag.kind,e.clientX,e.clientY);
+  if(JSON.stringify(t)!==JSON.stringify(drag.target)){drag.target=t;render()}
+},{passive:false});
+function endDrag(cancel){
+  if(!drag)return;const d=drag;drag=null;
+  if(!d.active)return;
+  d.ghost.remove();justDragged=true;setTimeout(()=>justDragged=false,0);
+  if(cancel){render();return}
+  if(d.kind==='atom')dropAtom(d);else dropElectrons(d);
+}
+window.addEventListener('pointerup',()=>endDrag(false));
+window.addEventListener('pointercancel',()=>endDrag(true));
+
+function dropAtom(d){
+  const cell=d.target;
+  if(d.from==='tray'){
+    if(!cell){render();return}
+    if(occupant(cell.c,cell.r)){toast('That square already has an atom.');render();return}
+    commit();atoms.push({s:d.s,placed:true,c:cell.c,r:cell.r,lp:new Set()});toast('');changed();return;
+  }
+  const a=atoms[d.i];
+  if(!cell){toTray(d.i);toast(`${a.s} atom removed.`);return}
+  const occ=occupant(cell.c,cell.r);
+  if(occ&&occ!==a){toast('That square already has an atom.');render();return}
+  if(a.c===cell.c&&a.r===cell.r){render();return}
+  commit();a.c=cell.c;a.r=cell.r;
+  const {broke,lost}=normalize();
+  toast(broke?`${broke} bond${broke>1?'s were':' was'} removed because the atoms are no longer side by side.`:lost?'A lone pair was removed to make room.':'');
+  changed();
+}
+function toTray(i){
+  commit();atoms.splice(i,1);hover=-1;
+  bonds=bonds.filter(b=>b.a!==i&&b.b!==i).map(b=>({...b,a:b.a>i?b.a-1:b.a,b:b.b>i?b.b-1:b.b}));
+  changed();
+}
+
+function tryAddBond(a,b){
+  const ex=findBond(a,b);
+  if(ex&&ex.o>=3)return 'A triple bond is the most two atoms can share.';
+  if(!ex)for(const i of [a,b]){if(atoms[i].lp.size>4-bondDirs(i).size-1)return `${plain(LAB[i])} has lone pairs on every open side. Move one first.`}
+  if(ex)ex.o++;else bonds.push({a,b,o:1});
+  return '';
+}
+function dropElectrons(d){
+  const t=d.target;
+  // dropped back on its own spot: nothing changes
+  if(d.from==='grid'&&t){
+    if(d.kind==='bond'){const b=bonds[d.k];if(b&&((b.a===t.a&&b.b===t.b)||(b.a===t.b&&b.b===t.a))){render();return}}
+    else if(t.i===d.ai&&t.d===d.d){render();return}
+  }
+  if(d.from==='tray'&&!t){toast(d.kind==='bond'?'Drop the bonding pair in the gap between two atoms that sit side by side.':'Drop the lone pair right next to an atom.');render();return}
+  const before=snap();
+  if(d.from==='grid'){
+    if(d.kind==='bond'){const b=bonds[d.k];b.o--;if(!b.o)bonds.splice(d.k,1)}
+    else atoms[d.ai].lp.delete(d.d);
+  }
+  let err='';
+  if(t){if(d.kind==='bond')err=tryAddBond(t.a,t.b);else atoms[t.i].lp.add(t.d)}
+  if(err){restore(before);toast(err);render();return}
+  hist.push(before);normalize();
+  toast(!t?(d.kind==='bond'?'Bonding pair removed.':'Lone pair removed.'):'');
+  changed();
+}
+
+// tray atom click (no drag) places it near the middle
+$('tray').addEventListener('click',e=>{
+  if(justDragged)return;const t=e.target.closest('.tile');if(!t)return;
+  let best=null,bd=1e9;
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){if(occupant(c,r))continue;const d=Math.hypot(c-2.5,(r-1)*1.1);if(d<bd){bd=d;best={c,r}}}
+  if(best)dropAtom({s:t.dataset.s,target:best,from:'tray'});
+});
+document.querySelectorAll('[data-part]').forEach(t=>t.addEventListener('click',()=>{if(!justDragged)toast(t.dataset.part==='bond'?'Drag the bonding pair into the gap between two neighboring atoms.':'Drag the lone pair next to an atom.')}));
+
+// right-click or Delete removes
+function removeEl(el){
+  if(!el)return;
+  if(el.dataset.bond!==undefined){const k=+el.dataset.bond;commit();bonds[k].o--;if(!bonds[k].o)bonds.splice(k,1);changed()}
+  else if(el.dataset.lp!==undefined){commit();atoms[+el.dataset.lp].lp.delete(el.dataset.dir);changed()}
+  else if(el.dataset.atom!==undefined)toTray(+el.dataset.atom);
+}
+svg.addEventListener('contextmenu',e=>{const el=e.target.closest('[data-bond],[data-lp],[data-atom]');if(el){e.preventDefault();removeEl(el)}});
+svg.addEventListener('keydown',e=>{if(e.key==='Backspace'||e.key==='Delete'){const el=e.target.closest('[data-bond],[data-atom]');if(el){e.preventDefault();removeEl(el)}}});
+
+$('atomList').addEventListener('mouseover',e=>{const li=e.target.closest('li');const i=li?+li.dataset.i:-1;if(i!==hover){hover=i;render()}});
+$('atomList').addEventListener('mouseleave',()=>{hover=-1;render()});
+
+
+function showAnswer(){
+  commit();
+  const L=cur.atoms,minC=Math.min(...L.map(a=>a.c)),minR=Math.min(...L.map(a=>a.r));
+  const w=Math.max(...L.map(a=>a.c))-minC,h=Math.max(...L.map(a=>a.r))-minR;
+  const oc=Math.floor((COLS-1-w)/2),or=Math.floor((ROWS-1-h)/2);
+  atoms.forEach((a,i)=>{a.placed=true;a.c=L[i].c-minC+oc;a.r=L[i].r-minR+or;a.lp=new Set()});
+  bonds=cur.bonds.map(([a,b,o])=>({a,b,o}));
+  atoms.forEach((a,i)=>{const bd=bondDirs(i);let need=(TARGET(a.s)-atomE(i))/2;
+    for(const d of DIR_ORDER){if(need<=0)break;if(!bd.has(d)){a.lp.add(d);need--}}});
+  checked=true;renderAll();
+  setFeedback('info','Here is the accepted structure. Press <b>Start over</b> to build it yourself, or pick a new problem.'+
+    (RESONANCE.has(cur.id)?' This one has <b>resonance</b>: the double bond could be drawn to any of the matching outer atoms.':''));
+}
+
+// ---------- checking ----------
+// Find a one-to-one match between the student's atoms and the answer key's atoms.
+function matches(useOrder){
+  const n=atoms.length,E=[...Array(n)].map(()=>Array(n).fill(0)),T=[...Array(n)].map(()=>Array(n).fill(0));
+  cur.bonds.forEach(([a,b,o])=>{E[a][b]=E[b][a]=o});
+  bonds.forEach(b=>{T[b.a][b.b]=T[b.b][b.a]=b.o});
+  const used=Array(n).fill(false),f=[];
+  const bt=i=>{if(i===n)return true;
+    for(let j=0;j<n;j++){if(used[j]||atoms[j].s!==cur.atoms[i].s)continue;
+      let ok=true;for(let k=0;k<i;k++){const e=E[i][k],t=T[j][f[k]];if(useOrder?e!==t:(e>0)!==(t>0)){ok=false;break}}
+      if(ok){used[j]=true;f[i]=j;if(bt(i+1))return true;used[j]=false}}
+    return false};
+  return bt(0);
+}
+function connected(){
+  const seen=new Set([0]),q=[0];
+  while(q.length){const i=q.pop();bonds.forEach(b=>{if(b.a===i||b.b===i){const o=other(b,i);if(!seen.has(o)){seen.add(o);q.push(o)}}})}
+  return seen.size===atoms.length;
+}
+function centralAtom(p){
+  const deg=p.atoms.map((a,i)=>p.bonds.filter(([x,y])=>x===i||y===i).length),mx=Math.max(...deg);
+  return mx>1&&deg.filter(d=>d===mx).length===1?p.atoms[deg.indexOf(mx)].s:null;
+}
+function skeletonText(p){
+  const m={};p.bonds.forEach(([a,b])=>{const k=[p.atoms[a].s,p.atoms[b].s].sort((x,y)=>(x==='H')-(y==='H')).join('–');m[k]=(m[k]||0)+1});
+  return Object.entries(m).map(([k,n])=>n>1?`${n} × ${k}`:k).join(', ');
+}
+
+function check(){
+  const p=cur,total=totalValence(p),pl=placedE();
+  checked=true;renderAll();
+  const wrong='<b>✗ Not quite.</b> ';
+  if(!atoms.length)return setFeedback('bad',wrong+'The workspace is empty. Drag atoms from the top to build the structure.');
+  const need={},have={};p.atoms.forEach(a=>need[a.s]=(need[a.s]||0)+1);atoms.forEach(a=>have[a.s]=(have[a.s]||0)+1);
+  const diff=Object.keys({...need,...have}).filter(s=>(need[s]||0)!==(have[s]||0));
+  if(diff.length){
+    const s=diff[0],n=need[s]||0,h=have[s]||0;
+    return setFeedback('bad',wrong+`${p.formula} has <b>${n}</b> ${s} atom${n===1?'':'s'}, but your structure has <b>${h}</b>. Check the subscripts in the formula.`);
+  }
+  if(!connected())return setFeedback('bad',wrong+'Not every atom is connected. Each atom needs at least one bonding pair joining it to the structure.');
+  const hBad=atoms.findIndex((a,i)=>a.s==='H'&&bonds.filter(b=>b.a===i||b.b===i).length>1);
+  if(hBad>=0)return setFeedback('bad',wrong+`${LAB[hBad]} is bonded to more than one atom. Hydrogen can only form one bond, so it always goes on the outside.`);
+  if(!matches(false)){const c=centralAtom(p);return setFeedback('bad',wrong+'The atoms are connected in the wrong pattern.'+(c?` Hint: <b>${c}</b> is the central atom.`:` The bonds should be: <b>${skeletonText(p)}</b>.`))}
+  if(pl!==total)return setFeedback('bad',wrong+`Your structure has <b>${pl}</b> electrons, but ${p.formula} has <b>${total}</b> valence electrons. ${pl<total?`Add ${total-pl} more.`:`Remove ${pl-total}.`}`);
+  const bad=atoms.map((a,i)=>i).filter(i=>statusOf(i)!=='ok');
+  if(bad.length){
+    const list=bad.map(i=>`${LAB[i]} has ${atomE(i)} (needs ${TARGET(atoms[i].s)})`).join('; ');
+    return setFeedback('bad',wrong+`The electron count is right, but not every atom meets its target: ${list}.`+(bad.some(i=>statusOf(i)==='under')?' Try turning a lone pair on a neighbor into a shared double or triple bond.':''));
+  }
+  if(matches(true)){
+    solved.add(p.id);try{localStorage.setItem('lewis-solved',JSON.stringify([...solved]))}catch(e){}
+    lewisDone=true;renderSide();
+    return setFeedback('ok',`<b>✓ Correct!</b> All ${total} valence electrons are placed and every atom meets its target. Press <b>View 3D shape</b> to see it in 3D.`+
+      (RESONANCE.has(p.id)?' This structure has <b>resonance</b>: the double bond could also be drawn to the other matching atom.':''));
+  }
+  setFeedback('bad',wrong+'Every atom meets its target, but chemists draw this one with the double or triple bonds in different places. Try spreading the multiple bonds out more evenly.');
+}
+$('checkBtn').onclick=check;
+
+const unusedHint=()=>{
+  const p=cur,total=totalValence(p),c=centralAtom(p);
+  const centralTip=c?`<b>${c}</b> goes in the middle; the other atoms surround it.`:'Hydrogen always goes on the outside.';
+  if(atoms.some(a=>!a.placed))return setFeedback('info',`<b>Hint:</b> Drag all ${atoms.length} atoms onto the grid. ${centralTip}`);
+  if(!connected()||!matches(false))return setFeedback('info',`<b>Hint:</b> Connect the atoms with single bonds first. The bonds should be: <b>${skeletonText(p)}</b>. ${centralTip}`);
+  const left=total-placedE();
+  if(left>0)return setFeedback('info',`<b>Hint:</b> You still have ${left} electrons to place. Give the outer atoms lone pairs first, then put any leftovers on the central atom.`);
+  if(left<0)return setFeedback('info',`<b>Hint:</b> You have placed ${-left} more electrons than the ${p.charge?'ion':'molecule'} has. Remove some.`);
+  setFeedback('info','<b>Hint:</b> All electrons are placed. If an atom is still short, move a lone pair from its neighbor into a double or triple bond between them. Then press Check.');
+};
+
+// ---------- 3D shape viewer ----------
+// Builds VSEPR geometry from the answer key: every atom's electron domains (bonded atoms + lone pairs)
+// point along ideal linear / trigonal planar / tetrahedral directions.
+let lewisDone=false,in3D=false,mol3=null,R=null,spin=true,raf=0,rot=null;
+const reduceMotion=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const CPK={H:'#eef1f3',C:'#555c64',N:'#3d6fd6',O:'#d8463b',F:'#8bcB5e',Cl:'#3daa55',Br:'#a33a2a',S:'#e2bf35',P:'#ea8a2c',Si:'#c8a57a',B:'#e7a0a0',Be:'#b7d36a'};
+const DARKTEXT=new Set(['H','F','S','Si','B','Be','Cl']);
+const cv=$('c3d'),g3=cv.getContext('2d');
+const vadd=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],vsub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],vmul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
+const vdot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],vcross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const vlen=a=>Math.hypot(a[0],a[1],a[2]),vnorm=a=>vmul(a,1/vlen(a));
+function ideal(k){
+  if(k<=1)return [[1,0,0]];
+  if(k===2)return [[1,0,0],[-1,0,0]];
+  if(k===3)return [[1,0,0],[-.5,Math.sqrt(3)/2,0],[-.5,-Math.sqrt(3)/2,0]];
+  const a=-1/3,r=Math.sqrt(8)/3;
+  return [[1,0,0],...[90,210,330].map(d=>{const f=d*Math.PI/180;return [a,r*Math.cos(f),r*Math.sin(f)]})];
+}
+function build3D(p){
+  const n=p.atoms.length,nb=p.atoms.map(()=>[]);
+  p.bonds.forEach(([a,b,o])=>{nb[a].push({j:b,o});nb[b].push({j:a,o})});
+  const lpN=i=>(TARGET(p.atoms[i].s)-nb[i].reduce((t,x)=>t+x.o*2,0))/2;
+  let root=0,best=-1;
+  p.atoms.forEach((a,i)=>{const s=nb[i].length*10+(a.s!=='H'?5:0)+lpN(i);if(s>best){best=s;root=i}});
+  const pos=Array(n),lps=[],seen=new Set([root]);
+  const place=(i,par,nrm)=>{
+    const kids=nb[i].filter(x=>x.j!==par),nl=lpN(i),loc=ideal(nb[i].length+nl);
+    let u,v,w;
+    if(par<0){if(nl){u=[0,1,0];v=[1,0,0]}else{u=[1,0,0];v=[0,1,0]}w=vcross(u,v)}
+    else{
+      u=vnorm(vsub(pos[par],pos[i]));
+      w=vsub(nrm,vmul(u,vdot(nrm,u)));
+      if(vlen(w)<1e-6)w=vcross(u,Math.abs(u[0])<.9?[1,0,0]:[0,1,0]);
+      w=vnorm(w);v=vcross(w,u);
+    }
+    const dirs=loc.map(l=>vadd(vadd(vmul(u,l[0]),vmul(v,l[1])),vmul(w,l[2])));
+    let k=par<0?0:1;const lpD=[],kidD=[];
+    if(par<0&&nl){for(let q=0;q<nl;q++)lpD.push(dirs[k++]);kids.forEach(()=>kidD.push(dirs[k++]))}
+    else{kids.forEach(()=>kidD.push(dirs[k++]));for(let q=0;q<nl;q++)lpD.push(dirs[k++])}
+    lpD.forEach(d=>lps.push({i,d}));
+    kids.forEach((x,q)=>{
+      if(seen.has(x.j))return;seen.add(x.j);
+      const L=(p.atoms[i].s==='H'||p.atoms[x.j].s==='H')?0.8:1.05;
+      pos[x.j]=vadd(pos[i],vmul(kidD[q],L));place(x.j,i,w);
+    });
+  };
+  pos[root]=[0,0,0];place(root,-1,null);
+  const c=vmul(pos.reduce((s,q)=>vadd(s,q),[0,0,0]),1/n);
+  for(let i=0;i<n;i++)pos[i]=vsub(pos[i],c);
+  return {pos,lps,bonds:p.bonds,atoms:p.atoms,outer:i=>n>2&&nb[i].length<=1};
+}
+const mm=(A,B)=>A.map(r=>[0,1,2].map(j=>r[0]*B[0][j]+r[1]*B[1][j]+r[2]*B[2][j]));
+const rx=t=>[[1,0,0],[0,Math.cos(t),-Math.sin(t)],[0,Math.sin(t),Math.cos(t)]];
+const ry=t=>[[Math.cos(t),0,Math.sin(t)],[0,1,0],[-Math.sin(t),0,Math.cos(t)]];
+const apply=(M,q)=>[M[0][0]*q[0]+M[0][1]*q[1]+M[0][2]*q[2],M[1][0]*q[0]+M[1][1]*q[1]+M[1][2]*q[2],M[2][0]*q[0]+M[2][1]*q[1]+M[2][2]*q[2]];
+function resetView(){R=mm(rx(0.35),ry(-0.6))}
+
+function draw3D(){
+  const W=cv.clientWidth,H=cv.clientHeight,dpr=window.devicePixelRatio||1;
+  if(!W||!H)return;
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  g3.setTransform(dpr,0,0,dpr,0,0);g3.clearRect(0,0,W,H);
+  const css=getComputedStyle(document.documentElement);
+  const ink=css.getPropertyValue('--bond').trim()||'#15222a',pair=css.getPropertyValue('--pair').trim()||'#a1306a';
+  const m=mol3,ext=Math.max(...m.pos.map(vlen))+1.05,S=Math.min(W,H)*0.44/ext,F=7;
+  const P=q=>{const r=apply(R,q),k=F/(F-r[2]);return {x:W/2+r[0]*S*k,y:H/2-r[1]*S*k,z:r[2],k}};
+  const A=m.pos.map(P),rad=i=>(m.atoms[i].s==='H'?0.21:0.3)*S*A[i].k;
+  const items=[];
+  m.bonds.forEach(([a,b,o])=>items.push({z:(A[a].z+A[b].z)/2,f:()=>{
+    const dx=A[b].x-A[a].x,dy=A[b].y-A[a].y,d=Math.hypot(dx,dy);if(d<1)return;
+    const ux=dx/d,uy=dy/d,ra=rad(a)*.8,rb=rad(b)*.8;if(ra+rb>=d)return;
+    g3.strokeStyle=ink;g3.lineWidth=3;g3.lineCap='round';
+    for(let j=0;j<o;j++){const off=(j-(o-1)/2)*7;g3.beginPath();
+      g3.moveTo(A[a].x+ux*ra-uy*off,A[a].y+uy*ra+ux*off);g3.lineTo(A[b].x-ux*rb-uy*off,A[b].y-uy*rb+ux*off);g3.stroke()}
+  }}));
+  m.atoms.forEach((at,i)=>items.push({z:A[i].z+0.001,f:()=>{
+    const p=A[i],r=rad(i),col=CPK[at.s]||'#8a96a0';
+    g3.beginPath();g3.arc(p.x,p.y,r,0,Math.PI*2);g3.fillStyle=col;g3.fill();
+    let gr=g3.createRadialGradient(p.x-r*.38,p.y-r*.42,r*.05,p.x-r*.2,p.y-r*.25,r*.95);
+    gr.addColorStop(0,'rgba(255,255,255,.75)');gr.addColorStop(.45,'rgba(255,255,255,.12)');gr.addColorStop(1,'rgba(255,255,255,0)');
+    g3.fillStyle=gr;g3.fill();
+    gr=g3.createRadialGradient(p.x,p.y,r*.55,p.x,p.y,r);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.32)');
+    g3.fillStyle=gr;g3.fill();
+    g3.fillStyle=DARKTEXT.has(at.s)?'#15222a':'#ffffff';
+    g3.font=`700 ${Math.max(11,r*0.85)}px "Atkinson Hyperlegible","Segoe UI",sans-serif`;g3.textAlign='center';g3.textBaseline='middle';
+    g3.fillText(at.s,p.x,p.y+1);
+  }}));
+  const showOuter=$('outerLp').checked;
+  m.lps.forEach(l=>{
+    if(!showOuter&&m.outer(l.i))return;
+    const base=m.pos[l.i],p0=P(vadd(base,vmul(l.d,0.3))),p1=P(vadd(base,vmul(l.d,1.02))),c=P(vadd(base,vmul(l.d,0.66)));
+    items.push({z:c.z,f:()=>{
+      const dx=p1.x-p0.x,dy=p1.y-p0.y,half=Math.hypot(dx,dy)/2,ang=Math.atan2(dy,dx),rw=0.25*S*c.k;
+      const mx=(p0.x+p1.x)/2,my=(p0.y+p1.y)/2;
+      g3.save();g3.translate(mx,my);g3.rotate(ang);
+      g3.beginPath();g3.ellipse(0,0,half+rw*.55,rw,0,0,Math.PI*2);
+      g3.globalAlpha=.26;g3.fillStyle=pair;g3.fill();
+      const hl=g3.createRadialGradient(-half*.3,-rw*.4,1,0,0,half+rw);hl.addColorStop(0,'rgba(255,255,255,.55)');hl.addColorStop(1,'rgba(255,255,255,0)');
+      g3.globalAlpha=1;g3.fillStyle=hl;g3.fill();
+      g3.globalAlpha=.8;g3.lineWidth=1.6;g3.strokeStyle=pair;g3.stroke();
+      g3.globalAlpha=1;g3.fillStyle=pair;
+      const e=Math.min(5,rw*.35),off=half*.15;
+      g3.beginPath();g3.arc(off,-e,2.8,0,Math.PI*2);g3.arc(off,e,2.8,0,Math.PI*2);g3.fill();
+      g3.restore();
+    }});
+  });
+  items.sort((a,b)=>a.z-b.z).forEach(it=>it.f());
+}
+function frame(){
+  if(!in3D)return;
+  if(spin&&!reduceMotion)R=mm(ry(0.006),R);
+  draw3D();raf=requestAnimationFrame(frame);
+}
+function show3D(){
+  if(!lewisDone)return;
+  mol3=build3D(cur);resetView();spin=true;in3D=true;
+  const h=$('paper2d').offsetHeight;if(h)$('paper3d').style.height=h+'px';
+  $('paper2d').hidden=true;$('paper3d').hidden=false;$('view3dLbl').textContent='Back to drawing';
+  renderSide();cancelAnimationFrame(raf);frame();
+}
+function show2D(){
+  in3D=false;cancelAnimationFrame(raf);
+  $('paper2d').hidden=false;$('paper3d').hidden=true;$('view3dLbl').textContent='View 3D shape';
+}
+$('view3d').onclick=()=>{if(in3D){show2D();renderSide()}else show3D()};
+$('resetView').onclick=()=>{resetView();spin=true;draw3D()};
+$('outerLp').onchange=()=>draw3D();
+cv.addEventListener('pointerdown',e=>{rot={x:e.clientX,y:e.clientY};spin=false;try{cv.setPointerCapture(e.pointerId)}catch(err){}});
+cv.addEventListener('pointermove',e=>{
+  if(!rot)return;const dx=e.clientX-rot.x,dy=e.clientY-rot.y;rot={x:e.clientX,y:e.clientY};
+  R=mm(mm(ry(dx*0.01),rx(dy*0.01)),R);
+});
+cv.addEventListener('pointerup',()=>rot=null);
+cv.addEventListener('pointercancel',()=>rot=null);
+cv.addEventListener('keydown',e=>{
+  const k={ArrowLeft:[0,-.15],ArrowRight:[0,.15],ArrowUp:[-.15,0],ArrowDown:[.15,0]}[e.key];if(!k)return;
+  e.preventDefault();spin=false;R=mm(mm(ry(k[1]),rx(k[0])),R);
+});
+
+// ---------- problem picking ----------
+const pool=()=>cat==='all'?PROBLEMS:PROBLEMS.filter(p=>p.cat===cat);
+function buildPick(){
+  const groups=cat==='all'?CATS.slice(1):CATS.filter(c=>c[0]===cat);
+  $('pick').innerHTML=groups.map(([k,n])=>`<optgroup label="${n}">`+
+    PROBLEMS.filter(p=>p.cat===k).map(p=>`<option value="${p.id}">${p.formula.replace(/<[^>]+>/g,'')} — ${p.name}</option>`).join('')+'</optgroup>').join('');
+  if(cur&&pool().includes(cur))$('pick').value=cur.id;
+}
+function buildChips(){$('chips').innerHTML=CATS.map(([k,n])=>`<button class="chip" data-cat="${k}" aria-pressed="${k===cat}">${n}</button>`).join('')}
+$('chips').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;cat=b.dataset.cat;buildChips();buildPick();if(!pool().includes(cur))randomProblem()});
+$('pick').onchange=e=>load(PROBLEMS.find(p=>p.id===e.target.value));
+function randomProblem(){
+  const pl=pool();let opts=pl.filter(p=>p!==cur&&!solved.has(p.id));
+  if(!opts.length)opts=pl.filter(p=>p!==cur);if(!opts.length)opts=pl;
+  load(opts[Math.floor(Math.random()*opts.length)]);
+}
+$('newBtn').onclick=randomProblem;
+
+buildChips();buildPick();
+load(PROBLEMS.find(p=>p.id==='h2o'));
+try{const send=()=>parent.postMessage({ldsHeight:document.body.getBoundingClientRect().height},'*');new ResizeObserver(send).observe(document.body);send()}catch(e){}
+})();
+</script>
+</template>
+
+<script>
+/* ---------- helpers ---------- */
+const f = s => s.replace(/\{([^}]+)\}/g,'<sup>$1</sup>').replace(/([A-Za-z\)])(\d+)/g,'$1<sub>$2</sub>');
+const SUBD='₀₁₂₃₄₅₆₇₈₉';
+const normF = v => v.replace(/[₀-₉]/g,c=>SUBD.indexOf(c)).replace(/\s+/g,'').replace(/[−–]/g,'-');
+function seeded(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
+function shuffle(arr,seed){const r=seeded(seed),a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- Lewis structure drawing ---------- */
+const DIRV={left:[-1,0],right:[1,0],top:[0,-1],bottom:[0,1]};
+function lewis(sp){
+  const L=58,n=sp.lig.length;
+  const def={1:['right'],2:['left','right'],3:['left','right','bottom'],4:['left','top','right','bottom']}[n]||[];
+  const dirs=sp.lig.map((g,i)=>g.d||def[i]);
+  const free=(n===1?['left','top','bottom','right']:['top','bottom','left','right']).filter(d=>!dirs.includes(d));
+  const atoms=[{s:sp.c,x:0,y:0}],bonds=[],pairs=[];
+  for(let i=0;i<(sp.clp||0);i++)pairs.push([0,0,free[i]]);
+  sp.lig.forEach((g,i)=>{const d=dirs[i],[dx,dy]=DIRV[d],x=dx*L,y=dy*L;atoms.push({s:g.s,x,y});bonds.push([0,0,x,y,g.o||1]);
+    const perp=dx?['top','bottom']:['left','right'];const ord=g.lp===1?[d]:g.lp===2?perp:[perp[0],d,perp[1]];
+    for(let k=0;k<(g.lp||0);k++)pairs.push([x,y,ord[k]]);});
+  let out='';
+  bonds.forEach(([x1,y1,x2,y2,o])=>{const len=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/len,uy=(y2-y1)/len,px=-uy,py=ux;
+    (o===1?[0]:o===2?[-3.5,3.5]:[-6,0,6]).forEach(k=>{out+=`<line x1="${x1+ux*14+px*k}" y1="${y1+uy*14+py*k}" x2="${x2-ux*14+px*k}" y2="${y2-uy*14+py*k}"/>`})});
+  pairs.forEach(([x,y,d])=>{const [dx,dy]=DIRV[d],cx=x+dx*17,cy=y+dy*17;
+    if(dx)out+=`<circle cx="${cx}" cy="${cy-4.5}" r="2.4"/><circle cx="${cx}" cy="${cy+4.5}" r="2.4"/>`;
+    else out+=`<circle cx="${cx-4.5}" cy="${cy}" r="2.4"/><circle cx="${cx+4.5}" cy="${cy}" r="2.4"/>`;});
+  atoms.forEach(a=>{out+=`<text x="${a.x}" y="${a.y}" text-anchor="middle" dominant-baseline="central">${a.s}</text>`});
+  let x0=Math.min(...atoms.map(a=>a.x))-28,x1=Math.max(...atoms.map(a=>a.x))+28,y0=Math.min(...atoms.map(a=>a.y))-28,y1=Math.max(...atoms.map(a=>a.y))+28;
+  if(sp.charge){out+=`<path d="M${x0+6} ${y0+2} h-6 v${y1-y0-4} h6"/><path d="M${x1-6} ${y0+2} h6 v${y1-y0-4} h-6"/><text class="chg" x="${x1+4}" y="${y0+8}">${sp.charge}</text>`;x0-=4;x1+=22;}
+  const w=x1-x0,h=y1-y0;
+  return `<svg class="lewis" viewBox="${x0} ${y0} ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${esc(sp.label||'Lewis structure')}">${out}</svg>`;
+}
+function elDots(sym,n){
+  const sides=['top','right','bottom','left'],cnt=[0,0,0,0];for(let i=0;i<n;i++)cnt[i%4]++;
+  let out=`<text x="0" y="0" text-anchor="middle" dominant-baseline="central">${sym}</text>`;
+  sides.forEach((d,i)=>{const [dx,dy]=DIRV[d],off=sym.length>1&&dx?24:17,cx=dx*off,cy=dy*17;
+    if(cnt[i]===1)out+=`<circle cx="${cx}" cy="${cy}" r="2.4"/>`;
+    if(cnt[i]===2)out+=dx?`<circle cx="${cx}" cy="${cy-4.5}" r="2.4"/><circle cx="${cx}" cy="${cy+4.5}" r="2.4"/>`:`<circle cx="${cx-4.5}" cy="${cy}" r="2.4"/><circle cx="${cx+4.5}" cy="${cy}" r="2.4"/>`;});
+  return `<svg class="lewis" viewBox="-34 -30 68 60" width="68" height="60" role="img" aria-label="Lewis dot diagram of ${sym} with ${n} valence electrons">${out}</svg>`;
+}
+const fig=(svg,cap)=>`<figure>${svg}${cap?`<figcaption>${cap}</figcaption>`:''}</figure>`;
+const vis=(...items)=>`<div class="visual">${items.join('')}</div>`;
+
+/* ---------- shared option lists ---------- */
+const BT=['Ionic','Covalent','Metallic'];
+const EN3=['Nonpolar covalent','Polar covalent','Ionic'];
+const GEO=['Linear','Bent','Trigonal planar','Trigonal pyramidal','Tetrahedral'];
+const CH=['1+','2+','3+','4+','3−','2−','1−'];
+const BO=['Single','Double','Triple'];
+const EG=['Linear','Trigonal planar','Tetrahedral'];
+const ANG=['180°','120°','109.5°','107°','104.5°'];
+/* three VSEPR fields for one molecule: underlying shape, actual shape, bond angle */
+function vs(label,eg,mg,ang,fb){fb=fb||{};return[
+  {k:'select',l:label+': underlying shape <span class="level-note">(electron geometry)</span>',opts:EG,a:eg,fb:Object.assign({},VSFB.eg,fb.eg)},
+  {k:'select',l:label+': actual shape <span class="level-note">(molecular geometry)</span>',opts:GEO,a:mg,fb:Object.assign({},VSFB.mg,fb.mg)},
+  {k:'select',l:label+': bond angle',opts:ANG,a:ang,fb:Object.assign({},VSFB.ang,fb.ang)}]}
+const VSFB={eg:{},mg:{},ang:{}};
+const H={s:'H'};
+
+/* ---------- structures used in feedback ---------- */
+const S={
+  NH3:lewis({c:'N',clp:1,lig:[{s:'H'},{s:'H'},{s:'H'}],label:'NH3: N with three single bonds to H and one lone pair'}),
+  NH3bad:lewis({c:'N',clp:0,lig:[{s:'H'},{s:'H'},{s:'H'}],label:'NH3 drawn with no lone pair on N'}),
+  CO2:lewis({c:'C',lig:[{s:'O',o:2,lp:2},{s:'O',o:2,lp:2}],label:'CO2: O=C=O with two lone pairs on each O'}),
+  CO2bad:lewis({c:'C',lig:[{s:'O',o:1,lp:3},{s:'O',o:1,lp:3}],label:'CO2 drawn with single bonds and three lone pairs on each O'}),
+  HCNa:lewis({c:'C',lig:[{s:'H'},{s:'N',o:3,lp:1}],label:'H single bond C triple bond N, one lone pair on N'}),
+  HCNb:lewis({c:'C',lig:[{s:'H'},{s:'N',o:2,lp:2}],label:'H single bond C double bond N, two lone pairs on N'}),
+  HCNc:lewis({c:'C',lig:[{s:'H',o:2},{s:'N',o:2,lp:2}],label:'H double bond C double bond N'}),
+  HCNd:lewis({c:'C',lig:[{s:'H'},{s:'N',o:3,lp:2}],label:'H single bond C triple bond N, two lone pairs on N'}),
+  Cl2:lewis({c:'Cl',clp:3,lig:[{s:'Cl',o:1,lp:3}],label:'Cl2 single bond'}),
+  O2:lewis({c:'O',clp:2,lig:[{s:'O',o:2,lp:2}],label:'O2 double bond'}),
+  N2:lewis({c:'N',clp:1,lig:[{s:'N',o:3,lp:1}],label:'N2 triple bond'}),
+  HF:lewis({c:'H',lig:[{s:'F',o:1,lp:3}],label:'HF single bond'}),
+  CH2O:lewis({c:'C',lig:[{s:'H',d:'left'},{s:'H',d:'right'},{s:'O',o:2,lp:2,d:'top'}],label:'Formaldehyde: C double bonded to O, single bonded to two H'}),
+  CN:lewis({c:'C',clp:1,lig:[{s:'N',o:3,lp:1}],charge:'−',label:'Cyanide ion: C triple bond N, one lone pair on each, 1− charge'}),
+  ZH3:lewis({c:'Z',clp:1,lig:[{s:'H'},{s:'H'},{s:'H'}],label:'ZH3 with one lone pair on Z'}),
+  ZCl3:lewis({c:'Z',clp:1,lig:[{s:'Cl',lp:3},{s:'Cl',lp:3},{s:'Cl',lp:3}],label:'ZCl3 with one lone pair on Z'})
+};
+
+/* ---------- question bank ---------- */
+const TARGETS=[
+{id:'41',num:'4.1',name:'Types of Bonds',
+ can:'I can explain why two elements form a specific type of bond, based on the properties of the elements and the differences between bond types.',
+ refresher:`<div class="datatable"><table><tr><th>Elements bonding</th><th>Bond type</th><th>What the valence electrons do</th></tr>
+  <tr><td>Metal + nonmetal</td><td><b>Ionic</b></td><td>Transferred from the metal to the nonmetal, making + and − ions</td></tr>
+  <tr><td>Nonmetal + nonmetal</td><td><b>Covalent</b></td><td>Shared in pairs between two atoms</td></tr>
+  <tr><td>Metal + metal</td><td><b>Metallic</b></td><td>Delocalized in a sea around positive metal ions</td></tr></table></div>
+ <p>Metals are to the left of the staircase line on the periodic table, and nonmetals are to the right. Hydrogen is a nonmetal even though it sits on the left.</p>`,
+ P:[
+  {tag:'Classify',prompt:`<p>Classify the bonding in each substance.</p>`,
+   fields:[
+    {k:'select',l:f('KCl'),opts:BT,a:'Ionic',fb:{Covalent:'Potassium is a metal. Metal + nonmetal usually means ionic.'}},
+    {k:'select',l:f('CH4'),opts:BT,a:'Covalent',fb:{Ionic:'Carbon and hydrogen are both nonmetals, so neither gives up electrons. They share.'}},
+    {k:'select',l:'Pure copper wire (Cu)',opts:BT,a:'Metallic'},
+    {k:'select',l:f('SO2'),opts:BT,a:'Covalent',fb:{Ionic:'Sulfur and oxygen are both nonmetals.'}},
+    {k:'select',l:f('CaBr2'),opts:BT,a:'Ionic'},
+    {k:'select',l:'Brass (an alloy of Cu and Zn)',opts:BT,a:'Metallic',fb:{Ionic:'Copper and zinc are both metals. Neither one pulls electrons away from the other.'}},
+    {k:'select',l:f('PCl3'),opts:BT,a:'Covalent'},
+    {k:'select',l:f('Li2O'),opts:BT,a:'Ionic'}],
+   hint:'Find each element on the periodic table. Is it a metal or a nonmetal? Then use: metal + nonmetal, nonmetal + nonmetal, or metal only.',
+   explain:'<p>Ionic: KCl, CaBr₂, Li₂O (metal + nonmetal). Covalent: CH₄, SO₂, PCl₃ (all nonmetals). Metallic: copper and brass (metals only, including mixtures of metals).</p>'},
+  {tag:'Concept',type:'mc',prompt:'<p>Which model best describes <b>metallic</b> bonding?</p>',
+   choices:[
+    {t:'Positive metal ions surrounded by a sea of delocalized valence electrons',ok:true,fb:'Right. The valence electrons are not owned by any one atom, so they move through the whole metal.'},
+    {t:'Positive and negative ions held in a lattice by their opposite charges',fb:'That describes ionic bonding. A pure metal has positive ions but no negative ions.'},
+    {t:'Pairs of electrons shared between two specific atoms',fb:'That describes a covalent bond, where shared electrons stay between two particular atoms.'},
+    {t:'Neutral atoms held together because their nuclei attract each other',fb:'Two nuclei are both positive, so they repel. Bonds come from electrons being attracted to nuclei.'}],
+   explain:'<p>Metal atoms have only a few valence electrons, and they hold them loosely. In a metal, those electrons spread out into a shared "sea" around the positive ions. That sea is why metals conduct electricity and bend instead of shattering.</p>'},
+  {tag:'Select all',type:'mc',multi:true,prompt:'<p>Select <b>every</b> statement that is true of ionic bonding.</p>',
+   choices:[
+    {t:'Valence electrons move from one atom to another',ok:true},
+    {t:'It produces cations and anions',ok:true},
+    {t:'The ions are held together by the attraction of opposite charges',ok:true},
+    {t:'Electrons are shared equally between two atoms',fb:'Sharing electrons is a covalent bond, which forms between two nonmetals.'},
+    {t:'It usually forms between two nonmetals',fb:'Two nonmetals share electrons (covalent). Ionic bonds usually form between a metal and a nonmetal.'},
+    {t:'Electrons flow freely through the whole solid',fb:'Free-flowing electrons are the metallic "sea." In an ionic solid the electrons are locked onto the ions.'}],
+   explain:'<p>In an ionic bond the metal loses electrons (becoming a cation) and the nonmetal gains them (becoming an anion). The opposite charges attract, building a crystal lattice.</p>'},
+  {tag:'Metal or nonmetal',prompt:'<p>The first step in predicting a bond is knowing what kind of element you have. Is each element a metal or a nonmetal?</p>',
+   fields:[
+    {k:'select',l:'Magnesium (Mg)',opts:['Metal','Nonmetal'],a:'Metal'},
+    {k:'select',l:'Chlorine (Cl)',opts:['Metal','Nonmetal'],a:'Nonmetal'},
+    {k:'select',l:'Hydrogen (H)',opts:['Metal','Nonmetal'],a:'Nonmetal',fb:{Metal:'Hydrogen sits above Group 1, but it is a nonmetal. It shares electrons with other nonmetals (H₂O, CH₄).'}},
+    {k:'select',l:'Zinc (Zn)',opts:['Metal','Nonmetal'],a:'Metal'},
+    {k:'select',l:'Sulfur (S)',opts:['Metal','Nonmetal'],a:'Nonmetal'},
+    {k:'select',l:'Potassium (K)',opts:['Metal','Nonmetal'],a:'Metal'}],
+   hint:'Find the staircase line on your periodic table. Metals are on the left, nonmetals on the right. Watch out for hydrogen.',
+   explain:'<p>Metals: Mg, Zn, K. Nonmetals: Cl, H, S. Hydrogen is the one exception to "left side means metal."</p>'},
+  {tag:'Predict',prompt:'<p>For each substance, name the kinds of elements involved, then predict the bond.</p>',
+   fields:[
+    {k:'select',l:f('MgCl2')+': elements involved',opts:['Metal + nonmetal','Nonmetal + nonmetal','Metal + metal'],a:'Metal + nonmetal'},
+    {k:'select',l:f('MgCl2')+': bond type',opts:BT,a:'Ionic'},
+    {k:'select',l:f('NH3')+': elements involved',opts:['Metal + nonmetal','Nonmetal + nonmetal','Metal + metal'],a:'Nonmetal + nonmetal'},
+    {k:'select',l:f('NH3')+': bond type',opts:BT,a:'Covalent'},
+    {k:'select',l:'Sterling silver (Ag + Cu): elements involved',opts:['Metal + nonmetal','Nonmetal + nonmetal','Metal + metal'],a:'Metal + metal'},
+    {k:'select',l:'Sterling silver (Ag + Cu): bond type',opts:BT,a:'Metallic'}],
+   hint:'Decide metal or nonmetal for each element first. The pair type tells you the bond.',
+   explain:'<p>MgCl₂: Mg is a metal and Cl is a nonmetal, so Mg transfers electrons to Cl (ionic). NH₃: N and H are both nonmetals, so they share (covalent). Sterling silver: two metals share a sea of electrons (metallic).</p>'},
+  {tag:'Lab data',prompt:'<p>Three unknown solids were tested in lab. Match each to its most likely bond type.</p>',
+   fields:[
+    {k:'select',l:'<b>Solid A:</b> melts at 801 °C, shatters when hit, conducts electricity only when melted or dissolved',opts:BT,a:'Ionic'},
+    {k:'select',l:'<b>Solid B:</b> melts at 44 °C, soft and waxy, never conducts electricity',opts:BT,a:'Covalent'},
+    {k:'select',l:'<b>Solid C:</b> shiny, bends without breaking, conducts electricity as a solid',opts:BT,a:'Metallic'}],
+   hint:'Which bond type has charged particles that can move only once the solid melts? Which has electrons that move even in the solid?',
+   explain:'<p>A is ionic: strong attractions between ions give a high melting point, and ions can carry current only once they are free to move. B is covalent: separate molecules with no charges to carry current. C is metallic: the electron sea conducts and lets layers of atoms slide.</p>'},
+  {tag:'Reasoning',type:'mc',prompt:'<p>Nitrogen and oxygen bond together. Why do they <b>share</b> electrons instead of transferring them?</p>',
+   choices:[
+    {t:'Both are nonmetals. Each one needs to gain electrons to reach an octet, so neither will give its electrons away.',ok:true,fb:'Yes. A transfer needs a metal that gives electrons up. Two nonmetals both want more electrons.'},
+    {t:'Nonmetals have no valence electrons to transfer',fb:'Nonmetals have plenty of valence electrons: N has 5 and O has 6.'},
+    {t:'Sharing only happens between atoms of the same element',fb:'Different atoms share all the time: H₂O, CO₂, and NH₃ are all covalent.'},
+    {t:'Oxygen is a metal, and metals always share electrons',fb:'Oxygen is a nonmetal. Also, metals give electrons away (ionic) or pool them (metallic).'}],
+   explain:'<p>Nonmetals have 4 to 7 valence electrons and are close to a full octet. When two nonmetals meet, each shares electrons so that both can count the shared pair toward 8.</p>'},
+  {tag:'Match',prompt:'<p>What do the valence electrons do in each type of bond?</p>',
+   fields:[
+    {k:'select',l:'Ionic',opts:['Transferred','Shared between two atoms','Delocalized in a sea'],a:'Transferred'},
+    {k:'select',l:'Covalent',opts:['Transferred','Shared between two atoms','Delocalized in a sea'],a:'Shared between two atoms'},
+    {k:'select',l:'Metallic',opts:['Transferred','Shared between two atoms','Delocalized in a sea'],a:'Delocalized in a sea'}],
+   explain:'<p>All three bond types involve valence electrons. What differs is where those electrons end up.</p>'}
+ ],
+ A:[
+  {tag:'Unfamiliar pairs',prompt:'<p>These pairs use elements you may not have seen in class. Use your periodic table to decide whether each element is a metal or a nonmetal, then predict the bond.</p>',
+   fields:[
+    {k:'select',l:'Rubidium (Rb) + sulfur (S)',opts:BT,a:'Ionic'},
+    {k:'select',l:'Iron (Fe) + nickel (Ni)',opts:BT,a:'Metallic',fb:{Ionic:'Iron and nickel are both metals. Neither one takes electrons from the other.'}},
+    {k:'select',l:'Selenium (Se) + bromine (Br)',opts:BT,a:'Covalent',fb:{Ionic:'Selenium and bromine are both nonmetals on the right side of the table.'}},
+    {k:'select',l:'Strontium (Sr) + iodine (I)',opts:BT,a:'Ionic'},
+    {k:'select',l:'Phosphorus (P) + chlorine (Cl)',opts:BT,a:'Covalent'},
+    {k:'select',l:'Gold (Au) + silver (Ag)',opts:BT,a:'Metallic'}],
+   hint:'Metals are on the left of the staircase line; nonmetals are on the right. Metal + nonmetal, nonmetal + nonmetal, or metal + metal?',
+   explain:'<p>Ionic: Rb + S and Sr + I (metal + nonmetal). Covalent: Se + Br and P + Cl (nonmetal + nonmetal). Metallic: Fe + Ni and Au + Ag (metal + metal). The rule works even for elements you haven’t studied.</p>'},
+  {tag:'Mystery elements',prompt:'<p><b>Element X</b> is a shiny solid that conducts electricity and has 1 valence electron. <b>Element Y</b> is a dull, nonconducting gas with 7 valence electrons.</p>',
+   fields:[
+    {k:'select',l:'(a) Bond type between X and Y',opts:BT,a:'Ionic'},
+    {k:'select',l:'(b) Which atom becomes the positive ion?',opts:['X','Y'],a:'X',fb:{Y:'Y is the nonmetal. Nonmetals gain electrons, so Y becomes the negative ion.'}},
+    {k:'select',l:'(c) Charge on the ion of Y',opts:['1+','1−','2−','7−'],a:'1−',fb:{'7−':'Y gains electrons only until it reaches 8. With 7 already, it needs just 1.'}},
+    {k:'formula',l:'(d) Formula of the compound',a:['XY'],fb:{'YX':'Write the positive ion (the metal) first.','XY7':'One X gives one electron and one Y needs one, so the ratio is 1:1.'}}],
+   hint:'Shiny and conducts electricity: metal or nonmetal? How many electrons does Y need to reach an octet?',
+   explain:'<p>X has metal properties and Y has nonmetal properties, so X transfers its 1 valence electron to Y. X becomes X⁺, Y becomes Y⁻, and one of each balances the charge: XY. (X behaves like an alkali metal and Y like a halogen.)</p>'},
+  {tag:'Misconception',type:'mc',prompt:'<p>A student says, "Metallic bonds are the same as ionic bonds because both contain positive ions." Which response is most accurate?</p>',
+   choices:[
+    {t:'Metals do contain positive ions, but they are held together by a sea of delocalized electrons, not by negative ions.',ok:true,fb:'Right. Same positive ions, very different glue.'},
+    {t:'The student is right. Metals are ionic compounds.',fb:'An ionic compound needs anions. A pure metal has no anions.'},
+    {t:'Metallic bonds have no ions at all, only neutral atoms.',fb:'Metal atoms release valence electrons into the sea, which leaves positive ions behind.'},
+    {t:'Ionic bonds have delocalized electrons too, which is why solid salt conducts electricity.',fb:'Solid salt does not conduct. Its electrons are held tightly on the ions.'}],
+   explain:'<p>This difference explains properties: the electron sea lets metals conduct as solids and bend, while ionic crystals are brittle and conduct only when melted or dissolved.</p>'},
+  {tag:'Explain data',type:'mc',prompt:'<p>Lithium fluoride (LiF) melts at 845 °C. Fluorine (F₂) melts at −220 °C. Which explanation fits the data best?</p>',
+   choices:[
+    {t:'LiF is a lattice of ions held by strong attractions in every direction. F₂ is made of separate molecules that attract each other only weakly.',ok:true,fb:'Yes. Melting LiF means pulling ions apart. Melting F₂ only means separating molecules, not breaking the F–F bond.'},
+    {t:'The F–F bond in F₂ is weak, so it breaks apart when F₂ melts.',fb:'Melting F₂ does not break the F–F bond. It only separates whole F₂ molecules, which attract each other weakly.'},
+    {t:'LiF has covalent bonds, which are always stronger than ionic bonds.',fb:'Li is a metal and F is a nonmetal, so LiF is ionic.'},
+    {t:'F₂ is held together by metallic bonds, which are weak.',fb:'Fluorine is a nonmetal, so F₂ has a covalent bond.'}],
+   explain:'<p>Ionic compounds have high melting points because every ion is attracted to many neighbors of opposite charge. Small covalent molecules melt easily because the forces between molecules are weak.</p>'},
+  {tag:'Choose the pair',prompt:'<p>From this list of pairs: <b>K & F</b>, <b>Mg & O</b>, <b>S & O</b>, <b>N & N</b>, <b>Cu & Zn</b></p>',
+   fields:[
+    {k:'select',l:'Which pair forms a <b>metallic</b> bond?',opts:['K & F','Mg & O','S & O','N & N','Cu & Zn'],a:'Cu & Zn'},
+    {k:'select',l:'Which pair shares electrons <b>equally</b>?',opts:['K & F','Mg & O','S & O','N & N','Cu & Zn'],a:'N & N',fb:{'S & O':'S and O do share electrons, but they are different atoms, so the sharing is not perfectly equal.'}},
+    {k:'select',l:'Which pair shares electrons between two <b>different</b> nonmetals?',opts:['K & F','Mg & O','S & O','N & N','Cu & Zn'],a:'S & O'},
+    {k:'select',l:'Which pair forms an ionic bond where the metal transfers <b>2</b> electrons?',opts:['K & F','Mg & O','S & O','N & N','Cu & Zn'],a:'Mg & O',fb:{'K & F':'K–F is ionic, but K has only 1 valence electron to give.'}}],
+   hint:'First sort each pair: metal + nonmetal, nonmetal + nonmetal, or metal + metal. Then count valence electrons for the ionic pairs.',
+   explain:'<p>Cu & Zn: two metals, metallic. N & N: identical atoms pull equally, so they share equally. S & O: two different nonmetals share. Mg & O: Mg (Group 2) gives 2 electrons to O (Group 16), which needs 2. K & F is ionic too, but only 1 electron moves.</p>'},
+  {tag:'Explain',type:'explain',prompt:'<p>Explain why sodium and chlorine form an <b>ionic</b> bond, but two chlorine atoms form a <b>covalent</b> bond. Use whether each element is a metal or a nonmetal, valence electrons, and what happens to the electrons in each case.</p>',
+   rubric:[
+    ['Identifies sodium as a metal',/\bmetal/i],
+    ['Identifies chlorine as a nonmetal (so Cl–Cl is two nonmetals)',/non-?metal/i],
+    ['Counts valence electrons (Na has 1, Cl has 7)',/(valence|\b1 electron|one electron|\b7\b|seven)/i],
+    ['Says Na transfers (loses) an electron to Cl',/(transfer|lose|loses|lost|give|gives|gain)/i],
+    ['Says the two Cl atoms share a pair of electrons',/shar/i],
+    ['Connects to an octet or full outer shell',/(octet|\b8\b|eight|full|stable)/i],
+    ['Mentions the ions or charges formed',/(\bions?\b|charge|cation|anion|Na\+|Cl-|Cl−)/i]],
+   model:'Sodium is a metal with 1 valence electron, and chlorine is a nonmetal with 7 valence electrons. Sodium can reach a stable octet by losing its 1 electron, and chlorine can reach an octet by gaining 1, so the electron transfers from Na to Cl. Na becomes Na⁺ and Cl becomes Cl⁻, and the opposite charges attract: an ionic bond. Two chlorine atoms are both nonmetals, and each one needs to gain 1 electron. Neither will give an electron away, so each shares one electron to make a shared pair. That pair gives both atoms an octet: a covalent bond.'}
+ ]},
+
+{id:'42',num:'4.2',name:'Covalent Molecules',
+ can:'I can draw a Lewis dot structure model of molecules that obey the octet rule and use my model to predict the number and type of bonds inside the molecule.',
+ refresher:`<ol>
+   <li>Add up the valence electrons of every atom. Add one for each negative charge; subtract one for each positive charge.</li>
+   <li>Put the atom that can make the most bonds in the center (never H). Connect each outer atom with a single bond.</li>
+   <li>Give outer atoms lone pairs until each has 8 electrons (H only needs 2).</li>
+   <li>Place any leftover electrons on the central atom.</li>
+   <li>If the central atom has fewer than 8, turn a lone pair from an outer atom into a double or triple bond.</li>
+   <li>Count the bonds and lone pairs on the central atom to name the shape.</li></ol>`,
+ P:[
+  {tag:'Count',prompt:'<p>How many valence electrons does one atom of each element have?</p>',
+   fields:[
+    {k:'number',l:'Carbon (C)',a:4},{k:'number',l:'Nitrogen (N)',a:5},{k:'number',l:'Sulfur (S)',a:6,fb:{'16':'16 is the atomic number. Valence electrons are only the outer-shell electrons: sulfur is in Group 16, so it has 6.'}},
+    {k:'number',l:'Chlorine (Cl)',a:7},{k:'number',l:'Silicon (Si)',a:4},{k:'number',l:'Hydrogen (H)',a:1}],
+   hint:'For main-group elements, valence electrons = the last digit of the group number (Group 1 → 1, Group 16 → 6).',
+   explain:'<p>The dot diagrams show the same counts:</p>'+vis(fig(elDots('C',4)),fig(elDots('N',5)),fig(elDots('S',6)),fig(elDots('Cl',7)),fig(elDots('Si',4)),fig(elDots('H',1)))},
+  {tag:'Count',prompt:'<p>Find the <b>total</b> number of valence electrons available for each Lewis structure.</p>',
+   fields:[
+    {k:'number',l:f('CO2'),a:16,fb:{'10':'Count every atom: 4 + 6 + 6, not 4 + 6.'}},
+    {k:'number',l:f('PCl3'),a:26,fb:{'12':'There are three Cl atoms: 5 + 3 × 7.'}},
+    {k:'number',l:f('OH{−}')+' (hydroxide ion)',a:8,fb:{'7':'The 1− charge means one extra electron: 6 + 1 + 1.'}},
+    {k:'number',l:f('NH4{+}')+' (ammonium ion)',a:8,fb:{'9':'The 1+ charge means one electron was removed: 5 + 4 − 1.','10':'A positive charge means subtract one electron, not add.'}}],
+   hint:'Multiply by the number of each atom. For ions, negative charge adds electrons and positive charge removes them.',
+   explain:'<p>CO₂: 4 + 2(6) = 16. PCl₃: 5 + 3(7) = 26. OH⁻: 6 + 1 + 1 = 8. NH₄⁺: 5 + 4(1) − 1 = 8.</p>'},
+  {tag:'Build',prompt:'<p>Build the Lewis structure for ammonia, '+f('NH3')+', one step at a time.</p>',
+   fields:[
+    {k:'number',l:'Total valence electrons',a:8},
+    {k:'number',l:'Number of bonds to the N atom',a:3},
+    {k:'number',l:'Lone pairs on the N atom',a:1,fb:{'0':'With 3 bonds N has only 6 electrons. The 2 leftover electrons go on N as a lone pair.'}},
+    {k:'select',l:'Molecular geometry',opts:GEO,a:'Trigonal pyramidal',fb:{'Trigonal planar':'The lone pair on N pushes the three H atoms down, so the shape is a pyramid, not flat.','Tetrahedral':'Tetrahedral needs 4 atoms around the center. Here one of the 4 regions is a lone pair.'}}],
+   hint:'8 electrons total. Three N–H bonds use 6. Where do the last 2 go?',
+   explain:vis(fig(S.NH3,'NH₃'))+'<p>Three bonds plus one lone pair gives N an octet. The lone pair takes up space, so the molecule is trigonal pyramidal.</p>'},
+  {tag:'Spot the error',type:'mc',prompt:'<p>A student drew this structure for ammonia, '+f('NH3')+'. What is wrong with it?</p>'+vis(fig(S.NH3bad,'Student drawing')),
+   choices:[
+    {t:'Nitrogen has only 6 electrons around it. It needs a lone pair to complete its octet.',ok:true,fb:'Right. 3 bonds × 2 electrons = 6. The missing lone pair brings N to 8.'},
+    {t:'Each hydrogen needs lone pairs to reach 8 electrons.',fb:'Hydrogen is full with 2 electrons, which one bond gives it.'},
+    {t:'Nitrogen should form double bonds with the hydrogen atoms.',fb:'Hydrogen can form only one bond.'},
+    {t:'Nothing is wrong. Every atom is bonded.',fb:'Count the electrons around N: only 6.'}],
+   explain:vis(fig(S.NH3,'Correct NH₃'))+'<p>The drawing uses only 6 of the 8 available electrons. Always check that your structure uses exactly the total you counted.</p>'},
+  {tag:'Spot the error',type:'mc',prompt:'<p>In this drawing of '+f('CO2')+', each oxygen has an octet. Why is it still wrong?</p>'+vis(fig(S.CO2bad,'Student drawing')),
+   choices:[
+    {t:'It uses 20 electrons, but CO₂ has only 16, and carbon has only 4 electrons around it.',ok:true,fb:'Yes. Moving one lone pair from each O into a second bond fixes both problems.'},
+    {t:'Oxygen can never have three lone pairs.',fb:'Oxygen can have three lone pairs (as in OH⁻). The real issue is the electron count and carbon’s octet.'},
+    {t:'Carbon should have lone pairs instead of bonds.',fb:'Carbon has 4 valence electrons and makes 4 bonds. It has no lone pairs in CO₂.'},
+    {t:'The molecule should be bent, not straight.',fb:'Carbon has no lone pairs here, so CO₂ is linear. Shape is not the error in this drawing.'}],
+   explain:vis(fig(S.CO2,'Correct CO₂'))+'<p>Two double bonds: 4 bonding pairs + 4 lone pairs = 16 electrons, and every atom has 8.</p>'},
+  {tag:'Geometry',prompt:'<p>Name the molecular geometry from what surrounds the central atom.</p>',
+   fields:[
+    {k:'select',l:'4 bonded atoms, 0 lone pairs',opts:GEO,a:'Tetrahedral'},
+    {k:'select',l:'3 bonded atoms, 1 lone pair',opts:GEO,a:'Trigonal pyramidal'},
+    {k:'select',l:'2 bonded atoms, 2 lone pairs',opts:GEO,a:'Bent',fb:{'Linear':'Two lone pairs push the bonds down, so the molecule bends.'}},
+    {k:'select',l:'2 bonded atoms (both double bonds), 0 lone pairs',opts:GEO,a:'Linear',fb:{'Bent':'A double bond counts as one region. Two regions and no lone pairs point opposite each other: linear.'}},
+    {k:'select',l:'3 bonded atoms, 0 lone pairs',opts:GEO,a:'Trigonal planar'}],
+   hint:'Electron regions spread out as far apart as possible. Lone pairs count as regions but are not part of the shape name.',
+   explain:'<div class="datatable"><table><tr><th>Bonded atoms</th><th>Lone pairs</th><th>Shape</th><th>Example</th></tr><tr><td>2</td><td>0</td><td>Linear</td><td>CO₂</td></tr><tr><td>3</td><td>0</td><td>Trigonal planar</td><td>CH₂O</td></tr><tr><td>4</td><td>0</td><td>Tetrahedral</td><td>CH₄</td></tr><tr><td>3</td><td>1</td><td>Trigonal pyramidal</td><td>NH₃</td></tr><tr><td>2</td><td>2</td><td>Bent</td><td>H₂O</td></tr></table></div>'},
+  {tag:'Pick the model',type:'mc',pics:true,prompt:'<p>Which is the correct Lewis structure for hydrogen cyanide, '+f('HCN')+'? (10 valence electrons)</p>',
+   choices:[
+    {t:S.HCNa,ok:true,fb:'Correct. H has 2 electrons, C has 8 (2 + 6), N has 8 (6 + 2), and the total is 10.'},
+    {t:S.HCNb,fb:'Count around carbon: one single bond + one double bond = 6 electrons. Carbon needs 8.'},
+    {t:S.HCNc,fb:'Hydrogen can form only one bond.'},
+    {t:S.HCNd,fb:'Nitrogen has 6 bonding electrons + 4 lone-pair electrons = 10, and the drawing uses 12 electrons in total. HCN has 10.'}],
+   explain:'<p>The triple bond lets both C and N reach 8 electrons with only 10 electrons available. HCN is linear because carbon has two bonded atoms and no lone pairs.</p>'},
+  {tag:'Bonds',prompt:'<p>Which type of bond holds each diatomic molecule together?</p>',
+   fields:[
+    {k:'select',l:f('Cl2'),opts:BO,a:'Single'},{k:'select',l:f('O2'),opts:BO,a:'Double'},
+    {k:'select',l:f('N2'),opts:BO,a:'Triple'},{k:'select',l:'HF',opts:BO,a:'Single'}],
+   hint:'How many electrons does each atom need to reach an octet (or 2 for H)? Each shared pair gives one more.',
+   explain:vis(fig(S.Cl2,'Cl₂'),fig(S.O2,'O₂'),fig(S.N2,'N₂'),fig(S.HF,'HF'))+'<p>Cl needs 1 electron → 1 bond. O needs 2 → 2 bonds. N needs 3 → 3 bonds. H needs 1 → 1 bond.</p>'},
+  {tag:'Pick the model',type:'mc',pics:true,prompt:'<p>Which is the correct Lewis structure for water, '+f('H2O')+'? (8 valence electrons)</p>',
+   choices:[
+    {t:lewis({c:'O',clp:2,lig:[H,H],label:'H–O–H with two lone pairs on O'}),ok:true,fb:'Correct. O has 2 bonds + 2 lone pairs = 8 electrons, each H has 2, and the total is 8.'},
+    {t:lewis({c:'O',clp:1,lig:[H,H],label:'H–O–H with one lone pair on O'}),fb:'This uses only 6 electrons, and O has just 6 around it. Water has 8 valence electrons, so O needs a second lone pair.'},
+    {t:lewis({c:'O',lig:[{s:'H',o:2},{s:'H',o:2}],label:'H=O=H with double bonds'}),fb:'Hydrogen can form only one bond.'},
+    {t:lewis({c:'H',lig:[H,{s:'O',lp:3}],label:'H–H–O chain'}),fb:'Hydrogen can never be the central atom, because it can form only one bond. Here the middle H has two.'}],
+   explain:'<p>Oxygen goes in the center because it can make 2 bonds. Two bonds use 4 electrons and the other 4 sit on oxygen as 2 lone pairs.</p>'},
+  {tag:'Pick the model',type:'mc',pics:true,prompt:'<p>Which is the correct Lewis structure for the ammonium ion, '+f('NH4{+}')+'?</p>',
+   choices:[
+    {t:lewis({c:'N',lig:[H,H,H,H],charge:'+',label:'NH4+ in brackets with + charge, four single bonds'}),ok:true,fb:'Correct. 5 + 4 − 1 = 8 electrons, all in four N–H bonds, with brackets and the + charge.'},
+    {t:lewis({c:'N',lig:[H,H,H,H],label:'NH4 with no brackets or charge'}),fb:'The bonds are right, but this is an ion. Show it in brackets with its charge.'},
+    {t:lewis({c:'N',lig:[H,H,H,H],charge:'−',label:'NH4 in brackets with − charge'}),fb:'N + 4 H would have 9 valence electrons, and the structure has only 8. Losing an electron makes the charge positive, not negative.'},
+    {t:lewis({c:'N',clp:1,lig:[H,H,H],charge:'+',label:'NH3 with lone pair in brackets with + charge'}),fb:'This shows only 3 hydrogen atoms. Ammonium has 4.'}],
+   explain:'<p>Total = 5 (N) + 4 (H) − 1 (for the + charge) = 8 electrons. Four bonds use all 8, so N has no lone pair. Polyatomic ions always get brackets and a charge.</p>'},
+  {tag:'Pick the model',type:'mc',pics:true,prompt:'<p>Which is the correct Lewis structure for the hydroxide ion, '+f('OH{−}')+'?</p>',
+   choices:[
+    {t:lewis({c:'O',clp:3,lig:[H],charge:'−',label:'O–H with three lone pairs on O, brackets, − charge'}),ok:true,fb:'Correct. 6 + 1 + 1 = 8 electrons: one bond and three lone pairs on O.'},
+    {t:lewis({c:'O',clp:2,lig:[H],charge:'−',label:'O–H with two lone pairs on O, brackets, − charge'}),fb:'This uses only 6 electrons, and O has just 6. The extra electron from the − charge completes another lone pair.'},
+    {t:lewis({c:'O',clp:3,lig:[H],label:'O–H with three lone pairs, no charge'}),fb:'The electrons are right, but the ion needs brackets and its − charge.'},
+    {t:lewis({c:'O',clp:3,lig:[{s:'H',lp:1}],charge:'−',label:'O–H with lone pair on H'}),fb:'Hydrogen is full with 2 electrons from its one bond. It never gets a lone pair.'}],
+   explain:'<p>The − charge means one extra electron: 6 (O) + 1 (H) + 1 = 8.</p>'},
+  {tag:'VSEPR',prompt:'<p>Lewis structures are flat drawings. Use the electron regions around the central atom to find each molecule’s real 3-D shape and bond angle.</p>'+vis(fig(lewis({c:'C',lig:[H,H,H,H],label:'CH4'}),'CH₄'),fig(S.NH3,'NH₃'),fig(lewis({c:'O',clp:2,lig:[H,H],label:'H2O'}),'H₂O'))+'<p class="level-note">Underlying shape counts every region (bonds and lone pairs). Actual shape counts only the atoms.</p>',
+   fields:[
+    ...vs(f('CH4'),'Tetrahedral','Tetrahedral','109.5°'),
+    ...vs(f('NH3'),'Tetrahedral','Trigonal pyramidal','107°',{eg:{'Trigonal planar':'Count the lone pair as a region: 3 bonds + 1 lone pair = 4 regions, so the underlying shape is tetrahedral.'},ang:{'109.5°':'The lone pair pushes harder than a bond, squeezing the H–N–H angle a little below 109.5°.'}}),
+    ...vs(f('H2O'),'Tetrahedral','Bent','104.5°',{eg:{'Linear':'The drawing looks straight, but O has 4 regions (2 bonds + 2 lone pairs), so the underlying shape is tetrahedral.'},mg:{'Tetrahedral':'Tetrahedral is the underlying shape. The actual shape only shows the 3 atoms, which make a bent shape.','Linear':'The 2 lone pairs push the H atoms down, so water is bent, not linear.'},ang:{'109.5°':'Two lone pairs squeeze the angle even more than one does, down to about 104.5°.','107°':'107° is for one lone pair (like NH₃). Water has two lone pairs, which squeeze it further.'}})],
+   hint:'All three have 4 regions around the central atom. Then ask: how many of those regions are lone pairs?',
+   explain:'<div class="datatable"><table><tr><th>Molecule</th><th>Bonds + lone pairs</th><th>Underlying</th><th>Actual</th><th>Angle</th></tr><tr><td>CH₄</td><td>4 + 0</td><td>Tetrahedral</td><td>Tetrahedral</td><td>109.5°</td></tr><tr><td>NH₃</td><td>3 + 1</td><td>Tetrahedral</td><td>Trigonal pyramidal</td><td>107°</td></tr><tr><td>H₂O</td><td>2 + 2</td><td>Tetrahedral</td><td>Bent</td><td>104.5°</td></tr></table></div><p>Lone pairs repel more strongly than bonds, so each lone pair squeezes the bond angle a little smaller.</p>'},
+  {tag:'VSEPR',prompt:'<p>Find the underlying shape, actual shape, and bond angle for each molecule. A double or triple bond counts as <b>one</b> region.</p>'+vis(fig(S.CO2,'CO₂'),fig(S.CH2O,'CH₂O'),fig(S.HCNa,'HCN')),
+   fields:[
+    ...vs(f('CO2'),'Linear','Linear','180°',{eg:{'Tetrahedral':'Count regions, not bonds: two double bonds are 2 regions, so CO₂ is linear.'}}),
+    ...vs(f('CH2O'),'Trigonal planar','Trigonal planar','120°',{eg:{'Tetrahedral':'C has 3 regions (2 single bonds and 1 double bond), not 4.'},ang:{'109.5°':'109.5° goes with 4 regions. Three regions spread out flat at 120°.'}}),
+    ...vs('HCN','Linear','Linear','180°')],
+   hint:'Count the atoms and lone pairs around carbon. Each bond counts once, whether it is single, double, or triple.',
+   explain:'<p>CO₂ and HCN each have 2 regions on carbon (no lone pairs): linear, 180°. CH₂O has 3 regions on carbon: trigonal planar, 120°. With no lone pairs on the central atom, the underlying and actual shapes are the same.</p>'}
+ ],
+ A:[
+  {tag:'Bond math',prompt:'<p>Plan formaldehyde, '+f('CH2O')+' (C is the central atom), with the bonding formula.</p><p><b>Needed (N)</b> = 8 for each atom, except 2 for each H. <b>Available (A)</b> = total valence electrons. <b>Bonds</b> = (N − A) ÷ 2.</p>',
+   fields:[
+    {k:'number',l:'Electrons needed, N',a:20,fb:{'24':'Hydrogen only needs 2, not 8.'}},
+    {k:'number',l:'Electrons available, A',a:12},
+    {k:'number',l:'Number of bonds in the molecule',a:4},
+    {k:'select',l:'The carbon–oxygen bond is a…',opts:BO,a:'Double'},
+    {k:'select',l:'Molecular geometry',opts:GEO,a:'Trigonal planar'}],
+   hint:'N = 8 (C) + 8 (O) + 2 + 2 (H). A = 4 + 6 + 1 + 1. Two of the 4 bonds go to H atoms. Where do the other two go?',
+   explain:vis(fig(S.CH2O,'CH₂O'))+'<p>N = 20, A = 12, bonds = 4. Each H uses one bond, so the remaining 2 bonds join C and O as a double bond. The other 4 electrons are two lone pairs on O. Carbon has 3 bonded atoms and no lone pairs: trigonal planar.</p>'},
+  {tag:'Unknown element',prompt:'<p>Element <b>Z</b> bonds with hydrogen to make '+f('ZH3')+'. In its Lewis structure, Z has three single bonds and one lone pair.</p>'+vis(fig(S.ZH3,'ZH₃')),
+   fields:[
+    {k:'number',l:'(a) Valence electrons in one Z atom',a:5,fb:{'3':'Count the lone pair too: 3 electrons in bonds from Z + 2 in the lone pair = 5.','8':'8 is the total Z ends up with. Only 3 bond electrons + 2 lone-pair electrons came from Z itself.'}},
+    {k:'select',l:'(b) Group of Z',opts:['Group 13','Group 14','Group 15','Group 16'],a:'Group 15'},
+    {k:'formula',l:'(c) Formula when Z bonds with chlorine',a:['ZCl3'],fb:{'ZCl':'Z still needs 3 more electrons, and each Cl can share only 1.','ZCl5':'Following the octet rule, Z makes 3 bonds no matter which single-bonding partner it has.'}},
+    {k:'select',l:'(d) Geometry of the Z + chlorine molecule',opts:GEO,a:'Trigonal pyramidal'}],
+   hint:'Z needs 3 more electrons to reach 8. Chlorine, like hydrogen, forms 1 bond.',
+   explain:vis(fig(S.ZCl3,'ZCl₃'))+'<p>Z has 5 valence electrons (like N or P), so it needs 3 bonds. Chlorine forms one bond each, giving ZCl₃ with a lone pair on Z, the same trigonal pyramidal shape as ZH₃.</p>'},
+  {tag:'Polyatomic ion',prompt:'<p>Build the Lewis structure of the cyanide ion, '+f('CN{−}')+'.</p>',
+   fields:[
+    {k:'number',l:'Total valence electrons',a:10,fb:{'9':'Add one electron for the 1− charge.'}},
+    {k:'select',l:'Bond between C and N',opts:BO,a:'Triple'},
+    {k:'number',l:'Lone pairs on C',a:1},
+    {k:'number',l:'Lone pairs on N',a:1}],
+   hint:'4 + 5 + 1 = 10 electrons for two atoms that each need 8. How many must they share?',
+   explain:vis(fig(S.CN,'CN⁻'))+'<p>Both atoms need 8 and only 10 electrons exist, so they share 6 (a triple bond). The 4 left become one lone pair on each atom. Brackets and the charge show it is an ion.</p>'},
+  {tag:'Predict',prompt:'<p>Predict the geometry of each molecule without a drawing. Think through the Lewis structure in your head.</p>',
+   fields:[
+    {k:'select',l:f('SiH4'),opts:GEO,a:'Tetrahedral'},
+    {k:'select',l:f('PF3'),opts:GEO,a:'Trigonal pyramidal',fb:{'Trigonal planar':'P has 5 valence electrons. After 3 bonds it keeps a lone pair.'}},
+    {k:'select',l:f('OF2'),opts:GEO,a:'Bent',fb:{'Linear':'O keeps 2 lone pairs after making 2 bonds, so the molecule bends.'}},
+    {k:'select',l:f('CS2'),opts:GEO,a:'Linear',fb:{'Bent':'Like CO₂, carbon makes two double bonds with no lone pairs left.'}}],
+   hint:'Match each central atom to a model you know: Si acts like C, P like N, O like O in water, S like O.',
+   explain:'<p>SiH₄ looks like CH₄; PF₃ like NH₃; OF₂ like H₂O; CS₂ like CO₂. Atoms in the same group make the same number of bonds.</p>'},
+  {tag:'Octet limits',type:'mc',prompt:'<p>Which molecule <b>cannot</b> be drawn with every atom obeying the octet rule?</p>',
+   choices:[
+    {t:'NO (nitrogen monoxide)',ok:true,fb:'Right. 5 + 6 = 11 electrons. With an odd number, one electron has no partner, so some atom ends up with 7.'},
+    {t:f('CCl4'),fb:'4 + 4(7) = 32 electrons. Four single bonds give every atom 8.'},
+    {t:f('N2'),fb:'A triple bond gives both N atoms 8 electrons.'},
+    {t:f('H2O2')+' (hydrogen peroxide)',fb:'H–O–O–H with two lone pairs on each O works: 14 electrons, every O has 8.'}],
+   explain:'<p>A quick test: if the total number of valence electrons is odd, at least one atom must break the octet rule.</p>'},
+  {tag:'Pick the model',type:'mc',pics:true,prompt:'<p>Which is the correct Lewis structure for phosphorus trichloride, '+f('PCl3')+'? Count the valence electrons first.</p>',
+   choices:[
+    {t:S.ZCl3.replace(/>Z</,'>P<').replace('ZCl3','PCl3'),ok:true,fb:'Correct. 5 + 3(7) = 26 electrons, and every atom has 8.'},
+    {t:lewis({c:'P',lig:[{s:'Cl',lp:3},{s:'Cl',lp:3},{s:'Cl',lp:3}],label:'PCl3 with no lone pair on P'}),fb:'This uses 24 electrons, and P has only 6 around it. The last 2 electrons belong on P as a lone pair.'},
+    {t:lewis({c:'P',clp:1,lig:[{s:'Cl',o:2,lp:2},{s:'Cl',lp:3},{s:'Cl',lp:3}],label:'PCl3 with one P=Cl double bond'}),fb:'Count around P: 4 bonding pairs + 1 lone pair = 10 electrons. That breaks the octet rule, and the structure uses 26 electrons in the wrong places.'},
+    {t:lewis({c:'P',clp:1,lig:[{s:'Cl',lp:2},{s:'Cl',lp:2},{s:'Cl',lp:2}],label:'PCl3 with two lone pairs on each Cl'}),fb:'Each Cl has only 6 electrons here, and the total is 20. Chlorine needs 3 lone pairs.'}],
+   explain:'<p>26 electrons: 3 bonds (6) + 3 lone pairs on each Cl (18) + 1 lone pair on P (2). Phosphorus is in the same group as nitrogen, so PCl₃ looks just like NH₃ with Cl in place of H.</p>'},
+  {tag:'Pick the model',type:'mc',pics:true,prompt:'<p>Which is the correct Lewis structure for the phosphate ion, '+f('PO4{3−}')+'? (Follow the octet rule.)</p>',
+   choices:[
+    {t:lewis({c:'P',lig:[{s:'O',lp:3},{s:'O',lp:3},{s:'O',lp:3},{s:'O',lp:3}],charge:'3−',label:'PO4 3− with four single bonds, three lone pairs on each O, brackets'}),ok:true,fb:'Correct. 5 + 4(6) + 3 = 32 electrons, and every atom has 8.'},
+    {t:lewis({c:'P',lig:[{s:'O',lp:3},{s:'O',lp:3},{s:'O',lp:3},{s:'O',lp:3}],label:'PO4 with no brackets or charge'}),fb:'The electrons are placed correctly, but a polyatomic ion needs brackets and its 3− charge.'},
+    {t:lewis({c:'P',lig:[{s:'O',o:2,lp:2},{s:'O',lp:3},{s:'O',lp:3},{s:'O',lp:3}],charge:'3−',label:'PO4 3− with one P=O double bond'}),fb:'P would have 5 bonding pairs = 10 electrons. Following the octet rule, P keeps four single bonds.'},
+    {t:lewis({c:'P',lig:[{s:'O',lp:2},{s:'O',lp:2},{s:'O',lp:2},{s:'O',lp:2}],charge:'3−',label:'PO4 3− with two lone pairs on each O'}),fb:'Each O has only 6 electrons, and the total is 24. The 3− charge adds 3 electrons, so you have 32 to place.'}],
+   explain:'<p>32 electrons: 4 single bonds (8) + 3 lone pairs on each O (24). Check your count: P 5, four O 24, plus 3 for the charge.</p>'},
+  {tag:'Pick the model',type:'mc',pics:true,prompt:'<p>Which is the correct Lewis structure for the amide ion, '+f('NH2{−}')+'?</p>',
+   choices:[
+    {t:lewis({c:'N',clp:2,lig:[H,H],charge:'−',label:'NH2− with two lone pairs on N, brackets, − charge'}),ok:true,fb:'Correct. 5 + 2 + 1 = 8 electrons: 2 bonds and 2 lone pairs on N.'},
+    {t:lewis({c:'N',clp:1,lig:[H,H],charge:'−',label:'NH2− with one lone pair on N'}),fb:'Only 6 electrons, and N has only 6. Add the extra electron from the − charge to make another lone pair.'},
+    {t:lewis({c:'N',clp:2,lig:[H,H],charge:'+',label:'NH2 with two lone pairs, + charge'}),fb:'N + 2 H have 7 electrons. The structure has 8, so the ion gained an electron and is negative.'},
+    {t:lewis({c:'N',clp:1,lig:[H,{s:'H',o:2}],charge:'−',label:'NH2− with an N=H double bond'}),fb:'Hydrogen can form only one bond.'}],
+   explain:'<p>The amide ion has the same 8 electrons as water, arranged the same way: 2 bonds and 2 lone pairs on the central atom.</p>'},
+  {tag:'Pick the model',type:'mc',pics:true,prompt:'<p>Which is the correct Lewis structure for the hypochlorite ion, '+f('ClO{−}')+'?</p>',
+   choices:[
+    {t:lewis({c:'Cl',clp:3,lig:[{s:'O',lp:3}],charge:'−',label:'Cl–O single bond, three lone pairs on each, brackets, − charge'}),ok:true,fb:'Correct. 7 + 6 + 1 = 14 electrons: one bond and 3 lone pairs on each atom.'},
+    {t:lewis({c:'Cl',clp:2,lig:[{s:'O',o:2,lp:2}],charge:'−',label:'Cl=O double bond, two lone pairs on each'}),fb:'This uses only 12 electrons. With 14, a single bond already gives both atoms an octet.'},
+    {t:lewis({c:'Cl',clp:3,lig:[{s:'O',lp:3}],label:'Cl–O with no charge'}),fb:'The electrons are right, but the ion needs brackets and its − charge.'},
+    {t:lewis({c:'Cl',clp:3,lig:[{s:'O',lp:2}],charge:'−',label:'Cl–O with two lone pairs on O'}),fb:'O has only 6 electrons, and the total is 12. The extra electron from the charge completes O’s octet.'}],
+   explain:'<p>Use a double bond only when there aren’t enough electrons to give everyone 8 with single bonds. ClO⁻ has 14, which is exactly enough for one single bond.</p>'},
+  {tag:'VSEPR',prompt:'<p>No drawings this time. Sketch each Lewis structure on scratch paper, then find the underlying shape, actual shape, and bond angle.</p>',
+   fields:[
+    ...vs(f('PH3'),'Tetrahedral','Trigonal pyramidal','107°',{mg:{'Trigonal planar':'P keeps a lone pair after its 3 bonds, so the H atoms are pushed into a pyramid.'}}),
+    ...vs(f('SiF4'),'Tetrahedral','Tetrahedral','109.5°'),
+    ...vs(f('Cl2O'),'Tetrahedral','Bent','104.5°',{mg:{'Linear':'O is central with 2 bonds and 2 lone pairs, so the molecule bends like water.'}}),
+    ...vs(f('COCl2'),'Trigonal planar','Trigonal planar','120°',{eg:{'Tetrahedral':'C makes a double bond to O and single bonds to the 2 Cl atoms: 3 regions, not 4.'}})],
+   hint:'For each one: find the central atom, count bonded atoms, count lone pairs on the central atom. PH₃ is like NH₃, Cl₂O is like H₂O, and COCl₂ is like CH₂O.',
+   explain:'<div class="datatable"><table><tr><th>Molecule</th><th>Bonded atoms + lone pairs</th><th>Underlying</th><th>Actual</th><th>Angle</th></tr><tr><td>PH₃</td><td>3 + 1</td><td>Tetrahedral</td><td>Trigonal pyramidal</td><td>107°</td></tr><tr><td>SiF₄</td><td>4 + 0</td><td>Tetrahedral</td><td>Tetrahedral</td><td>109.5°</td></tr><tr><td>Cl₂O</td><td>2 + 2</td><td>Tetrahedral</td><td>Bent</td><td>104.5°</td></tr><tr><td>COCl₂</td><td>3 + 0</td><td>Trigonal planar</td><td>Trigonal planar</td><td>120°</td></tr></table></div>'},
+  {tag:'VSEPR · ions',prompt:'<p>Polyatomic ions have shapes too. Find the underlying shape, actual shape, and bond angle for each ion.</p>',
+   fields:[
+    ...vs(f('NH4{+}'),'Tetrahedral','Tetrahedral','109.5°',{mg:{'Trigonal pyramidal':'NH₃ is trigonal pyramidal, but in NH₄⁺ the lone pair became a fourth N–H bond.'}}),
+    ...vs(f('NH2{−}'),'Tetrahedral','Bent','104.5°'),
+    ...vs(f('PO4{3−}'),'Tetrahedral','Tetrahedral','109.5°')],
+   hint:'Draw the Lewis structure first (remember to adjust electrons for the charge), then count regions on the central atom.',
+   explain:'<p>NH₄⁺: 4 bonds, 0 lone pairs → tetrahedral, 109.5°. NH₂⁻: 2 bonds, 2 lone pairs → tetrahedral underlying, bent, about 104.5°. PO₄³⁻: 4 bonds, 0 lone pairs → tetrahedral, 109.5°. The charge changes the electron count, which can change how many lone pairs the central atom has.</p>'},
+  {tag:'Compare angles',type:'mc',prompt:'<p>CH₄, NH₃, and H₂O all have a <b>tetrahedral</b> underlying shape, but their bond angles are 109.5°, 107°, and 104.5°. What explains the difference?</p>',
+   choices:[
+    {t:'Lone pairs push on bonding pairs more strongly than bonds push on each other, so each added lone pair squeezes the bond angle smaller.',ok:true,fb:'Right. CH₄ has 0 lone pairs, NH₃ has 1, and H₂O has 2.'},
+    {t:'Larger central atoms make smaller angles.',fb:'C, N, and O are about the same size, and they get slightly smaller across the period. Size doesn’t explain this trend.'},
+    {t:'Molecules with fewer hydrogen atoms always have smaller angles.',fb:'The number of H atoms is a side effect. The real cause is the lone pairs taking their place.'},
+    {t:'Double bonds in NH₃ and H₂O pull the atoms closer together.',fb:'NH₃ and H₂O have only single bonds.'}],
+   explain:'<p>A lone pair is held by only one nucleus, so it spreads out wider than a bonding pair and crowds the bonds together.</p>'},
+  {tag:'Explain',type:'explain',prompt:'<p>Carbon usually forms 4 bonds, nitrogen 3, oxygen 2, and fluorine 1. Use the octet rule and valence electrons to explain this pattern. Include at least one example molecule.</p>',
+   rubric:[
+    ['Mentions valence electrons',/valence/i],
+    ['Uses the octet rule (8 electrons)',/(octet|\b8\b|eight)/i],
+    ['Says bonds = electrons still needed to reach 8',/(need|short|missing|more electron|8\s*[-−]|8 minus|until)/i],
+    ['Explains that each bond shares one more electron',/shar/i],
+    ['Mentions lone pairs for N, O, or F',/(lone pair|unshared|nonbonding)/i],
+    ['Gives an example molecule',/(CH4|NH3|H2O|HF|methane|ammonia|water|CO2|F2)/i]],
+   model:'Each atom forms enough bonds to reach an octet, and each shared pair adds one electron to its count. Carbon has 4 valence electrons, so it needs 4 more and forms 4 bonds (CH₄). Nitrogen has 5, needs 3, forms 3 bonds, and keeps 1 lone pair (NH₃). Oxygen has 6, needs 2, forms 2 bonds and keeps 2 lone pairs (H₂O). Fluorine has 7, needs 1, forms 1 bond and keeps 3 lone pairs (HF).'}
+ ]},
+
+{id:'43',num:'4.3',name:'Ionic Compounds',
+ can:'I can make a claim about the most likely formula for ionic compounds and the products of double replacement reactions, and support it using ionic bonds and atomic structure.',
+ refresher:`<ul>
+   <li>Metals lose their valence electrons to form positive ions. Nonmetals gain electrons until they have 8, forming negative ions.</li>
+   <li>An ionic formula has total positive charge = total negative charge. Write the metal first and use the smallest whole-number ratio.</li>
+   <li>Shortcut (crisscross): the size of each ion's charge becomes the other ion's subscript. Reduce if you can.</li>
+   <li>Double replacement: AB + CD → AD + CB. The cations trade partners, and you rebuild each new formula from the charges.</li></ul>`,
+ P:[
+  {tag:'Ion charges',prompt:'<p>Predict the charge on the ion each element forms.</p>',
+   fields:[
+    {k:'select',l:'Potassium (K)',opts:CH,a:'1+'},{k:'select',l:'Barium (Ba)',opts:CH,a:'2+'},
+    {k:'select',l:'Nitrogen (N)',opts:CH,a:'3−',fb:{'3+':'Nitrogen is a nonmetal. It gains 3 electrons, so the charge is negative.','5+':'Nitrogen gains 3 rather than losing 5.'}},
+    {k:'select',l:'Selenium (Se)',opts:CH,a:'2−'},
+    {k:'select',l:'Bromine (Br)',opts:CH,a:'1−',fb:{'1+':'Bromine is a halogen with 7 valence electrons. It gains 1 to reach 8, so the charge is negative.'}}],
+   hint:'Metals lose all their valence electrons (positive). Nonmetals gain electrons up to 8 (negative).',
+   explain:'<p>Group 1 → 1+, Group 2 → 2+, Group 13 → 3+, Group 15 → 3−, Group 16 → 2−, Group 17 → 1−. Losing or gaining is always whichever takes fewer electrons to reach an octet.</p>'},
+  {tag:'Write formulas',prompt:'<p>Write the formula of the ionic compound formed. Type subscripts as plain numbers (for example, Al2O3).</p>',
+   fields:[
+    {k:'formula',l:'Potassium + sulfur',a:['K2S'],fb:{'KS':'K⁺ is 1+ and S²⁻ is 2−. You need two K⁺ to balance one S²⁻.','SK2':'Write the metal first.'}},
+    {k:'formula',l:'Calcium + nitrogen',a:['Ca3N2'],fb:{'CaN':'Ca²⁺ and N³⁻ do not balance 1:1. Find a total charge both can reach (6).','Ca2N3':'You have the right numbers in the wrong places. 3 Ca²⁺ = 6+ and 2 N³⁻ = 6−.'}},
+    {k:'formula',l:'Lithium + bromine',a:['LiBr']},
+    {k:'formula',l:'Barium + oxygen',a:['BaO'],fb:{'Ba2O2':'Reduce to the lowest ratio: Ba²⁺ and O²⁻ balance 1:1.'}},
+    {k:'formula',l:'Aluminum + chlorine',a:['AlCl3'],fb:{'AlCl':'Al³⁺ needs three Cl⁻ to balance.','Al3Cl':'The crisscross puts Al’s charge (3) on Cl, not on Al.'}}],
+   hint:'Write each ion with its charge first, then find how many of each make the total charge zero.',
+   explain:'<p>K⁺ + S²⁻ → K₂S. Ca²⁺ + N³⁻ → Ca₃N₂. Li⁺ + Br⁻ → LiBr. Ba²⁺ + O²⁻ → BaO. Al³⁺ + Cl⁻ → AlCl₃.</p>'},
+  {tag:'Reasoning',type:'mc',prompt:'<p>Why is magnesium chloride written '+f('MgCl2')+' and not MgCl?</p>',
+   choices:[
+    {t:'Mg loses 2 electrons to form Mg²⁺, but each Cl gains only 1 to form Cl⁻, so it takes two Cl⁻ ions to balance the charge.',ok:true,fb:'Exactly. 2+ and 2(1−) add up to zero.'},
+    {t:'Chlorine is diatomic, so it always appears in pairs.',fb:'Cl₂ is diatomic as an element, but in a compound the subscript comes from the charges. NaCl has just one Cl.'},
+    {t:'Magnesium has 2 valence electrons and needs 2 more to fill its octet.',fb:'Metals lose electrons. Mg gives away its 2 valence electrons; it doesn’t gain more.'},
+    {t:'The subscript always matches the metal’s period number.',fb:'Mg is in period 3. Subscripts come from charge balance, not period.'}],
+   explain:'<p>Each Mg atom has 2 valence electrons to give away. Each Cl atom has room for only 1. So one Mg supplies two Cl atoms.</p>'},
+  {tag:'Check the work',prompt:'<p>A classmate wrote these formulas. Mark each one.</p>',
+   fields:[
+    {k:'select',l:f('Na2Cl'),opts:['Correct','Needs fixing'],a:'Needs fixing'},
+    {k:'select',l:f('SrF2'),opts:['Correct','Needs fixing'],a:'Correct'},
+    {k:'select',l:f('Ca2O2'),opts:['Correct','Needs fixing'],a:'Needs fixing'},
+    {k:'select',l:f('K3P'),opts:['Correct','Needs fixing'],a:'Correct'},
+    {k:'select',l:f('AlS'),opts:['Correct','Needs fixing'],a:'Needs fixing'}],
+   hint:'For each one, write the two ion charges and add up the total charge.',
+   explain:'<p>Na₂Cl → <b>NaCl</b> (Na⁺ and Cl⁻ balance 1:1). SrF₂ is correct. Ca₂O₂ → <b>CaO</b> (reduce). K₃P is correct (3 K⁺ and P³⁻). AlS → <b>Al₂S₃</b> (2 Al³⁺ = 6+ and 3 S²⁻ = 6−).</p>'},
+  {tag:'Follow the electrons',prompt:'<p>Use the Lewis dot diagrams to follow the electrons when magnesium nitride, '+f('Mg3N2')+', forms.</p>'+vis(fig(elDots('Mg',2),'Mg'),fig(elDots('N',5),'N')),
+   fields:[
+    {k:'number',l:'Electrons lost by each Mg atom',a:2},
+    {k:'number',l:'Electrons gained by each N atom',a:3,fb:{'5':'N already has 5. It gains only enough to reach 8.'}},
+    {k:'number',l:'Total electrons transferred in one Mg₃N₂ unit',a:6,fb:{'5':'3 Mg atoms × 2 electrons each = 6.'}}],
+   hint:'Three Mg atoms each give some electrons. Two N atoms each take some. Both totals must match.',
+   explain:'<p>3 Mg × 2 lost = 6 electrons. 2 N × 3 gained = 6 electrons. Electrons lost always equal electrons gained, which is the same idea as the charges balancing.</p>'},
+  {tag:'Concept',type:'mc',prompt:'<p>In a double replacement reaction, AB + CD → ?, what happens?</p>',
+   choices:[
+    {t:'The cations trade anion partners: AD + CB',ok:true,fb:'Right. Each cation pairs with the other compound’s anion.'},
+    {t:'The two cations join together: AC + BD',fb:'A and C are both positive. Like charges repel, so two cations never bond together.'},
+    {t:'One element pushes out another: A + CBD',fb:'That pattern is closer to single replacement.'},
+    {t:'All four ions combine into one product: ABCD',fb:'That is a synthesis pattern. Double replacement makes two new compounds.'}],
+   explain:'<p>After the swap, write each new formula fresh from the ion charges. The old subscripts do not carry over.</p>'},
+  {tag:'Predict products',prompt:'<p>Write the two products of each double replacement reaction. The products can go in either order, and you don’t need to balance.</p>',
+   groups:[[0,1],[2,3],[4,5]],
+   fields:[
+    {k:'formula',l:'<b>1.</b> '+f('KBr')+' + '+f('CaS')+' → product A',a:['K2S'],fb:{'KS':'K⁺ and S²⁻: you need two K⁺.','CaBr':'Ca²⁺ needs two Br⁻.'}},
+    {k:'formula',l:'<b>1.</b> product B',a:['CaBr2'],fb:{'KS':'K⁺ and S²⁻: you need two K⁺.','CaBr':'Ca²⁺ needs two Br⁻.'}},
+    {k:'formula',l:'<b>2.</b> '+f('LiCl')+' + '+f('SrO')+' → product A',a:['Li2O'],fb:{'LiO':'Li⁺ and O²⁻: you need two Li⁺.','SrCl':'Sr²⁺ needs two Cl⁻.'}},
+    {k:'formula',l:'<b>2.</b> product B',a:['SrCl2'],fb:{'LiO':'Li⁺ and O²⁻: you need two Li⁺.','SrCl':'Sr²⁺ needs two Cl⁻.'}},
+    {k:'formula',l:'<b>3.</b> '+f('Na3P')+' + '+f('BaCl2')+' → product A',a:['NaCl'],fb:{'Na3Cl':'The 3 belonged to the old pairing with P³⁻. Na⁺ and Cl⁻ balance 1:1.','BaP':'Ba²⁺ and P³⁻ need a total of 6 on each side.'}},
+    {k:'formula',l:'<b>3.</b> product B',a:['Ba3P2'],fb:{'Na3Cl':'The 3 belonged to the old pairing with P³⁻. Na⁺ and Cl⁻ balance 1:1.','BaP':'Ba²⁺ and P³⁻ need a total of 6 on each side.','BaCl2P':'Rebuild the formula from just the two ions: Ba²⁺ and P³⁻.'}}],
+   hint:'Swap partners first, then rebuild each formula from the ion charges. Don’t copy the old subscripts.',
+   explain:'<p>1. K₂S + CaBr₂. 2. Li₂O + SrCl₂. 3. NaCl + Ba₃P₂.</p>'}
+ ],
+ A:[
+  {tag:'Claim · Evidence · Reasoning',prompt:'<p>Two students disagree about aluminum sulfide. One writes <b>AlS</b>; the other writes <b>'+f('Al2S3')+'</b>. Build an argument.</p>',
+   fields:[
+    {k:'select',l:'<b>Claim:</b> the correct formula is…',opts:['AlS','Al2S3'],a:'Al2S3'},
+    {k:'checks',l:'<b>Evidence:</b> select every fact that supports your claim.',opts:[
+      {t:'Aluminum is in Group 13, so it loses 3 electrons and forms Al³⁺.',ok:true},
+      {t:'Sulfur is in Group 16, so it gains 2 electrons and forms S²⁻.',ok:true},
+      {t:'Two Al³⁺ ions give 6+ and three S²⁻ ions give 6−.',ok:true},
+      {t:'Aluminum and sulfur are both in period 3.'},
+      {t:'The atomic mass of sulfur is about 32.'}]},
+    {k:'select',l:'<b>Reasoning:</b> the rule that connects the evidence to the claim',opts:['Total positive charge must equal total negative charge, so the compound is neutral','Subscripts always match the number of valence electrons','Ionic compounds share electrons equally','Metals always get a subscript of 2'],a:'Total positive charge must equal total negative charge, so the compound is neutral'}],
+   hint:'Good evidence comes from where the elements sit on the periodic table and the charges they form. Period and mass don’t affect the formula.',
+   explain:'<p><b>Claim:</b> Al₂S₃. <b>Evidence:</b> Al forms Al³⁺ (loses 3 valence electrons); S forms S²⁻ (gains 2 to reach 8); 2(3+) + 3(2−) = 0. <b>Reasoning:</b> ionic compounds are neutral, so the charges must cancel, and 6 is the smallest number both 3 and 2 divide into.</p>'},
+  {tag:'Predict & balance',prompt:'<p>Predict the products, then balance the equation.</p><p class="mono">__ '+f('Na3N')+' + __ '+f('CaCl2')+' → __ (sodium product) + __ (calcium product)</p>',
+   fields:[
+    {k:'formula',l:'Sodium product',a:['NaCl'],fb:{'Na3Cl':'Na⁺ and Cl⁻ balance 1:1.'}},
+    {k:'formula',l:'Calcium product',a:['Ca3N2'],fb:{'CaN':'Ca²⁺ and N³⁻ need 6 on each side.','Ca2N3':'Swap them: 3 Ca²⁺ and 2 N³⁻.'}},
+    {k:'number',l:'Coefficient for '+f('Na3N'),a:2},
+    {k:'number',l:'Coefficient for '+f('CaCl2'),a:3},
+    {k:'number',l:'Coefficient for the sodium product',a:6},
+    {k:'number',l:'Coefficient for the calcium product',a:1}],
+   hint:'Ca₃N₂ needs 3 Ca and 2 N. Start there: how many Na₃N and CaCl₂ supply those? Then count Na and Cl.',
+   explain:'<p class="mono">2 Na₃N + 3 CaCl₂ → 6 NaCl + Ca₃N₂</p><p>Check: Na 6 = 6, N 2 = 2, Ca 3 = 3, Cl 6 = 6. Write "1" for a coefficient of one, or leave it blank on paper.</p>'},
+  {tag:'Unknown metal',prompt:'<p>Metal <b>M</b> forms an oxide with the formula <b>MO</b>.</p>',
+   fields:[
+    {k:'select',l:'(a) Charge on the M ion',opts:CH,a:'2+',fb:{'1+':'Oxide is O²⁻. One M must cancel 2−.'}},
+    {k:'select',l:'(b) Group of M',opts:['Group 1','Group 2','Group 13'],a:'Group 2'},
+    {k:'formula',l:'(c) Formula with chlorine',a:['MCl2'],fb:{'MCl':'M²⁺ needs two Cl⁻.'}},
+    {k:'formula',l:'(d) Formula with nitrogen',a:['M3N2'],fb:{'MN':'M²⁺ and N³⁻ need a total of 6.','M2N3':'Swap them: 3 M²⁺ (6+) and 2 N³⁻ (6−).'}}],
+   hint:'Start from the oxide ion, O²⁻. What charge must M have for MO to be neutral?',
+   explain:'<p>MO means M²⁺ balances O²⁻, so M is a Group 2 metal. Then MCl₂ and M₃N₂ follow from charge balance, exactly like MgCl₂ and Mg₃N₂.</p>'},
+  {tag:'Work backward',prompt:'<p>Some transition metals can form more than one ion. Use each formula to find the metal’s charge.</p>',
+   fields:[
+    {k:'select',l:'Fe in '+f('Fe2O3'),opts:['1+','2+','3+','4+'],a:'3+',fb:{'2+':'Three O²⁻ = 6−, shared by two Fe atoms. 6 ÷ 2 = 3.'}},
+    {k:'select',l:'Fe in FeO',opts:['1+','2+','3+','4+'],a:'2+'},
+    {k:'select',l:'Cu in CuCl',opts:['1+','2+','3+','4+'],a:'1+'},
+    {k:'select',l:'Pb in '+f('PbO2'),opts:['1+','2+','3+','4+'],a:'4+'}],
+   hint:'Find the total negative charge from the anions, then split it evenly among the metal atoms.',
+   explain:'<p>Fe₂O₃: 3(2−) = 6−, so each Fe is 3+. FeO: 2+. CuCl: 1+. PbO₂: 2(2−) = 4−, so Pb is 4+. This is why names like iron(III) oxide include a Roman numeral.</p>'},
+  {tag:'Evaluate',type:'mc',prompt:'<p>A student predicts: KCl + MgO → KO + MgCl. Which correction is right?</p>',
+   choices:[
+    {t:'The products should be K₂O and MgCl₂. Each new formula has to be rebuilt from the ion charges.',ok:true,fb:'Yes. K⁺ with O²⁻ needs 2 K; Mg²⁺ with Cl⁻ needs 2 Cl.'},
+    {t:'The ions swapped the wrong way. It should be KMg + ClO.',fb:'Two cations (K⁺ and Mg²⁺) can’t bond together, and neither can two anions.'},
+    {t:'KO and MgCl are fine because the original compounds had no subscripts.',fb:'Subscripts depend on the new pairing. K⁺ + O²⁻ is not 1:1.'},
+    {t:'No reaction can happen because K and Mg are both metals.',fb:'Each compound already contains one metal and one nonmetal. Swapping partners keeps that pattern.'}],
+   explain:'<p>Swapping partners is step one. Step two is always balancing the charges in each new compound.</p>'},
+  {tag:'Explain',type:'explain',prompt:'<p>Calcium and phosphorus form an ionic compound. Predict its formula, then defend your prediction using the periodic table, Lewis dot structures, and what you know about ionic bonds.</p>',
+   rubric:[
+    ['States the formula Ca₃P₂',/Ca\s*3\s*P\s*2|Ca₃P₂/i],
+    ['Ca loses 2 electrons and becomes Ca²⁺',/(2\+|2 \+|²⁺|lose[s]? (2|two|both)|2 valence|two valence|2 dots|two dots)/i],
+    ['P gains 3 electrons and becomes P³⁻',/(3-|3−|3 -|³⁻|gain[s]? (3|three)|5 valence|five valence|5 dots|five dots)/i],
+    ['Uses group numbers from the periodic table',/group/i],
+    ['Shows the charges cancel (6+ and 6−, neutral)',/(neutral|zero|balance|cancel|\b6\b|six)/i],
+    ['Connects to the octet rule',/(octet|\b8\b|eight|full|stable)/i]],
+   model:'The formula is Ca₃P₂. Calcium is in Group 2, so its Lewis dot structure has 2 dots. It loses both to reach a stable octet and becomes Ca²⁺. Phosphorus is in Group 15 with 5 dots, so it gains 3 electrons to reach 8 and becomes P³⁻. Ionic compounds are neutral, so the charges have to cancel. Three Ca²⁺ ions give 6+ and two P³⁻ ions give 6−, so the formula is Ca₃P₂. Three Ca atoms lose 6 electrons, and two P atoms gain those same 6.'}
+ ]}
+];
+
+
+/* ---------- state ---------- */
+const KEY='bonding-practice-v1';
+let store={status:{},tab:'41',level:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.status)store=Object.assign(store,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+const tries={};
+const ALLQ={};
+
+/* ---------- rendering ---------- */
+function fieldHTML(q,fd,i){
+  const id=`${q.id}-f${i}`;let ctl;
+  if(fd.k==='select')ctl=`<select id="${id}"><option value="">Choose…</option>${fd.opts.map(o=>`<option value="${esc(o)}">${esc(o.replace(/([A-Za-z\)])(\d+)/g,(m,a,d)=>a+d.replace(/\d/g,c=>SUBD[c])))}</option>`).join('')}</select>`;
+  else if(fd.k==='formula')ctl=`<input type="text" id="${id}" class="formula" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. Al2O3"><span class="preview" aria-hidden="true"></span>`;
+  else if(fd.k==='number')ctl=`<input type="text" id="${id}" class="num" inputmode="decimal" autocomplete="off">`;
+  else if(fd.k==='checks')ctl=`<div class="checks">${fd.opts.map((o,j)=>`<label><input type="checkbox" id="${id}-${j}" name="${id}" value="${j}"><span>${o.t}</span></label>`).join('')}</div>`;
+  const wide=fd.k==='checks'?' wide':'';
+  const lab=fd.k==='checks'?`<div class="flabel">${fd.l}<span class="mark"></span></div>`:`<label class="flabel" for="${id}">${fd.l}<span class="mark"></span></label>`;
+  return `<div class="field${wide}" data-i="${i}">${lab}<div class="fctl">${ctl}</div><div class="fmsg"></div></div>`;
+}
+function qHTML(q,code){
+  let body='';
+  if(q.type==='mc'){
+    const order=shuffle(q.choices.map((c,j)=>j),q.id);
+    body=`<div class="choices${q.pics?' pics':''}" role="${q.multi?'group':'radiogroup'}">${order.map(j=>`<label class="choice" data-j="${j}"><input type="${q.multi?'checkbox':'radio'}" name="${q.id}" id="${q.id}-c${j}" value="${j}"><span class="ctext">${q.choices[j].t}</span></label>`).join('')}</div>`;
+    if(q.multi)body=`<p class="level-note">Select all that apply.</p>`+body;
+  }else if(q.type==='explain'){
+    body=`<label class="flabel" for="${q.id}-ta">Your explanation</label><textarea id="${q.id}-ta" placeholder="Write in complete sentences…"></textarea>`;
+  }else{
+    body=`<div class="fields">${q.fields.map((fd,i)=>fieldHTML(q,fd,i)).join('')}</div>`;
+  }
+  const checkLbl=q.type==='explain'?'Check my explanation':'Check';
+  return `<article class="q" id="card-${q.id}" data-q="${q.id}">
+    <div class="qhead"><span class="qcode">${code}</span><span class="tag">${q.tag}</span><span class="badge" hidden></span></div>
+    <div class="prompt">${q.prompt}</div>${body}
+    <div class="actions"><button type="button" class="btn primary" data-act="check">${checkLbl}</button><button type="button" class="btn" data-act="reveal" hidden>Show answer</button><button type="button" class="btn" data-act="clear">Clear</button></div>
+    <div class="fb" aria-live="polite" hidden></div></article>`;
+}
+function build(){
+  const tiles=document.getElementById('tiles'),panels=document.getElementById('panels');
+  TARGETS.forEach(t=>{
+    ['P','A'].forEach(L=>t[L].forEach((q,i)=>{q.id=`${t.id}${L.toLowerCase()}${i+1}`;q.t=t.id;q.L=L;ALLQ[q.id]=q;}));
+    tiles.insertAdjacentHTML('beforeend',`<button class="tile" role="tab" type="button" id="tab-${t.id}" data-t="${t.id}" aria-controls="panel-${t.id}" aria-selected="false"><span class="tile-sym">LT ${t.num}</span><span class="tile-name">${t.name}</span><span class="tile-prog" data-prog="${t.id}"></span></button>`);
+    const lvl=L=>`<div class="qlist" data-level="${L}" ${L==='A'?'hidden':''}>${t[L].map((q,i)=>qHTML(q,`${L==='P'?'B':'C'}${i+1}`)).join('')}</div>`;
+    panels.insertAdjacentHTML('beforeend',`<section class="panel" id="panel-${t.id}" data-t="${t.id}" role="tabpanel" aria-labelledby="tab-${t.id}" hidden>
+      <div class="target-head"><span class="target-label">Learning target ${t.num} · ${t.name}</span><p class="can">${t.can}</p></div>
+      <div class="levelbar"><div class="seg" role="group" aria-label="Level"><button type="button" data-level="P" aria-pressed="true">Basic</button><button type="button" data-level="A" aria-pressed="false">Challenge</button>${t.id==='42'?'<button type="button" data-level="L" aria-pressed="false">LDS Practice</button>':''}</div>
+        <div class="meter"><div class="meter-track"><div class="meter-fill"></div></div><span class="meter-text"></span></div></div>
+      <p class="level-note" data-note></p>
+      <details class="refresher"><summary>Need a refresher?</summary><div class="ref-body">${t.refresher}</div></details>
+      ${lvl('P')}${lvl('A')}${t.id==='42'?'<div class="lds" data-lds hidden></div>':''}</section>`);
+  });
+  Object.values(ALLQ).forEach(q=>paintBadge(q));
+}
+const NOTES={P:'Basic: core skills for this target. Aim to solve all of these first.',A:'Challenge: apply the ideas to new situations, defend claims, and explain your reasoning.',L:'LDS Practice: drag atoms, bonding pairs, and lone pairs onto the workspace to build each Lewis dot structure, then press Check.'};
+function mountLDS(box){
+  if(box.querySelector('iframe'))return;
+  const tpl=document.getElementById('ldsTemplate');if(!tpl)return;
+  const fr=document.createElement('iframe');fr.id='ldsFrame';fr.title='Lewis Dot Structure Practice';fr.setAttribute('scrolling','no');
+  fr.srcdoc='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}[hidden]{display:none!important}</style>'+tpl.innerHTML+'</html>';
+  box.appendChild(fr);
+}
+window.addEventListener('message',e=>{const fr=document.getElementById('ldsFrame');if(fr&&e.source===fr.contentWindow&&e.data&&e.data.ldsHeight)fr.style.height=Math.ceil(e.data.ldsHeight)+'px'});
+function showTab(id){
+  store.tab=id;save();
+  document.querySelectorAll('.tile').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===id));
+  document.querySelectorAll('.panel').forEach(p=>p.hidden=p.dataset.t!==id);
+  setLevel(id,store.level[id]||'P');
+}
+function setLevel(t,L){
+  store.level[t]=L;save();
+  const p=document.getElementById('panel-'+t);
+  p.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.level===L));
+  p.querySelectorAll('.qlist').forEach(l=>l.hidden=l.dataset.level!==L);
+  const lds=p.querySelector('[data-lds]');if(lds){lds.hidden=L!=='L';if(L==='L')mountLDS(lds)}
+  p.querySelector('.meter').hidden=L==='L';
+  p.querySelector('[data-note]').textContent=NOTES[L];
+  progress();
+}
+function progress(){
+  TARGETS.forEach(t=>{
+    const all=[...t.P,...t.A],done=all.filter(q=>['correct','done'].includes(store.status[q.id])).length;
+    document.querySelector(`[data-prog="${t.id}"]`).textContent=`${done}/${all.length}`;
+    const L0=store.level[t.id]||'P',L=L0==='L'?'P':L0,list=t[L],d=list.filter(q=>['correct','done'].includes(store.status[q.id])).length;
+    const p=document.getElementById('panel-'+t.id);
+    p.querySelector('.meter-fill').style.width=(100*d/list.length)+'%';
+    p.querySelector('.meter-text').textContent=`${d} of ${list.length} ${L==='P'?'basic':'challenge'} done`;
+  });
+}
+function paintBadge(q){
+  const b=document.querySelector(`#card-${q.id} .badge`),s=store.status[q.id];
+  const map={correct:'Solved',revealed:'Answer shown',done:'Explained'};
+  b.hidden=!s;if(s){b.textContent=map[s];b.className='badge '+s}
+}
+
+/* ---------- grading ---------- */
+function readField(card,q,i){
+  const fd=q.fields[i],id=`${q.id}-f${i}`;
+  if(fd.k==='checks')return [...card.querySelectorAll(`input[name="${id}"]`)].filter(x=>x.checked).map(x=>+x.value);
+  return card.querySelector('#'+CSS.escape(id)).value.trim();
+}
+function matchField(fd,v){
+  switch(fd.k){
+    case 'select':return v===fd.a;
+    case 'number':{const n=parseFloat(String(v).replace(',','.'));return !isNaN(n)&&Math.abs(n-fd.a)<=(fd.tol||1e-9)}
+    case 'formula':return [].concat(fd.a).some(a=>normF(v)===a);
+    case 'checks':{const ok=fd.opts.map((o,j)=>o.ok?j:-1).filter(j=>j>=0);return v.length===ok.length&&ok.every(j=>v.includes(j))}
+  }return false;
+}
+const isEmpty=v=>Array.isArray(v)?v.length===0:v==='';
+function gradeFields(q,card){
+  const vals=q.fields.map((_,i)=>readField(card,q,i));
+  if(vals.every(isEmpty))return {empty:true};
+  const marks=q.fields.map((fd,i)=>matchField(fd,vals[i]));
+  (q.groups||[]).forEach(g=>{const used=new Set();g.forEach(i=>marks[i]=false);
+    g.forEach(i=>{const j=g.find(j=>!used.has(j)&&matchField(q.fields[j],vals[i]));if(j!==undefined){used.add(j);marks[i]=true}})});
+  const msgs=q.fields.map((fd,i)=>{
+    if(marks[i])return null;const v=vals[i];if(isEmpty(v))return 'Not answered yet.';
+    const grp=(q.groups||[]).find(g=>g.includes(i)),pool=grp?grp.map(j=>q.fields[j]):[fd];
+    if(fd.k==='checks'){const ok=fd.opts.map((o,j)=>o.ok?j:-1).filter(j=>j>=0);const wrong=v.filter(j=>!ok.includes(j)).length,miss=ok.filter(j=>!v.includes(j)).length;
+      return [miss?`${miss} supporting fact${miss>1?'s are':' is'} missing.`:'',wrong?`${wrong} choice${wrong>1?'s don’t':' doesn’t'} support the claim.`:''].join(' ').trim();}
+    const key=fd.k==='formula'?normF(v):fd.k==='number'?String(parseFloat(v)):v;
+    for(const p of pool)if(p.fb&&p.fb[key])return p.fb[key];
+    if(fd.k==='formula'){const nv=normF(v).toLowerCase();if(pool.some(p=>[].concat(p.a).some(a=>a.toLowerCase()===nv)))return 'Close. Check capitalization: each element symbol starts with one capital letter (Cl, not CL or cl).';
+      if(/[+\-^]/.test(v))return 'Leave charges out of the formula. A neutral compound has no overall charge.';}
+    if(fd.k==='number'&&isNaN(parseFloat(v)))return 'Enter a number.';
+    return null;});
+  return {ok:marks.every(Boolean),marks,msgs,nRight:marks.filter(Boolean).length};
+}
+function fbBox(card,cls,title,inner){
+  const box=card.querySelector('.fb');box.className='fb '+cls;box.hidden=false;
+  box.innerHTML=`<div class="fb-title">${title}</div>${inner||''}`;
+}
+function why(q){return q.explain?`<div class="why">${q.explain}</div>`:''}
+function clearMarks(card){
+  card.querySelectorAll('.field').forEach(el=>{el.classList.remove('is-ok','is-bad');el.querySelector('.fmsg').textContent=''});
+  card.querySelectorAll('.choice').forEach(el=>el.classList.remove('is-ok','is-bad','is-answer'));
+}
+function setStatus(q,s){
+  if(s==='correct'&&store.status[q.id]==='revealed')return;
+  store.status[q.id]=s;save();paintBadge(q);progress();
+}
+function check(q,card){
+  clearMarks(card);
+  tries[q.id]=tries[q.id]||0;
+  if(q.type==='explain')return checkExplain(q,card);
+  if(q.type==='mc'){
+    const sel=[...card.querySelectorAll(`input[name="${q.id}"]`)].filter(x=>x.checked).map(x=>+x.value);
+    if(!sel.length)return fbBox(card,'','Choose an answer first.');
+    if(!q.multi){
+      const c=q.choices[sel[0]],lab=card.querySelector(`.choice[data-j="${sel[0]}"]`);
+      if(c.ok){lab.classList.add('is-ok');setStatus(q,'correct');return fbBox(card,'ok','Correct!',(c.fb?`<p>${c.fb}</p>`:'')+why(q));}
+      lab.classList.add('is-bad');return miss(q,card,c.fb?`<p>${c.fb}</p>`:'');
+    }
+    const ok=q.choices.map((c,j)=>c.ok?j:-1).filter(j=>j>=0);
+    sel.forEach(j=>card.querySelector(`.choice[data-j="${j}"]`).classList.add(q.choices[j].ok?'is-ok':'is-bad'));
+    const wrong=sel.filter(j=>!q.choices[j].ok),missed=ok.filter(j=>!sel.includes(j));
+    if(!wrong.length&&!missed.length){setStatus(q,'correct');return fbBox(card,'ok','Correct! You found all of them.',why(q));}
+    let msg=`<p>You found ${sel.length-wrong.length} of ${ok.length} true statements${wrong.length?`, and ${wrong.length} of your choices ${wrong.length>1?'are':'is'} not true`:''}.</p>`;
+    wrong.forEach(j=>{if(q.choices[j].fb)msg+=`<p>• ${q.choices[j].fb}</p>`});
+    return miss(q,card,msg);
+  }
+  const r=gradeFields(q,card);
+  if(r.empty)return fbBox(card,'','Answer at least one part before checking.');
+  card.querySelectorAll('.field').forEach((el,i)=>{
+    const v=readField(card,q,i);
+    if(r.marks[i])el.classList.add('is-ok');else if(!isEmpty(v))el.classList.add('is-bad');
+    if(r.msgs[i]&&!isEmpty(v))el.querySelector('.fmsg').textContent=r.msgs[i];
+  });
+  if(r.ok){setStatus(q,'correct');return fbBox(card,'ok','Correct! Every part is right.',why(q));}
+  return miss(q,card,`<p>${r.nRight} of ${q.fields.length} parts are correct. Fix the ones marked ✗ and check again.</p>`);
+}
+function miss(q,card,msg){
+  tries[q.id]++;
+  const hint=q.hint?`<p class="hint"><b>Hint:</b> ${q.hint}</p>`:'';
+  fbBox(card,'bad','Not yet.',msg+hint+(tries[q.id]>=2?'<p class="hint">Still stuck? You can show the answer now.</p>':''));
+  if(tries[q.id]>=2)card.querySelector('[data-act="reveal"]').hidden=false;
+}
+function checkExplain(q,card){
+  const txt=card.querySelector('textarea').value.trim(),words=txt.split(/\s+/).filter(Boolean).length;
+  if(words<15)return fbBox(card,'','Keep writing.',`<p>You have ${words} word${words===1?'':'s'}. Write at least a few complete sentences (15+ words) before checking.</p>`);
+  const items=q.rubric.map(([label,rx])=>[label,rx.test(txt)]),hit=items.filter(x=>x[1]).length;
+  const list=`<ul class="rubric">${items.map(([l,y])=>`<li><span class="${y?'yes':'no'}">${y?'✓':'○'}</span><span>${l}</span></li>`).join('')}</ul>`;
+  const strong=hit>=items.length-1;
+  setStatus(q,'done');
+  fbBox(card,strong?'ok':'',strong?`Strong explanation: ${hit} of ${items.length} key ideas found.`:`${hit} of ${items.length} key ideas found.`,
+    `<p>${strong?'Compare with the model answer below to polish it.':'Add the ideas marked ○, then check again. The checker looks for key words, so also compare with the model answer.'}</p>${list}<details><summary>Model answer</summary><p class="model">${q.model}</p></details>`);
+}
+function reveal(q,card){
+  clearMarks(card);
+  if(q.type==='mc'){
+    card.querySelectorAll(`input[name="${q.id}"]`).forEach(x=>{x.checked=!!q.choices[+x.value].ok});
+    q.choices.forEach((c,j)=>{if(c.ok)card.querySelector(`.choice[data-j="${j}"]`).classList.add('is-answer')});
+  }else{
+    q.fields.forEach((fd,i)=>{const id=`${q.id}-f${i}`;
+      if(fd.k==='checks')fd.opts.forEach((o,j)=>{card.querySelector('#'+CSS.escape(`${id}-${j}`)).checked=!!o.ok});
+      else{const el=card.querySelector('#'+CSS.escape(id));el.value=fd.k==='formula'?[].concat(fd.a)[0]:fd.a;el.dispatchEvent(new Event('input'))}
+      card.querySelector(`.field[data-i="${i}"]`).classList.add('is-ok');});
+  }
+  if(store.status[q.id]!=='correct')setStatus(q,'revealed');
+  fbBox(card,'','Here is the answer.',why(q)+'<p class="hint">Try a similar question again later without looking.</p>');
+}
+function clearQ(q,card){
+  clearMarks(card);
+  card.querySelectorAll('input[type=text],textarea').forEach(x=>{x.value='';x.dispatchEvent(new Event('input'))});
+  card.querySelectorAll('select').forEach(x=>x.value='');
+  card.querySelectorAll('input[type=radio],input[type=checkbox]').forEach(x=>x.checked=false);
+  const fb=card.querySelector('.fb');fb.hidden=true;fb.innerHTML='';
+}
+
+/* ---------- events ---------- */
+build();
+document.getElementById('tiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(b)showTab(b.dataset.t)});
+document.getElementById('tiles').addEventListener('keydown',e=>{
+  if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const ids=TARGETS.map(t=>t.id),i=ids.indexOf(store.tab);
+  const n=ids[(i+(e.key==='ArrowRight'?1:ids.length-1))%ids.length];showTab(n);document.getElementById('tab-'+n).focus();});
+document.getElementById('panels').addEventListener('click',e=>{
+  const lv=e.target.closest('.seg button');if(lv){setLevel(lv.closest('.panel').dataset.t,lv.dataset.level);return}
+  const btn=e.target.closest('[data-act]');if(!btn)return;
+  const card=btn.closest('.q'),q=ALLQ[card.dataset.q];
+  ({check,reveal,clear:clearQ})[btn.dataset.act](q,card);
+});
+document.getElementById('panels').addEventListener('input',e=>{
+  if(e.target.classList.contains('formula')){const v=e.target.value.trim();e.target.nextElementSibling.innerHTML=v?'Reads as: '+f(esc(normF(v))):''}
+});
+document.getElementById('panels').addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target.matches('input[type=text]')){e.preventDefault();const card=e.target.closest('.q');check(ALLQ[card.dataset.q],card)}
+});
+const resetArea=document.getElementById('resetArea');
+resetArea.addEventListener('click',e=>{
+  const id=e.target.id;
+  if(id==='resetBtn')resetArea.innerHTML='<span>Clear all saved progress?</span><button class="btn primary" id="resetYes" type="button">Yes, reset</button><button class="btn" id="resetNo" type="button">Cancel</button>';
+  if(id==='resetYes'){store.status={};save();Object.values(ALLQ).forEach(q=>{paintBadge(q);clearQ(q,document.getElementById('card-'+q.id));tries[q.id]=0;document.querySelector(`#card-${q.id} [data-act="reveal"]`).hidden=true});progress();}
+  if(id==='resetYes'||id==='resetNo')resetArea.innerHTML='<button class="btn" id="resetBtn" type="button">Reset all progress</button>';
+});
+showTab(TARGETS.some(t=>t.id===store.tab)?store.tab:'41');
+</script>

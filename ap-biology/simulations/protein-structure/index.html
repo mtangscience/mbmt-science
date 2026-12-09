@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protein Structure Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+.site-nav{--sn-ink:var(--ink,var(--text-main,var(--head,#17202A)));--sn-muted:var(--muted,var(--text-muted,var(--mute,#566271)));--sn-line:var(--line,var(--border-color,#D5DBE2));--sn-accent:var(--accent,var(--primary,var(--a,#2550C0)));
+  display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;width:100%;box-sizing:border-box;margin:0 auto 14px;padding:0 0 10px;border-bottom:1px solid var(--sn-line);font-family:"JetBrains Mono",Consolas,monospace;font-size:.8rem;letter-spacing:.04em;text-align:left}
+.site-nav a{color:var(--sn-muted);text-decoration:none;padding:4px 2px;border-bottom:2px solid transparent}
+.site-nav a:hover{color:var(--sn-ink)}
+.site-nav a[aria-current="page"]{color:var(--sn-ink);border-bottom-color:var(--sn-accent)}
+.site-nav .site-brand{font-weight:600;color:var(--sn-ink);text-transform:uppercase;letter-spacing:.08em}
+.site-nav .site-links,.site-nav .site-sub{display:flex;gap:16px;flex-wrap:wrap}
+.site-nav .site-sub{flex-basis:100%;font-size:.76rem}
+.site-nav a:focus-visible{outline:3px solid var(--sn-accent);outline-offset:2px}
+</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cpath d=%27M12 3h8M13 3v9L6 26a2 2 0 0 0 2 3h16a2 2 0 0 0 2-3l-7-14V3%27 fill=%27none%27 stroke=%27%232550C0%27 stroke-width=%272.5%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27M9 21h14l3 5a2 2 0 0 1-2 3H8a2 2 0 0 1-2-3z%27 fill=%27%232550C0%27/%3E%3C/svg%3E">
+<style>
+/* Layout: the simulation is the page. Level tabs sit directly on top of it, the interaction
+   switches under the tabs, the sequence strip under the model; a slim side column holds the
+   level notes and the environment controls. */
+:root{
+  --bg:#edf1f4; --panel:#ffffff; --panel-2:#f4f7f9; --ink:#15212b; --muted:#566673; --line:#d6dee5;
+  --accent:#6b3fa0; --accent-soft:#efe7f8; --on-accent:#ffffff;
+  --water:#e2edf4; --water-dot:#9fbfd4; --backbone:#5d6f7d;
+  --np:#d38b12; --po:#1f9670; --ac:#d23c3a; --ba:#3263d2; --cys:#e7bf2c;
+  --helix:#d9467f; --strand:#0e9fb2; --hbond:#3f5868; --core:#f0a838;
+  --sub1:#c9566b; --sub2:#5b74cf; --sub3:#3f9a80; --sub4:#b07a2a;
+  --good:#1d8549; --warn:#b8720c; --bad:#c23636;
+  --font-d:"Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-b:"IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-m:"IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0d1419; --panel:#141e26; --panel-2:#192530; --ink:#e3ebf0; --muted:#95a6b3; --line:#283743;
+    --accent:#b993ea; --accent-soft:#2a2238; --on-accent:#16101f;
+    --water:#0e2030; --water-dot:#2d5470; --backbone:#94a8b8;
+    --np:#f0a637; --po:#3cc191; --ac:#f0605d; --ba:#6f95f3; --cys:#f2d25a;
+    --helix:#f06aa0; --strand:#2bc5d6; --hbond:#a9c2d2; --core:#f1b24a;
+    --sub1:#e07a8c; --sub2:#8299ea; --sub3:#5cc2a4; --sub4:#d9a24f;
+    --good:#4cc27e; --warn:#e7a73d; --bad:#ef6a6a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0d1419; --panel:#141e26; --panel-2:#192530; --ink:#e3ebf0; --muted:#95a6b3; --line:#283743;
+  --accent:#b993ea; --accent-soft:#2a2238; --on-accent:#16101f;
+  --water:#0e2030; --water-dot:#2d5470; --backbone:#94a8b8;
+  --np:#f0a637; --po:#3cc191; --ac:#f0605d; --ba:#6f95f3; --cys:#f2d25a;
+  --helix:#f06aa0; --strand:#2bc5d6; --hbond:#a9c2d2; --core:#f1b24a;
+  --sub1:#e07a8c; --sub2:#8299ea; --sub3:#5cc2a4; --sub4:#d9a24f;
+  --good:#4cc27e; --warn:#e7a73d; --bad:#ef6a6a;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-b);font-size:15px;line-height:1.5;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:18px 40px}
+h1,h2,h3{font-family:var(--font-d);text-wrap:balance;margin:0;line-height:1.15}
+p{margin:0}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1400px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+
+.masthead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
+.masthead h1{font-size:clamp(24px,3vw,32px);font-weight:700;letter-spacing:-.01em}
+.masthead p{color:var(--muted)}
+
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+@media (max-width: 960px){ .layout{grid-template-columns:minmax(0,1fr)} }
+.main{display:flex;flex-direction:column;gap:0;min-width:0}
+.side{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+
+/* Level tabs: the top edge of the simulation */
+.levelbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;overflow:hidden;background:var(--panel)}
+.lv{display:flex;flex-direction:column;align-items:flex-start;gap:0;text-align:left;cursor:pointer;padding:10px 14px;border:0;border-right:1px solid var(--line);background:var(--panel);min-width:0}
+.lv:last-child{border-right:0}
+.lv:hover{background:var(--panel-2)}
+.lv .top{display:flex;align-items:baseline;gap:8px}
+.lv .num{font-family:var(--font-d);font-size:24px;font-weight:700;line-height:1.1;color:var(--muted)}
+.lv .name{font-family:var(--font-d);font-weight:600;font-size:16px}
+.lv .stat{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.lv[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+.lv[aria-selected="true"] .num,.lv[aria-selected="true"] .stat{color:var(--bg);opacity:.8}
+@media (max-width:560px){ .lv{padding:8px 6px;align-items:center;text-align:center} .lv .top{flex-direction:column;align-items:center;gap:0} .lv .num{font-size:19px} .lv .name{font-size:12.5px} .lv .stat{display:none} }
+
+/* Show bar: interaction switches or symbol key */
+.showbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:8px 12px;background:var(--panel-2);border:1px solid var(--line);border-bottom:0}
+.showbar .lab{font-size:12px;font-family:var(--font-m);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:4px 10px 4px 8px;border-radius:999px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-size:13.5px;user-select:none}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip .box{width:15px;height:15px;border-radius:4px;border:1.5px solid var(--muted);display:grid;place-items:center;font-size:11px;line-height:1}
+.chip input:checked + .box{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.chip input:checked + .box::after{content:"✓"}
+.chip:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.chip input:not(:checked) ~ .txt,.chip input:not(:checked) ~ .sw{opacity:.45}
+.key{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;padding:2px 6px}
+.sym{width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-weight:700;font-size:14px;font-family:var(--font-m);flex:none}
+.sym.small{font-size:10.5px}
+.sw{display:inline-block;width:22px;height:4px;border-radius:2px;flex:none}
+.sw.hb{background:repeating-linear-gradient(90deg,var(--po) 0 3px,transparent 3px 6px)}
+.sw.bb{background:repeating-linear-gradient(90deg,var(--hbond) 0 4px,transparent 4px 7px)}
+.sw.ionic{background:linear-gradient(90deg,var(--ba),var(--ac));height:5px}
+.sw.np{background:var(--core);height:8px;border-radius:4px;opacity:.75}
+.sw.ss{background:var(--cys);height:5px}
+.sw.helix{background:var(--helix);height:6px}
+.sw.strand{background:var(--strand);height:6px}
+.np-bg{background:var(--np)} .po-bg{background:var(--po)} .ac-bg{background:var(--ac)} .ba-bg{background:var(--ba)}
+
+/* Viewer */
+.viewer{position:relative;overflow:hidden;height:clamp(380px,60vh,620px);background:var(--water);border:1px solid var(--line);border-radius:0 0 12px 12px}
+.viewer canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+.ov{position:absolute;pointer-events:none;display:flex;gap:6px}
+.ov-tr{top:12px;right:12px}
+.ov-br{right:12px;bottom:12px;pointer-events:auto}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12.5px;font-weight:600;background:var(--panel);border:1px solid var(--line)}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--good)}
+.pill.warn i{background:var(--warn)} .pill.bad i{background:var(--bad)}
+.toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);max-width:min(560px,calc(100% - 200px));padding:7px 14px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:500;text-align:center;pointer-events:none;transition:opacity .35s;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.toast.off{opacity:0}
+@media (max-width:600px){ .toast{top:auto;bottom:56px;max-width:calc(100% - 24px)} }
+.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:12.5px;box-shadow:0 4px 14px rgba(0,0,0,.12);white-space:nowrap}
+.btn{padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-size:13.5px;font-weight:500}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+
+/* Sequence strip */
+.seqcard{margin-top:14px;padding:10px 14px;display:flex;flex-direction:column;gap:6px}
+.seq-top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between}
+.seq-top h3{font-size:15px;font-weight:600}
+.seq-top .ctrl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select{padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel-2)}
+.strip-scroll{overflow-x:auto;padding-bottom:4px}
+.strip{display:flex;gap:2px;align-items:stretch;width:max-content;min-width:100%}
+.term{font-family:var(--font-m);font-size:11px;color:var(--muted);display:flex;align-items:center;padding:12px 4px 18px}
+.rc{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;background:none;border:0;padding:0 1px;border-radius:6px}
+.rc .i{font-family:var(--font-m);font-size:9.5px;color:var(--muted);height:12px;font-variant-numeric:tabular-nums}
+.rc .l{width:24px;height:26px;border-radius:5px;display:grid;place-items:center;font-family:var(--font-m);font-weight:600;font-size:14px;color:#fff}
+.rc .s{width:100%;height:7px;margin-top:3px}
+.rc .s.H{background:var(--helix)} .rc .s.E{background:var(--strand)} .rc .s.C{background:linear-gradient(var(--backbone),var(--backbone)) center/100% 2px no-repeat}
+.rc .s.Eend{clip-path:polygon(0 0,60% 0,100% 50%,60% 100%,0 100%)}
+.rc .s.Hs{border-radius:4px 0 0 4px} .rc .s.He{border-radius:0 4px 4px 0}
+.rc.sel .l{outline:3px solid var(--accent);outline-offset:1px}
+.rc:hover .l{filter:brightness(1.12)}
+.rc .l.cys{box-shadow:inset 0 0 0 2.5px var(--cys)}
+.hint{font-size:12.5px;color:var(--muted)}
+
+/* Side panels */
+.panel{padding:16px;display:flex;flex-direction:column;gap:10px}
+.panel h2{font-size:18px;font-weight:600}
+.panel p,.panel li{font-size:14px}
+.panel ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.kicker{font-family:var(--font-m);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.trylist{display:flex;flex-direction:column;gap:6px}
+.try{display:flex;gap:10px;align-items:center;text-align:left;padding:8px 10px;border-radius:8px;border:1px dashed var(--line);background:var(--panel-2);cursor:pointer;font-size:13.5px}
+.try:hover{border-color:var(--accent);border-style:solid}
+.try .go{font-size:13px;color:var(--accent);font-weight:700;flex:none}
+.note{font-size:13px;color:var(--muted)}
+.slider{display:flex;flex-direction:column;gap:2px}
+.slider .top{display:flex;justify-content:space-between;font-size:14px}
+.slider output{font-family:var(--font-m);font-variant-numeric:tabular-nums;font-weight:600}
+.slider input[type=range]{width:100%;accent-color:var(--accent)}
+.scale{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-family:var(--font-m)}
+.toggle{display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:14px}
+.toggle input{margin-top:3px;accent-color:var(--accent);width:16px;height:16px;flex:none}
+.btnrow{display:flex;flex-wrap:wrap;gap:6px}
+
+/* Amino acid picker */
+.pop{position:fixed;z-index:20;width:min(330px,calc(100vw - 24px));background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.22);padding:12px;display:flex;flex-direction:column;gap:8px}
+.pop-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pop-h b{font-family:var(--font-d);font-size:15px}
+.pop-x{border:0;background:none;cursor:pointer;font-size:18px;line-height:1;color:var(--muted);padding:2px 6px;border-radius:6px}
+.grp{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.grp-l{width:100%;font-size:12px;color:var(--muted);font-family:var(--font-m);font-weight:600}
+.aa{min-width:44px;padding:3px 5px;border-radius:7px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-family:var(--font-m);font-size:11.5px;line-height:1.15;display:flex;flex-direction:column;align-items:center;border-bottom-width:3px}
+.aa b{font-size:14px}
+.aa:hover{background:var(--panel-2)}
+.aa[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.aa.np{border-bottom-color:var(--np)} .aa.po{border-bottom-color:var(--po)} .aa.ac{border-bottom-color:var(--ac)} .aa.ba{border-bottom-color:var(--ba)}
+
+/* 3D controls */
+.ov-bl{left:12px;bottom:12px;pointer-events:auto;align-items:center;flex-wrap:wrap}
+.hint3d{font-size:12px;color:var(--muted);background:var(--panel);padding:3px 9px;border-radius:999px;border:1px solid var(--line)}
+.viewer canvas.grab{cursor:grab}
+.viewer canvas.grabbing{cursor:grabbing}
+@media (max-width:600px){ .hint3d{display:none} }
+
+/* Hb case study */
+.hbstrip{display:flex;gap:3px;flex-wrap:wrap}
+.hbstrip span{display:flex;flex-direction:column;align-items:center;font-family:var(--font-m);font-size:10px;color:var(--muted)}
+.hbstrip b{width:34px;height:24px;border-radius:5px;display:grid;place-items:center;color:#fff;font-size:12px}
+.hbstrip .hot b{outline:3px solid var(--accent);outline-offset:1px}
+
+@media (prefers-reduced-motion: reduce){ *{transition:none!important} }
+</style>
+
+<div class="wrap">
+  <nav class="site-nav" aria-label="Site"><a class="site-brand" href="/">Science Classes</a><span class="site-links"><a href="/ap-biology">AP Biology</a><a href="/chemistry">Chemistry</a></span><span class="site-sub"><a href="/ap-biology/simulations" aria-current="page">Simulations</a><a href="/ap-biology/study-hub">Study Hub</a><a href="/ap-biology#review">Review stations</a></span></nav>
+<header class="masthead">
+    <h1>Protein Structure Lab</h1>
+    <p>Change the amino acid sequence and watch it shape every level of structure.</p>
+  </header>
+
+  <div class="layout">
+    <div class="main">
+      <nav class="levelbar" role="tablist" aria-label="Level of protein structure">
+        <button class="lv" role="tab" data-level="1" aria-selected="true" type="button"><span class="top"><span class="num">1°</span><span class="name">Primary</span></span><span class="stat" id="s1"></span></button>
+        <button class="lv" role="tab" data-level="2" aria-selected="false" type="button"><span class="top"><span class="num">2°</span><span class="name">Secondary</span></span><span class="stat" id="s2"></span></button>
+        <button class="lv" role="tab" data-level="3" aria-selected="false" type="button"><span class="top"><span class="num">3°</span><span class="name">Tertiary</span></span><span class="stat" id="s3"></span></button>
+        <button class="lv" role="tab" data-level="4" aria-selected="false" type="button"><span class="top"><span class="num">4°</span><span class="name">Quaternary</span></span><span class="stat" id="s4"></span></button>
+      </nav>
+
+      <div class="showbar" id="showbar">
+        <div id="symKey" style="display:contents">
+          <span class="lab">R groups</span>
+          <span class="key"><span class="sym ba-bg">+</span>Basic: positive</span>
+          <span class="key"><span class="sym ac-bg">−</span>Acidic: negative</span>
+          <span class="key"><span class="sym po-bg small">δ±</span>Polar: partial charges</span>
+          <span class="key"><span class="sym np-bg"></span>Nonpolar: no charge</span>
+        </div>
+        <div id="toggles" style="display:contents" hidden>
+          <span class="lab">Show</span>
+          <label class="chip"><input type="checkbox" id="tHb" checked><span class="box"></span><span class="sw hb"></span><span class="txt">Hydrogen bonds</span></label>
+          <label class="chip"><input type="checkbox" id="tIonic" checked><span class="box"></span><span class="sw ionic"></span><span class="txt">Ionic bonds</span></label>
+          <label class="chip"><input type="checkbox" id="tNp" checked><span class="box"></span><span class="sw np"></span><span class="txt">Nonpolar interactions</span></label>
+          <label class="chip" id="chipDs"><input type="checkbox" id="tDs" checked><span class="box"></span><span class="sw ss"></span><span class="txt">Disulfide bridges</span></label>
+        </div>
+        <div id="hbKey" style="display:contents" hidden>
+          <span class="lab">Key</span>
+          <span class="key"><span class="sym" style="background:var(--sub1)"></span>α subunit</span>
+          <span class="key"><span class="sym" style="background:var(--sub2)"></span>β subunit</span>
+          <span class="key"><span class="sym ac-bg">−</span>Glu 6</span>
+          <span class="key"><span class="sym np-bg"></span>Val 6</span>
+        </div>
+      </div>
+
+      <section class="viewer" id="viewer" aria-label="Protein model">
+        <canvas id="bg" aria-hidden="true"></canvas>
+        <canvas id="gl" aria-hidden="true"></canvas>
+        <canvas id="cv" role="img" aria-label="3D model of the protein chain. Drag to rotate it; click an amino acid to change it."></canvas>
+        <div class="ov ov-tr"><span class="pill" id="pill"><i></i><span id="pillText">Folded</span></span></div>
+        <div class="ov ov-br"><button class="btn primary" id="replayBtn" type="button" hidden>Replay folding</button></div>
+        <div class="ov ov-bl" id="spinCtl" hidden><button class="btn" id="spinBtn" type="button" aria-pressed="true">Pause spin</button><button class="btn" id="frontBtn" type="button">Front view</button><span class="hint3d">Drag the model to rotate it any direction</span></div>
+        <div class="toast off" id="toast" role="status" aria-live="polite"></div>
+        <div class="tip" id="tip" hidden></div>
+      </section>
+
+      <section class="card seqcard" aria-label="Amino acid sequence">
+        <div class="seq-top">
+          <h3>Sequence <span class="hint" id="seqLen"></span></h3>
+          <div class="ctrl">
+            <label class="hint" for="preset">Sample protein</label>
+            <select id="preset"></select>
+            <button class="btn" id="randomBtn" type="button">Random</button>
+          </div>
+        </div>
+        <div class="strip-scroll"><div class="strip" id="strip"></div></div>
+        <p class="hint">Click any amino acid, here or in the model, to change it.</p>
+      </section>
+    </div>
+
+    <aside class="side">
+      <section class="card panel" id="panel-1">
+        <h2>Primary structure</h2>
+        <p>The <b>order</b> of amino acids, linked by peptide bonds. The backbone is the same for all of them. Only the <b>R group</b> changes.</p>
+        <p>The charge on each R group decides what it will attract at every level above.</p>
+        <p class="kicker">Try it</p>
+        <div class="trylist">
+          <button class="try" type="button" data-try="flip"><span class="go">▶</span><span>Swap a − R group for a + one</span></button>
+        </div>
+      </section>
+
+      <section class="card panel" id="panel-2" hidden>
+        <h2>Secondary structure</h2>
+        <p><b>Hydrogen bonds between backbone atoms</b> (C=O and N–H) coil the chain into α-helices and zip strands into β-pleated sheets.</p>
+        <p>R groups that end up side by side can also attract each other, which helps one shape form over another.</p>
+        <ul>
+          <li><b>Helix formers:</b> Ala, Glu, Leu, Met, Lys</li>
+          <li><b>Sheet formers:</b> Val, Ile, Tyr, Phe, Thr</li>
+          <li><b>Breakers:</b> Pro, Gly</li>
+        </ul>
+        <p class="kicker">Try it</p>
+        <div class="trylist">
+          <button class="try" type="button" data-try="replay"><span class="go">▶</span><span>Watch the straight chain twist into shape again</span></button>
+          <button class="try" type="button" data-try="pro"><span class="go">▶</span><span>Put a proline in the middle of the helix</span></button>
+          <button class="try" type="button" data-try="loadsheet"><span class="go">▶</span><span>Load a chain made of β-sheets</span></button>
+        </div>
+      </section>
+
+      <section class="card panel" id="panel-3" hidden>
+        <h2>Tertiary structure</h2>
+        <p>R groups across the whole chain interact. The chain <b>bends at its loops</b> so that nonpolar R groups hide in the middle and charged and polar ones face water.</p>
+        <p class="kicker">Try it</p>
+        <div class="trylist">
+          <button class="try" type="button" data-try="replay"><span class="go">▶</span><span>Replay the folding</span></button>
+          <button class="try" type="button" data-try="heat"><span class="go">▶</span><span>Heat to 85 °C, then cool back</span></button>
+        </div>
+      </section>
+
+      <section class="card panel" id="panel-4" hidden>
+        <h2>Quaternary structure</h2>
+        <p>Some proteins are <b>several folded chains</b> joined together. Nonpolar R groups left on the surface stick the chains to each other.</p>
+        <p class="note" id="quatNote"></p>
+        <label class="toggle"><input type="checkbox" id="tHbCase"><span><b>Case study:</b> sickle-cell hemoglobin</span></label>
+        <div id="hbPanel" hidden style="display:flex;flex-direction:column;gap:8px">
+          <p class="note">First amino acids of the β chain:</p>
+          <div class="hbstrip" id="hbStrip"></div>
+          <div class="btnrow">
+            <button class="btn" id="hbMut" type="button" aria-pressed="false">Mutate Glu 6 → Val</button>
+            <button class="btn" id="hbO2" type="button" aria-pressed="false">Lower oxygen</button>
+          </div>
+          <p class="note" id="hbText"></p>
+        </div>
+        <p class="kicker">Try it</p>
+        <div class="trylist">
+          <button class="try" type="button" data-try="loadzip"><span class="go">▶</span><span>Load a helix with a nonpolar stripe</span></button>
+          <button class="try" type="button" data-try="sticky"><span class="go">▶</span><span>Swap that helix's Leu for polar Gln</span></button>
+        </div>
+      </section>
+
+      <section class="card panel" aria-label="Environment">
+        <h2>Environment</h2>
+        <div class="slider">
+          <div class="top"><label for="temp">Temperature</label><output id="tempOut">37 °C</output></div>
+          <input type="range" id="temp" min="0" max="100" step="1" value="37">
+          <div class="scale"><span>0</span><span>body 37</span><span>100 °C</span></div>
+        </div>
+        <div class="slider">
+          <div class="top"><label for="ph">pH</label><output id="phOut">7.4</output></div>
+          <input type="range" id="ph" min="1" max="14" step="0.1" value="7.4">
+          <div class="scale"><span>1</span><span>7</span><span>14</span></div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="reduce"><span>Add reducing agent (breaks disulfide bridges)</span></label>
+        <p class="note" id="envNote"></p>
+        <div class="btnrow"><button class="btn" id="envReset" type="button">Reset to body conditions</button></div>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<div class="pop" id="pop" hidden role="dialog" aria-label="Change amino acid">
+  <div class="pop-h"><b id="popTitle"></b><button class="pop-x" id="popX" type="button" aria-label="Close">×</button></div>
+  <div id="popBody" style="display:flex;flex-direction:column;gap:8px"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(() => {
+'use strict';
+const B = 22; // one residue spacing, world units
+
+// ---------- Amino acid data (Chou–Fasman propensities, simplified hydrophobicity) ----------
+const AA = {
+  G:{n3:'Gly',name:'Glycine',cls:'np',pa:0.57,pb:0.75,hyd:0.2},
+  A:{n3:'Ala',name:'Alanine',cls:'np',pa:1.42,pb:0.83,hyd:0.5},
+  V:{n3:'Val',name:'Valine',cls:'np',pa:1.06,pb:1.70,hyd:1},
+  L:{n3:'Leu',name:'Leucine',cls:'np',pa:1.21,pb:1.30,hyd:1},
+  I:{n3:'Ile',name:'Isoleucine',cls:'np',pa:1.08,pb:1.60,hyd:1},
+  M:{n3:'Met',name:'Methionine',cls:'np',pa:1.45,pb:1.05,hyd:0.8},
+  F:{n3:'Phe',name:'Phenylalanine',cls:'np',pa:1.13,pb:1.38,hyd:1},
+  W:{n3:'Trp',name:'Tryptophan',cls:'np',pa:1.08,pb:1.37,hyd:0.8},
+  P:{n3:'Pro',name:'Proline',cls:'np',pa:0.57,pb:0.55,hyd:0.3},
+  S:{n3:'Ser',name:'Serine',cls:'po',pa:0.77,pb:0.75,hyd:0},
+  T:{n3:'Thr',name:'Threonine',cls:'po',pa:0.83,pb:1.19,hyd:0},
+  C:{n3:'Cys',name:'Cysteine',cls:'po',pa:0.70,pb:1.19,hyd:0.4},
+  N:{n3:'Asn',name:'Asparagine',cls:'po',pa:0.67,pb:0.89,hyd:0},
+  Q:{n3:'Gln',name:'Glutamine',cls:'po',pa:1.11,pb:1.10,hyd:0},
+  Y:{n3:'Tyr',name:'Tyrosine',cls:'po',pa:0.69,pb:1.47,hyd:0.3},
+  D:{n3:'Asp',name:'Aspartate',cls:'ac',pa:1.01,pb:0.54,hyd:0,pKa:3.9},
+  E:{n3:'Glu',name:'Glutamate',cls:'ac',pa:1.51,pb:0.37,hyd:0,pKa:4.2},
+  K:{n3:'Lys',name:'Lysine',cls:'ba',pa:1.16,pb:0.74,hyd:0,pKa:10.5},
+  R:{n3:'Arg',name:'Arginine',cls:'ba',pa:0.98,pb:0.93,hyd:0,pKa:12.5},
+  H:{n3:'His',name:'Histidine',cls:'ba',pa:1.00,pb:0.87,hyd:0,pKa:6.0}
+};
+const GROUPS = [['np','GAVLIMFWP','Nonpolar'],['po','STCNQY','Polar (δ±)'],['ac','DE','Acidic (−)'],['ba','KRH','Basic (+)']];
+const SSN = {H:'α-helix',E:'β-strand',C:'loop'};
+const PRESETS = {
+  mixed:{name:'Mixed α/β protein', seq:'MKVCVYVNGKTYRVTVCDPSPEELLKKALELAKKSLG'},
+  helix:{name:'Two-helix bundle', seq:'SPEELLKKALELAKKGNPDPEKLAELLKKALEMLG'},
+  sheet:{name:'β-hairpin sheet', seq:'GKTWTVTVNGKTYRVEVYDGRTVKIVVTYG'},
+  zipper:{name:'Sticky helix (Leu stripe)', seq:'RMKQLEDKLEELLSKLEHLENELARLKKLLGER'},
+  pg:{name:'Proline & glycine rich', seq:'GSPGPSGNPGQPSGPKPGSEPGSPGN'}
+};
+
+// ---------- State ----------
+const env = {T:37, pH:7.4, reducing:false};
+const show = {hb:true, ionic:true, np:true, ds:true};
+const st = {seq:[], info:null, q:[], level:1, s:1, Tm:70, hover:-1, sel:-1};
+const hb = {on:false, sickle:false, lowO2:false, f:0, tets:[]};
+
+const charge = c => { const a=AA[c]; if(a.cls==='ac') return -1/(1+Math.pow(10,a.pKa-env.pH)); if(a.cls==='ba') return 1/(1+Math.pow(10,env.pH-a.pKa)); return 0; };
+const hbCap = c => 'STNQYHDEKR'.includes(c);
+const isCharged = i => Math.abs(st.q[i])>=0.5;
+function symOf(i){ const c=st.seq[i], q=st.q[i]; if(q>=0.5) return '+'; if(q<=-0.5) return '−'; if(c==='C') return 'SH'; return AA[c].cls==='np'?'':'δ±'; }
+function kindWord(i){ const s=symOf(i); return s==='+'?'positive (+)':s==='−'?'negative (−)':s===''?'nonpolar':'polar (δ±)'; }
+function classify(i,j){
+  const a=st.seq[i], b=st.seq[j];
+  if(st.q[i]*st.q[j]<-0.2) return 'ionic';
+  if(AA[a].hyd>=0.5&&AA[b].hyd>=0.5) return 'np';
+  if(hbCap(a)&&hbCap(b)&&!(isCharged(i)&&isCharged(j))) return 'hb';
+  return null;
+}
+const dist=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z);
+
+// ---------- Secondary structure prediction (simplified Chou–Fasman) ----------
+function runs(ss){ const out=[]; let s=0; for(let i=1;i<=ss.length;i++){ if(i===ss.length||ss[i]!==ss[s]){ out.push({type:ss[s],start:s,end:i-1}); s=i; } } return out; }
+function predictSS(seq){
+  const n=seq.length, ss=new Array(n).fill('C'), pa=[], pb=[];
+  for(let i=0;i<n;i++){ let a=0,b=0,c=0; for(let j=Math.max(0,i-2);j<=Math.min(n-1,i+2);j++){a+=AA[seq[j]].pa;b+=AA[seq[j]].pb;c++;} pa.push(a/c); pb.push(b/c); }
+  for(let i=0;i<n;i++){ if(pa[i]>=1.05&&pa[i]>=pb[i]) ss[i]='H'; else if(pb[i]>=1.05&&pb[i]>pa[i]) ss[i]='E'; }
+  const brk=[];
+  for(let i=0;i<n;i++) if(seq[i]==='P'){ brk.push(i); if(i>0&&ss[i]!=='C'&&ss[i-1]===ss[i]){ brk.push(i-1); if(i+1<n) brk.push(i+1); } }
+  for(const i of brk) ss[i]='C';
+  ss[0]='C'; ss[n-1]='C';
+  for(const g of runs(ss)){ const len=g.end-g.start+1; if((g.type==='H'&&len<5)||(g.type==='E'&&len<3)) for(let k=g.start;k<=g.end;k++) ss[k]='C'; }
+  let segs=runs(ss);
+  const strands=segs.filter(g=>g.type==='E');
+  const pairs=[], paired=new Set();
+  for(let k=0;k<strands.length-1;k++){
+    const A=strands[k], Bs=strands[k+1];
+    if(Bs.start-A.end-1<2) continue;
+    const parallel=segs.some(g=>g.type==='H'&&g.start>A.end&&g.end<Bs.start);
+    const L=Math.min(A.end-A.start+1,Bs.end-Bs.start+1), rungs=[];
+    for(let t=0;t<L;t++) rungs.push(parallel?[A.end-L+1+t,Bs.start+t]:[A.end-t,Bs.start+t]);
+    pairs.push({a:A,b:Bs,parallel,rungs}); paired.add(A.start); paired.add(Bs.start);
+  }
+  for(const g of strands) if(!paired.has(g.start)) for(let k=g.start;k<=g.end;k++) ss[k]='C';
+  segs=runs(ss);
+  const hid=new Array(n).fill(-1), eid=new Array(n).fill(-1);
+  segs.forEach((g,k)=>{ for(let i=g.start;i<=g.end;i++){ if(g.type==='H'){ hid[i]=k; eid[i]=k; } if(g.type==='E') eid[i]=1000; } });
+  const rungSet=new Set(); for(const p of pairs) for(const [a,b] of p.rungs) rungSet.add(Math.min(a,b)+'-'+Math.max(a,b));
+  return {ss,segs,pairs,hid,eid,rungSet};
+}
+
+// ---------- Simulation (3D) ----------
+function emptyInts(){ return {bb:[],hb:[],ionic:[],np:[]}; }
+function blank(){ return {core:0,ionic:0,hb:0,np:0,ds:0,patch:0}; }
+function makeSim(){ return {p:[],v:[],r:[],ds:new Set(),m1:1,amp:0,ramp:1,frame:0,stats:blank(),avg:blank(),patch:0,exposed:[],buried:[],ints:emptyInts(),flags:{},seen:new Set(),frames:{},f2:1,hs:1,es:1,ha:[]}; }
+// 2° formation progress: f2 runs from -0.15 (straighten the chain) to 1. Helices coil first, residue by
+// residue from the N-terminal end; then strands come together and H-bond "rungs" zip up from the turn.
+function setForm(S){
+  const f2=S.f2, n=st.seq.length, info=st.info;
+  S.hs=ease(Math.max(0,Math.min(1,f2/0.45))); S.es=ease(Math.max(0,Math.min(1,(f2-0.42)/0.53)));
+  if(S.ha.length!==n) S.ha=new Array(n).fill(0);
+  for(let i=0;i<n;i++) S.ha[i]=0;
+  for(const g of info.segs){ if(g.type!=='H') continue; const L=g.end-g.start+1, front=S.hs*(L+3); for(let i=g.start;i<=g.end;i++) S.ha[i]=Math.max(0,Math.min(1,front-(i-g.start))); }
+}
+const rungF=(S,t,R)=>Math.max(0,Math.min(1,S.es*(R+2)-t));
+const view=makeSim(), ref=makeSim();
+
+function initSim(S,n,snake){
+  const tg=snakeTargets(n); S.p=[]; S.v=[];
+  for(let i=0;i<n;i++){
+    S.p.push(snake?{x:tg[i].x,y:tg[i].y,z:0}:{x:(i-(n-1)/2)*B*0.95,y:Math.sin(i*0.7)*8,z:Math.cos(i*0.9)*8+(Math.random()-0.5)*6});
+    S.v.push({x:0,y:0,z:0});
+  }
+  S.ds.clear(); S.r=S.p.map(q=>({x:q.x,y:q.y,z:q.z})); S.avg=blank(); S.patch=0; S.buried=[]; S.exposed=[]; S.ints=emptyInts(); S.frames={};
+}
+
+let snakeCache={n:0,aspect:0,t:[]};
+function snakeTargets(n){
+  const aspect=(W&&H)?W/H:1.6;
+  if(snakeCache.n===n&&Math.abs(snakeCache.aspect-aspect)<0.05) return snakeCache.t;
+  const per=Math.max(5,Math.min(14,Math.round(Math.sqrt(n*aspect*2.4))));
+  const rows=Math.ceil(n/per), dx=B*1.75, dy=B*4.6, t=[];
+  for(let i=0;i<n;i++){ const row=Math.floor(i/per); let col=i%per; if(row%2) col=per-1-col; t.push({x:(col-(per-1)/2)*dx,y:(row-(rows-1)/2)*dy,z:0,row}); }
+  snakeCache={n,aspect,t}; return t;
+}
+
+function cons(P,i,j,rest,k){ const a=P[i],b=P[j]; const dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z; const d=Math.hypot(dx,dy,dz)||1e-4; const c=(d-rest)/d*0.5*k; a.x+=dx*c;a.y+=dy*c;a.z+=dz*c;b.x-=dx*c;b.y-=dy*c;b.z-=dz*c; }
+const ease=t=>t*t*(3-2*t);
+
+function stepSim(S,mode){
+  const seq=st.seq,n=seq.length,P=S.p,V=S.v,info=st.info,q=st.q;
+  if(P.length!==n) return;
+  S.frame++;
+  if(mode===1){
+    const tg=snakeTargets(n);
+    for(let i=0;i<n;i++){ P[i].x+=(tg[i].x-P[i].x)*0.14; P[i].y+=(tg[i].y-P[i].y)*0.14; P[i].z+=(0-P[i].z)*0.14; V[i].x=V[i].y=V[i].z=0; }
+    S.m1+=(1-S.m1)*0.12; S.amp+=(0-S.amp)*0.15; S.ds.clear();
+    computeRender(S); if(S.frame%8===0) updateStats(S,mode); return;
+  }
+  S.m1+=(0-S.m1)*0.12;
+  if(mode===2&&S.f2<1) S.f2=Math.min(1,S.f2+1/1300);
+  if(mode!==2) S.f2=1;
+  if(mode===2&&S.f2<0){ // first lay the flat 1° chain out as one straight line
+    for(let i=0;i<n;i++){ const tx=(i-(n-1)/2)*B*0.95; P[i].x+=(tx-P[i].x)*0.05; P[i].y+=(0-P[i].y)*0.05; P[i].z+=(Math.sin(i*0.9)*3-P[i].z)*0.05; V[i].x=V[i].y=V[i].z=0; }
+    S.amp+=(st.s-S.amp)*0.05; setForm(S); computeRender(S); if(S.frame%8===0) updateStats(S,mode); return;
+  }
+  setForm(S);
+  const s=st.s, sH=s; S.amp+=(sH-S.amp)*0.05;
+  const tert=mode>=3;
+  if(tert&&S.ramp<1) S.ramp=Math.min(1,S.ramp+1/900);
+  const rf=tert?ease(S.ramp):0;
+  if(!tert||env.reducing) S.ds.clear();
+  const F=new Array(n); for(let i=0;i<n;i++) F[i]={x:0,y:0,z:0};
+  let cx=0,cy=0,cz=0; for(const p of P){cx+=p.x;cy+=p.y;cz+=p.z;} cx/=n; cy/=n; cz/=n;
+  if(rf>0){
+    let hx=0,hy=0,hz=0,hw=0;
+    for(let i=0;i<n;i++){ const h=AA[seq[i]].hyd; if(h>=0.25){hx+=P[i].x*h;hy+=P[i].y*h;hz+=P[i].z*h;hw+=h;} }
+    if(hw>0){hx/=hw;hy/=hw;hz/=hw;} else {hx=cx;hy=cy;hz=cz;}
+    for(let i=0;i<n;i++){
+      const a=AA[seq[i]];
+      if(a.hyd>=0.25){ const k=0.0035*a.hyd*s*rf; F[i].x+=(hx-P[i].x)*k; F[i].y+=(hy-P[i].y)*k; F[i].z+=(hz-P[i].z)*k; }
+      else { const dx=P[i].x-cx,dy=P[i].y-cy,dz=P[i].z-cz,d=Math.hypot(dx,dy,dz)||1; if(d<3.2*B){ const k=(isCharged(i)?0.02:0.012)*s*rf; F[i].x+=dx/d*k; F[i].y+=dy/d*k; F[i].z+=dz/d*k; } }
+    }
+  }
+  const spread=1-rf, eid=info.eid;
+  for(let i=0;i<n;i++){
+    const hi=AA[seq[i]].hyd;
+    for(let j=i+2;j<n;j++){
+      const dx=P[j].x-P[i].x,dy=P[j].y-P[i].y,dz=P[j].z-P[i].z,d=Math.hypot(dx,dy,dz)||1;
+      if(d>7*B) continue;
+      let fm=0;
+      if(spread>0.01&&j-i>4&&(eid[i]<0||eid[i]!==eid[j])&&d<4.5*B) fm-=0.05*spread*(1-d/(4.5*B));
+      if(rf>0){
+        const hj=AA[seq[j]].hyd;
+        if(hi>=0.25&&hj>=0.25&&d<5*B) fm+=0.016*hi*hj*s*rf;
+        const qq=q[i]*q[j];
+        if(Math.abs(qq)>0.01&&d<6*B){ const e=-qq*0.5/Math.pow(Math.max(d/B,1),2); fm+=(e>0?e*(0.3+0.7*s):e)*rf; }
+        if(hbCap(seq[i])&&hbCap(seq[j])&&!(isCharged(i)&&isCharged(j))&&d<3*B) fm+=0.006*s*rf;
+        if(seq[i]==='C'&&seq[j]==='C'&&!env.reducing&&d<8*B) fm+=0.02*Math.max(s,0.3)*rf;
+      }
+      if(fm){ const ux=dx/d*fm,uy=dy/d*fm,uz=dz/d*fm; F[i].x+=ux;F[i].y+=uy;F[i].z+=uz;F[j].x-=ux;F[j].y-=uy;F[j].z-=uz; }
+    }
+  }
+  if(!tert) for(let i=0;i<n;i++){ F[i].x+=(cx-P[i].x)*0.0006; F[i].y+=(cy-P[i].y)*0.0006; F[i].z+=(cz-P[i].z)*0.0006; }
+  const noise=0.12+env.T/100*0.55+(1-s)*0.5;
+  const damp=tert&&S.ramp<1?0.8:0.84;
+  for(let i=0;i<n;i++){
+    V[i].x=(V[i].x+F[i].x+(Math.random()-0.5)*noise)*damp; V[i].y=(V[i].y+F[i].y+(Math.random()-0.5)*noise)*damp; V[i].z=(V[i].z+F[i].z+(Math.random()-0.5)*noise)*damp;
+    P[i].x+=V[i].x; P[i].y+=V[i].y; P[i].z+=V[i].z;
+  }
+  const hid=info.hid, bond=B*(1-0.42*sH);
+  for(let it=0;it<8;it++){
+    const ha=S.ha, bw=w=>B*(1-0.42*sH*w);
+    for(let i=0;i<n-1;i++){ const inH=hid[i]>=0&&hid[i]===hid[i+1]; cons(P,i,i+1,inH?bw(Math.min(ha[i],ha[i+1])):B,1); }
+    if(sH>0.03){
+      for(const g of info.segs){
+        if(g.type==='H'){ for(let i=g.start;i<=g.end;i++){
+            for(const [k,st0] of [[2,0.6],[4,0.5],[8,0.4]]){ if(i+k>g.end) continue; let w=1; for(let j=i;j<=i+k;j++) w=Math.min(w,ha[j]); if(w>0.01) cons(P,i,i+k,k*bw(w),st0*sH*w); } }
+          const we=Math.min(ha[g.start],ha[g.end]); if(we>0.01) cons(P,g.start,g.end,(g.end-g.start)*bw(we),0.35*sH*we); }
+        else if(g.type==='E'&&S.es>0.01){ for(let i=g.start;i+2<=g.end;i++) cons(P,i,i+2,1.9*B,0.5*sH*S.es); }
+      }
+      for(const pr of info.pairs){ const R=pr.rungs, L=R.length; for(let t=0;t<L;t++){ const f=rungF(S,t,L); if(f<=0) continue; cons(P,R[t][0],R[t][1],1.45*B,0.45*sH*f); if(t+1<L){ const f2=Math.min(f,rungF(S,t+1,L)); if(f2>0){ cons(P,R[t][0],R[t+1][1],1.73*B,0.2*sH*f2); cons(P,R[t+1][0],R[t][1],1.73*B,0.2*sH*f2); } } } }
+    }
+    for(const key of S.ds){ const [i,j]=key.split('-').map(Number); cons(P,i,j,1.05*B,0.9); }
+    const thick=S.amp>0.3;
+    for(let i=0;i<n;i++) for(let j=i+2;j<n;j++){
+      if(hid[i]>=0&&hid[i]===hid[j]) continue;
+      const minD=thick&&(hid[i]>=0||hid[j]>=0)?1.55*B:0.95*B;
+      const dx=P[j].x-P[i].x,dy=P[j].y-P[i].y,dz=P[j].z-P[i].z; if(Math.abs(dx)>minD||Math.abs(dy)>minD||Math.abs(dz)>minD) continue;
+      if(Math.hypot(dx,dy,dz)<minD) cons(P,i,j,minD,0.5);
+    }
+  }
+  if(tert&&rf>0.4&&!env.reducing&&S.frame%4===0){
+    const used=new Set(); for(const k of S.ds) k.split('-').forEach(x=>used.add(+x));
+    for(let i=0;i<n;i++){ if(seq[i]!=='C'||used.has(i)) continue; for(let j=i+2;j<n;j++){ if(seq[j]!=='C'||used.has(j)) continue; if(dist(P[i],P[j])<1.6*B){ S.ds.add(i+'-'+j); used.add(i); used.add(j); break; } } }
+  }
+  let mx=0,my=0,mz=0; for(const p of P){mx+=p.x;my+=p.y;mz+=p.z;} mx/=n; my/=n; mz/=n; for(const p of P){p.x-=mx;p.y-=my;p.z-=mz;}
+  computeRender(S);
+  if(S.frame%8===0) updateStats(S,mode);
+}
+
+// helix frame: two unit vectors perpendicular to the axis, kept continuous between frames
+function helixFrame(S,g){
+  const P=S.p, a=P[g.start], b=P[g.end];
+  let dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z; const d=Math.hypot(dx,dy,dz)||1; dx/=d; dy/=d; dz/=d;
+  const prev=S.frames[g.start];
+  let rx,ry,rz; if(prev){ rx=prev.u.x; ry=prev.u.y; rz=prev.u.z; } else if(Math.abs(dz)<0.9){ rx=0; ry=0; rz=1; } else { rx=1; ry=0; rz=0; }
+  // project reference onto plane perpendicular to the axis
+  const dot=rx*dx+ry*dy+rz*dz; let ux=rx-dot*dx,uy=ry-dot*dy,uz=rz-dot*dz; let ul=Math.hypot(ux,uy,uz);
+  if(ul<1e-3){ ux=-dy; uy=dx; uz=0; ul=Math.hypot(ux,uy,uz)||1; }
+  ux/=ul; uy/=ul; uz/=ul;
+  const w={x:dy*uz-dz*uy,y:dz*ux-dx*uz,z:dx*uy-dy*ux};
+  const f={d:{x:dx,y:dy,z:dz},u:{x:ux,y:uy,z:uz},w};
+  S.frames[g.start]=f; return f;
+}
+const HR=0.68; // helix radius in residue units
+function computeRender(S){
+  const n=S.p.length, info=st.info, P=S.p;
+  if(S.r.length!==n) S.r=P.map(p=>({x:p.x,y:p.y,z:p.z}));
+  for(let i=0;i<n;i++){ S.r[i].x=P[i].x; S.r[i].y=P[i].y; S.r[i].z=P[i].z; }
+  if(S.amp>0.02){
+    for(const g of info.segs){ if(g.type!=='H') continue;
+      const f=helixFrame(S,g);
+      for(let i=g.start;i<=g.end;i++){ const a=S.amp*(S.ha.length?S.ha[i]:1), ph=2*Math.PI*(i-g.start)/3.6, c=Math.cos(ph)*HR*B*a, s=Math.sin(ph)*HR*B*a;
+        S.r[i].x+=f.u.x*c+f.w.x*s; S.r[i].y+=f.u.y*c+f.w.y*s; S.r[i].z+=f.u.z*c+f.w.z*s; }
+    }
+  }
+}
+
+function updateStats(S,mode){
+  const seq=st.seq,n=seq.length,P=S.p,info=st.info;
+  const nb=new Array(n).fill(0);
+  for(let i=0;i<n;i++) for(let j=i+5;j<n;j++){ if(dist(P[i],P[j])<2.4*B){nb[i]++;nb[j]++;} }
+  const tert=mode>=3;
+  const buried=[],exposed=[]; let patch=0;
+  for(let i=0;i<n;i++){ const h=AA[seq[i]].hyd; if(h>=0.5){ if(nb[i]>=4) buried.push(i); else if(nb[i]<=1){ exposed.push(i); patch+=h; } } }
+  const ints=emptyInts();
+  if(mode===2&&S.amp>0.6){
+    const cand=[];
+    for(const g of info.segs){ if(g.type!=='H') continue; for(let i=g.start;i<=g.end;i++){ if(i+4<=g.end&&S.ha[i]>0.85&&S.ha[i+4]>0.85){ ints.bb.push([i,i+4]); cand.push([i,i+4]); } } }
+    for(const pr of info.pairs) for(const [a,b] of pr.rungs){ if(dist(P[a],P[b])<1.8*B){ ints.bb.push([a,b]); cand.push([a,b]); } }
+    for(const [i,j] of cand){ const t=classify(i,j); if(t) ints[t].push([i,j]); }
+  } else if(tert){
+    const cand=[], npCount=new Array(n).fill(0), R=S.r;
+    for(let i=0;i<n;i++) for(let j=i+3;j<n;j++){
+      const d=Math.min(dist(R[i],R[j]),dist(P[i],P[j])); if(d>1.8*B) continue;
+      const t=classify(i,j); if(!t) continue;
+      if(t==='hb'&&(d>1.6*B||info.rungSet.has(i+'-'+j))) continue;
+      if(t==='np'&&d>1.6*B) continue;
+      cand.push([d,i,j,t]);
+    }
+    cand.sort((a,b)=>a[0]-b[0]);
+    const used=new Set();
+    for(const [d,i,j,t] of cand){
+      if(t==='np'){ if(npCount[i]<2&&npCount[j]<2){ ints.np.push([i,j]); npCount[i]++; npCount[j]++; } continue; }
+      if(used.has(i)||used.has(j)) continue; used.add(i); used.add(j); ints[t].push([i,j]);
+    }
+  }
+  S.ints=ints; S.buried=tert?buried:[]; S.exposed=exposed;
+  S.stats={core:tert?buried.length:0,ionic:ints.ionic.length,hb:ints.hb.length,np:ints.np.length,ds:S.ds.size,patch};
+  for(const k in S.stats) S.avg[k]+=(S.stats[k]-S.avg[k])*0.15;
+  S.patch+=(patch-S.patch)*0.12;
+  if(S===view) narrate(S,mode);
+}
+
+function stabilityTarget(){
+  const a=ref.avg;
+  const Tm=Math.max(45,Math.min(95,55+7*a.ds+1.6*a.ionic+0.8*a.core));
+  st.Tm=Tm;
+  const fT=1/(1+Math.exp((env.T-Tm)/2.5));
+  const fpH=1/(1+Math.exp((3.2-env.pH)*2))*1/(1+Math.exp((env.pH-11.3)*2));
+  return fT*fpH;
+}
+function quatState(S){
+  if(st.s<0.4) return {kind:'agg',label:'Aggregated'};
+  const p=S.patch;
+  if(p>=3.0) return {kind:'tet',label:'Tetramer'};
+  if(p>=1.4) return {kind:'dim',label:'Dimer'};
+  return {kind:'mono',label:'Monomer'};
+}
+const statsSource=()=> st.level>=3?view:ref;
+
+// ---------- Narration toasts ----------
+const toastQ=[]; let toastBusy=false, toastTimer=null;
+function say(text,front){
+  if(toastQ.includes(text)) return;
+  if(front) toastQ.unshift(text); else { if(toastQ.length>=3) return; toastQ.push(text); }
+  if(!toastBusy) nextToast();
+}
+function nextToast(){
+  const el=$('toast');
+  if(!toastQ.length){ toastBusy=false; el.classList.add('off'); return; }
+  toastBusy=true; el.textContent=toastQ.shift(); el.classList.remove('off');
+  clearTimeout(toastTimer); toastTimer=setTimeout(nextToast,3000);
+}
+function clearToasts(){ toastQ.length=0; clearTimeout(toastTimer); toastBusy=false; $('toast').classList.add('off'); }
+const nm=i=>`${AA[st.seq[i]].n3} ${i+1}`;
+function narrate(S,mode){
+  if(hb.on) return;
+  if(mode===2&&st.level===2){
+    const info=st.info, hasH=info.segs.some(g=>g.type==='H'), hasE=info.pairs.length>0;
+    if(S.f2<1){
+      if(!S.flags.h0&&hasH&&S.f2>0.01){ S.flags.h0=true; say('Each backbone C=O forms an H-bond with the N–H four amino acids ahead'); }
+      if(!S.flags.h1&&hasH&&S.hs>=0.99){ S.flags.h1=true; say('Those H-bonds twist the chain into a coil: an α-helix, with R groups pointing outward'); }
+      if(!S.flags.e0&&hasE&&S.es>0.02){ S.flags.e0=true; say('The chain bends at a turn so two stretches lie side by side'); }
+      if(!S.flags.e1&&hasE&&S.es>0.55){ S.flags.e1=true; say('H-bonds between the strands zip them together into a β-pleated sheet'); }
+      if(!S.flags.none&&!hasH&&!hasE&&S.f2>0.3){ S.flags.none=true; say('No stretch here forms a helix or a sheet, so the chain stays a loose coil'); }
+    }
+    if(!S.flags.ss2&&S.f2>=1&&S.amp>0.7){ S.flags.ss2=true;
+      const k=S.ints;
+      if(k.ionic.length) say(`R groups line up too: ${nm(k.ionic[0][0])} and ${nm(k.ionic[0][1])} form an ionic bond`);
+      if(k.np.length) say(`Nonpolar ${nm(k.np[0][0])} and ${nm(k.np[0][1])} sit side by side`);
+    }
+    return;
+  }
+  if(mode<3||st.level!==3) return;
+  if(!S.flags.hinge&&S.ramp>0.08&&S.ramp<1){ S.flags.hinge=true; say('Loops bend like hinges, so distant parts of the chain can meet'); }
+  if(!S.flags.core&&S.buried.length>=3){ S.flags.core=true; say('Nonpolar R groups pull into the middle, away from water'); }
+  for(const [i,j] of S.ints.ionic){ const k='i'+i+'-'+j; if(!S.seen.has(k)){ S.seen.add(k); if(S.ramp<1) say(`Ionic bond: ${nm(i)} (${symOf(i)}) and ${nm(j)} (${symOf(j)})`); } }
+  for(const key of S.ds){ if(!S.seen.has('d'+key)){ S.seen.add('d'+key); const [i,j]=key.split('-').map(Number); say(`Disulfide bridge forms: Cys ${i+1} – Cys ${j+1}`); } }
+  if(!S.flags.done&&S.ramp>=1){ S.flags.done=true; say('Folded. Drag the model to see its 3D shape from every side'); }
+}
+function beginForm(){
+  view.f2=-0.15; view.flags={}; clearToasts(); spin.tilt=true;
+  say('Watch the straight chain twist into an α-helix and fold into a β-sheet',true);
+}
+function beginFold(){
+  view.ramp=0; view.flags={}; view.seen=new Set(); clearToasts();
+  say('Watch the chain bend and fold as its R groups interact',true);
+}
+
+// ---------- Sequence changes ----------
+function recompute(){ st.info=predictSS(st.seq); st.q=st.seq.map(charge); view.frames={}; ref.frames={}; }
+function loadSeq(str){
+  st.seq=str.split(''); recompute();
+  initSim(view,st.seq.length,st.level===1); initSim(ref,st.seq.length,false);
+  ref.ramp=1; for(let k=0;k<500;k++) stepSim(ref,3);
+  if(st.level===2) beginForm();
+  if(st.level>=3){ view.f2=1; for(let k=0;k<150;k++) stepSim(view,2); if(st.level===3) beginFold(); else { view.ramp=1; for(let k=0;k<500;k++) stepSim(view,3); } }
+  closePop(); renderStrip();
+}
+function ssChange(a,b){
+  for(let i=0;i<a.length;i++) if(a[i]!==b[i]){ let j=i; while(j+1<a.length&&a[j+1]!==b[j+1]) j++; return {from:a[i],to:b[i],x:i,y:j}; }
+  return null;
+}
+function mutate(i,c){
+  const old=st.seq[i]; if(old===c){ closePop(); return; }
+  const before=st.info.ss.slice();
+  st.seq[i]=c; recompute(); renderStrip(); closePop();
+  const ch=ssChange(before,st.info.ss);
+  let msg=`${AA[old].n3} ${i+1} → ${AA[c].n3}: now ${kindWord(i)}`;
+  if(ch) msg+=` · ${SSN[ch.from]} becomes ${SSN[ch.to]} at ${ch.x===ch.y?ch.x+1:(ch.x+1)+'–'+(ch.y+1)}`;
+  say(msg,true);
+}
+
+// ---------- DOM ----------
+const $=id=>document.getElementById(id);
+function renderStrip(){
+  const el=$('strip'); el.innerHTML='';
+  const nT=document.createElement('span'); nT.className='term'; nT.textContent='N'; el.append(nT);
+  const ss=st.info.ss;
+  st.seq.forEach((c,i)=>{
+    const a=AA[c]; const b=document.createElement('button'); b.type='button'; b.className='rc'+(i===st.sel?' sel':'');
+    b.setAttribute('aria-label',`Position ${i+1}, ${a.name}, ${kindWord(i)}, ${SSN[ss[i]]}. Change it.`);
+    const ix=document.createElement('span'); ix.className='i'; ix.textContent=(i===0||(i+1)%5===0)?(i+1):'';
+    const l=document.createElement('span'); l.className='l '+a.cls+'-bg'+(c==='C'?' cys':''); l.textContent=c;
+    const s=document.createElement('span'); let sc='s '+ss[i];
+    if(ss[i]==='E'&&(i===ss.length-1||ss[i+1]!=='E')) sc+=' Eend';
+    if(ss[i]==='H'&&(i===0||ss[i-1]!=='H')) sc+=' Hs'; if(ss[i]==='H'&&(i===ss.length-1||ss[i+1]!=='H')) sc+=' He';
+    s.className=sc; b.append(ix,l,s);
+    b.addEventListener('click',()=>{ const r=b.getBoundingClientRect(); openPop(i,r.left+r.width/2,r.top); });
+    el.append(b);
+  });
+  const cT=document.createElement('span'); cT.className='term'; cT.textContent='C'; el.append(cT);
+  $('seqLen').textContent=`· ${st.seq.length} amino acids`;
+}
+function openPop(i,x,y){
+  st.sel=i; renderStrip();
+  const c=st.seq[i];
+  $('popTitle').textContent=`Change ${AA[c].n3} ${i+1} to:`;
+  const body=$('popBody'); body.innerHTML='';
+  for(const [cls,letters,label] of GROUPS){
+    const g=document.createElement('div'); g.className='grp';
+    const lab=document.createElement('span'); lab.className='grp-l'; lab.textContent=label; g.append(lab);
+    for(const L of letters){ const b=document.createElement('button'); b.type='button'; b.className='aa '+cls; b.setAttribute('aria-pressed',L===c?'true':'false'); b.innerHTML=`<b>${L}</b>${AA[L].n3}`; b.title=AA[L].name; b.addEventListener('click',()=>mutate(i,L)); g.append(b); }
+    body.append(g);
+  }
+  const pop=$('pop'); pop.hidden=false;
+  const w=pop.offsetWidth,h=pop.offsetHeight;
+  const left=Math.max(12,Math.min(window.innerWidth-w-12,x-w/2));
+  let top=y-h-10; if(top<12) top=Math.min(window.innerHeight-h-12,y+40);
+  pop.style.left=left+'px'; pop.style.top=top+'px';
+  const first=pop.querySelector('.aa[aria-pressed="true"]')||pop.querySelector('.aa'); if(first) first.focus({preventScroll:true});
+}
+function closePop(){ $('pop').hidden=true; if(st.sel>=0){ st.sel=-1; renderStrip(); } }
+$('popX').addEventListener('click',closePop);
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closePop(); });
+document.addEventListener('pointerdown',e=>{ const pop=$('pop'); if(!pop.hidden&&!pop.contains(e.target)&&!e.target.closest('.rc')&&e.target!==cv) closePop(); });
+
+// ---------- Level switching ----------
+function setLevel(l){
+  if(l===st.level) return;
+  const prev=st.level; st.level=l;
+  document.querySelectorAll('.lv').forEach(b=>b.setAttribute('aria-selected',+b.dataset.level===l?'true':'false'));
+  for(let k=1;k<=4;k++) $('panel-'+k).hidden=k!==l;
+  if(l!==4&&hb.on){ hb.on=false; $('tHbCase').checked=false; $('hbPanel').hidden=true; }
+  clearToasts();
+  if(l===2){ view.flags={}; if(prev===1) beginForm(); }
+  if(l===3&&prev<3) beginFold();
+  if(l===4&&prev<3){ view.ramp=Math.max(view.ramp,0.6); }
+  if(l===4) spin.front=true;
+  updateChrome();
+}
+function updateChrome(){
+  const l=st.level, h=l===4&&hb.on;
+  $('symKey').hidden=l!==1; $('toggles').hidden=l===1||h; $('hbKey').hidden=!h;
+  $('chipDs').hidden=l===2;
+  $('replayBtn').hidden=!(l===2||l===3); $('replayBtn').textContent=l===2?'Replay twisting':'Replay folding';
+  $('spinCtl').hidden=l===1||h;
+  cv.classList.toggle('grab',l>1&&!h);
+}
+
+// ---------- Report ----------
+function updateReport(){
+  const info=st.info, S=statsSource();
+  const h=info.segs.filter(g=>g.type==='H').length, e=info.segs.filter(g=>g.type==='E').length;
+  $('s1').textContent=`${st.seq.length} amino acids`;
+  $('s2').textContent=st.s<0.4?'lost (denatured)':`${h} helix${h===1?'':'es'} · ${e} strand${e===1?'':'s'}`;
+  const fold=st.s>0.8?'Folded':st.s>0.4?'Unfolding':'Denatured';
+  $('s3').textContent=(st.level===3&&view.ramp<1&&st.s>0.8)?'Folding…':fold;
+  const qs=quatState(S); $('s4').textContent=qs.label;
+  const pill=$('pill'); pill.className='pill'+(st.s>0.8?'':st.s>0.4?' warn':' bad');
+  $('pillText').textContent=`${fold} · ${env.T} °C · pH ${env.pH.toFixed(1)}`;
+  const notes=[];
+  if(env.T>=st.Tm-4) notes.push(`Above about ${Math.round(st.Tm)} °C this protein denatures: heat breaks H-bonds, ionic bonds and nonpolar interactions. Peptide bonds stay.`);
+  if(env.pH<4.5) notes.push('Low pH: Asp and Glu lose their − charge, so ionic bonds break.');
+  if(env.pH>10) notes.push('High pH: Lys and His lose their + charge, so ionic bonds break.');
+  if(env.reducing) notes.push('Disulfide bridges are broken.');
+  if(!notes.length) notes.push(`This protein stays folded up to about ${Math.round(st.Tm)} °C.`);
+  $('envNote').textContent=notes.join(' ');
+  if(st.level===4){
+    const exp=S.exposed.length;
+    $('quatNote').textContent=qs.kind==='agg'?'Denatured chains expose all their nonpolar R groups and clump together at random.'
+      : qs.kind==='mono'?`Only ${exp} nonpolar R group${exp===1?' is':'s are'} on the surface. Not sticky enough, so each chain stays alone.`
+      : `${exp} nonpolar R groups are on the surface. The chains press those patches together to hide them from water.`;
+  }
+}
+
+// ---------- Canvases: water behind, WebGL model in the middle, labels on top ----------
+const bgc=$('bg'), bctx=bgc.getContext('2d');
+const cv=$('cv'), octx=cv.getContext('2d');
+const glc=$('gl');
+let ctx=bctx; // current 2D context used by the drawing helpers
+let W=0,H=0,dpr=1;
+let col={};
+function readColors(){ const cs=getComputedStyle(document.documentElement); for(const k of ['water','water-dot','backbone','np','po','ac','ba','cys','helix','strand','hbond','core','ink','muted','panel','accent','sub1','sub2','sub3','sub4']) col[k]=cs.getPropertyValue('--'+k).trim(); if(window.THREE&&M.np) updateMats(); }
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------- three.js scene ----------
+let renderer=null, scene=null, camera=null, root=null;
+const M={}, P={};
+let has3D=false;
+try{
+  if(window.THREE){
+    renderer=new THREE.WebGLRenderer({canvas:glc,antialias:true,alpha:true});
+    renderer.setClearColor(0x000000,0);
+    has3D=true;
+  }
+}catch(e){ has3D=false; }
+
+class Pool{
+  constructor(geo,mat){ this.geo=geo; this.mat=mat; this.items=[]; this.n=0; }
+  begin(){ this.n=0; }
+  get(){ let m=this.items[this.n]; if(!m){ m=this.geo?new THREE.Mesh(this.geo,this.mat):new THREE.Sprite(this.mat); root.add(m); this.items.push(m); } m.visible=true; this.n++; return m; }
+  end(){ for(let i=this.n;i<this.items.length;i++) this.items[i].visible=false; }
+}
+function symTexture(txt){
+  const c=document.createElement('canvas'); c.width=c.height=128; const g=c.getContext('2d');
+  g.fillStyle='#fff'; g.textAlign='center'; g.textBaseline='middle';
+  g.font=(txt.length>1?'800 64px':'800 104px')+' "IBM Plex Sans", Arial, sans-serif';
+  g.shadowColor='rgba(0,0,0,.35)'; g.shadowBlur=6; g.fillText(txt,64,txt==='+'?70:66);
+  const t=new THREE.CanvasTexture(c); return t;
+}
+function updateMats(){
+  const set=(k,c)=>{ if(M[k]) M[k].color.set(col[c]); };
+  set('np','np'); set('po','po'); set('ac','ac'); set('ba','ba'); set('bone','backbone'); set('ca','backbone');
+  set('helix','helix'); set('strand','strand'); set('hb','hbond'); set('hbR','po'); set('npBand','core'); set('ionB','ba'); set('ionA','ac');
+  set('ss','cys'); set('cysH','cys'); set('core','core'); set('hinge','accent'); set('hl','accent'); set('hov','ink'); set('glow','core');
+  for(let k=0;k<4;k++) set('sub'+k,'sub'+(k+1));
+}
+if(has3D){
+  scene=new THREE.Scene();
+  camera=new THREE.PerspectiveCamera(30,1,1,50000); camera.position.set(0,0,900);
+  scene.add(new THREE.AmbientLight(0xffffff,0.58));
+  const key=new THREE.DirectionalLight(0xffffff,0.72); key.position.set(-0.6,0.9,1); camera.add(key);
+  const rim=new THREE.DirectionalLight(0xffffff,0.18); rim.position.set(0.8,-0.4,0.6); camera.add(rim);
+  scene.add(camera);
+  root=new THREE.Group(); scene.add(root);
+  readColors();
+  const phong=(c,o)=>new THREE.MeshPhongMaterial(Object.assign({color:col[c],shininess:35,specular:0x2a2a2a},o||{}));
+  const flat=(c,o)=>new THREE.MeshBasicMaterial(Object.assign({color:col[c]},o||{}));
+  const glass=(c,op)=>new THREE.MeshBasicMaterial({color:col[c],transparent:true,opacity:op,depthWrite:false});
+  M.np=phong('np'); M.po=phong('po'); M.ac=phong('ac'); M.ba=phong('ba');
+  M.bone=phong('backbone',{shininess:30}); M.ca=phong('backbone');
+  M.helix=phong('helix',{transparent:true,opacity:0.9}); M.strand=phong('strand',{transparent:true,opacity:0.7});
+  M.hb=flat('hbond'); M.hbR=flat('po'); M.ionB=flat('ba'); M.ionA=flat('ac');
+  M.npBand=glass('core',0.45); M.ss=phong('cys'); M.core=glass('core',0.09); M.hinge=glass('accent',0.3);
+  M.hl=glass('accent',0.35); M.cysH=glass('cys',0.45); M.hov=glass('ink',0.18); M.glow=glass('core',0.4);
+  for(let k=0;k<4;k++) M['sub'+k]=phong('backbone',{shininess:30});
+  updateMats();
+  const SPH=new THREE.SphereGeometry(1,28,18), CYL=new THREE.CylinderGeometry(1,1,1,12), CONE=new THREE.ConeGeometry(1,1,18);
+  for(const k of ['np','po','ac','ba','ca','core','hinge','hl','hov','glow','cysH']) P[k]=new Pool(SPH,M[k]);
+  for(const k of ['bone','helix','strand','hb','hbR','npBand','ionB','ionA','ss','sub0','sub1','sub2','sub3']) P[k]=new Pool(CYL,M[k]);
+  P.cone=new Pool(CONE,M.strand);
+  for(const [k,t] of [['plus','+'],['minus','−'],['delta','δ±'],['sh','SH']]) P['sym_'+k]=new Pool(null,new THREE.SpriteMaterial({map:symTexture(t),transparent:true,depthTest:true,depthWrite:false}));
+} else {
+  readColors();
+}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readColors);
+new MutationObserver(readColors).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class','style']});
+
+function resize(){
+  const r=cv.getBoundingClientRect(); dpr=Math.min(2,window.devicePixelRatio||1); W=r.width; H=r.height;
+  for(const c of [bgc,cv]){ c.width=Math.round(W*dpr); c.height=Math.round(H*dpr); }
+  if(has3D){ renderer.setPixelRatio(dpr); renderer.setSize(W,H,false); camera.aspect=W/Math.max(1,H); camera.updateProjectionMatrix(); }
+  snakeCache.n=0;
+}
+new ResizeObserver(()=>{ resize(); draw(performance.now()); }).observe(cv);
+
+// ---------- rotation (free trackball, like a molecule model in your hand) ----------
+const spin={auto:!reduceMotion,front:false,drag:null,dist:900};
+const ID=has3D?new THREE.Quaternion():null;
+const TILT=has3D?new THREE.Quaternion().setFromEuler(new THREE.Euler(0.42,-0.5,0)):null;
+const tmpQ=has3D?new THREE.Quaternion():null, tmpAx=has3D?new THREE.Vector3():null;
+function rotateBy(dx,dy){ if(!has3D) return; tmpAx.set(dy,dx,0); const a=tmpAx.length()*0.009; if(a<1e-6) return; tmpAx.normalize(); tmpQ.setFromAxisAngle(tmpAx,a); root.quaternion.premultiply(tmpQ); }
+
+// ---------- 3D drawing helpers ----------
+const TV=has3D?THREE.Vector3:function(){};
+const tv=p=>new TV(p.x,-p.y,p.z);
+const UP=has3D?new THREE.Vector3(0,1,0):null, _d=has3D?new THREE.Vector3():null;
+function stick(pool,a,b,r){ _d.subVectors(b,a); const len=_d.length(); if(len<1e-3) return null; const m=pool.get(); m.position.addVectors(a,b).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(UP,_d.divideScalar(len)); m.scale.set(r,len,r); return m; }
+function ballAt(pool,p,r){ const m=pool.get(); m.position.copy(p); m.scale.setScalar(r); m.quaternion.identity(); return m; }
+function dashes(poolA,a,b,r,poolB){
+  const len=a.distanceTo(b), dash=0.32*B, gap=0.22*B, n=Math.max(1,Math.floor((len+gap)/(dash+gap)));
+  const used=n*dash+(n-1)*gap, off=(len-used)/2;
+  for(let k=0;k<n;k++){ const t0=(off+k*(dash+gap))/len, t1=Math.min(1,t0+dash/len);
+    const pool=(poolB&&(t0+t1)/2>0.5)?poolB:poolA;
+    stick(pool,a.clone().lerp(b,t0),a.clone().lerp(b,t1),r); }
+}
+function toScreen(v){ const p=v.clone().applyMatrix4(root.matrixWorld).project(camera); return {x:(p.x+1)/2*W,y:(1-p.y)/2*H,z:p.z}; }
+function fitDistance(radius){
+  const fov=camera.fov*Math.PI/180, fovx=2*Math.atan(Math.tan(fov/2)*camera.aspect);
+  const usableFrac=Math.max(0.4,(H-110)/H);
+  const d=Math.max(radius/Math.sin(fovx/2), radius/Math.sin(fov/2*usableFrac))*1.02;
+  spin.dist+=(d-spin.dist)*0.06; camera.position.set(0,0,spin.dist);
+}
+function fitFlat(hw,hh){
+  const fov=camera.fov*Math.PI/180, fovx=2*Math.atan(Math.tan(fov/2)*camera.aspect);
+  const usableFrac=Math.max(0.4,(H-90)/H);
+  const d=Math.max(hw/Math.tan(fovx/2), hh/Math.tan(fov/2*usableFrac))+B;
+  spin.dist+=(d-spin.dist)*0.08; camera.position.set(0,0,spin.dist);
+}
+
+// ---------- 2D helpers (water, labels, hemoglobin diagram) ----------
+const waters=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),a:Math.random()*6.28,vx:(Math.random()-0.5)*0.0004,vy:(Math.random()-0.5)*0.0004}));
+function drawWater(){
+  ctx=bctx; ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.fillStyle=col.water; ctx.fillRect(0,0,W,H);
+  ctx.save(); ctx.globalAlpha=0.5; ctx.fillStyle=col['water-dot'];
+  for(const w of waters){
+    if(!reduceMotion){ w.x=(w.x+w.vx+1)%1; w.y=(w.y+w.vy+1)%1; w.a+=0.01; }
+    const x=w.x*W,y=w.y*H;
+    ctx.beginPath(); ctx.arc(x,y,2.6,0,6.28); ctx.fill();
+    ctx.beginPath(); ctx.arc(x+Math.cos(w.a)*3.6,y+Math.sin(w.a)*3.6,1.5,0,6.28); ctx.arc(x+Math.cos(w.a+1.82)*3.6,y+Math.sin(w.a+1.82)*3.6,1.5,0,6.28); ctx.fill();
+  }
+  ctx.restore();
+}
+function label(txt,x,y,color,size,weight,align){
+  ctx.font=`${weight||600} ${size}px "IBM Plex Sans", system-ui, sans-serif`; ctx.textAlign=align||'center'; ctx.textBaseline='middle';
+  ctx.lineWidth=4; ctx.strokeStyle=col.water; ctx.lineJoin='round'; ctx.strokeText(txt,x,y); ctx.fillStyle=color; ctx.fillText(txt,x,y);
+}
+function ball2d(x,y,rad,fill){
+  ctx.beginPath(); ctx.arc(x,y,rad,0,6.28); ctx.fillStyle=fill; ctx.fill();
+  if(rad>4){ const g=ctx.createRadialGradient(x-rad*0.35,y-rad*0.4,rad*0.1,x,y,rad); g.addColorStop(0,'rgba(255,255,255,0.55)'); g.addColorStop(0.45,'rgba(255,255,255,0.08)'); g.addColorStop(1,'rgba(0,0,0,0.22)'); ctx.fillStyle=g; ctx.fill(); }
+}
+function beadWorld(S,i){
+  const r=S.r[i];
+  if(S.m1<0.02) return r;
+  const tg=snakeTargets(st.seq.length); const up=((i+(tg[i]?tg[i].row:0))%2)?1:-1;
+  return {x:r.x,y:r.y+up*0.95*B*S.m1,z:r.z};
+}
+
+// ---------- the chain in 3D ----------
+let beadMeshes=[];
+const SYMPOOL={'+':'sym_plus','−':'sym_minus','δ±':'sym_delta','SH':'sym_sh'};
+function beginPools(){ for(const k in P) P[k].begin(); beadMeshes=[]; }
+function endPools(){ for(const k in P) P[k].end(); }
+function camLocal(){ root.updateMatrixWorld(); return root.worldToLocal(camera.position.clone()); }
+
+function renderChain(S,lvl){
+  const seq=st.seq,n=seq.length,info=st.info,R=S.r;
+  if(R.length!==n) return [];
+  const sh=S.amp, showSS=lvl>=2&&sh>0.3;
+  const Lp=R.map(tv);
+  const BPw=[]; for(let i=0;i<n;i++) BPw.push(S.m1>0.02?beadWorld(S,i):R[i]);
+  const BP=BPw.map(tv);
+  // backbone sticks (in a helix these trace the spiral)
+  for(let i=0;i<n-1;i++) stick(P.bone,Lp[i],Lp[i+1],0.13*B);
+  if(S.m1>0.02) for(let i=0;i<n;i++){ stick(P.bone,Lp[i],BP[i],0.08*B); ballAt(P.ca,Lp[i],0.16*B); }
+  if(showSS){
+    for(const g of info.segs){
+      if(g.type==='H'){
+        const f=S.frames[g.start]; if(!f) continue; const Pp=S.p; let prev=null;
+        for(let t=g.start;t<=g.end+1e-6;t+=0.2){ const i=Math.min(Math.floor(t),g.end-1), fr=t-i;
+          const ax=Pp[i].x+(Pp[i+1].x-Pp[i].x)*fr, ay=Pp[i].y+(Pp[i+1].y-Pp[i].y)*fr, az=Pp[i].z+(Pp[i+1].z-Pp[i].z)*fr;
+          const hT=S.ha.length?S.ha[i]+(S.ha[Math.min(i+1,g.end)]-S.ha[i])*fr:1;
+          const ph=2*Math.PI*(t-g.start)/3.6, c=Math.cos(ph)*HR*B*sh*hT, s=Math.sin(ph)*HR*B*sh*hT;
+          const v=tv({x:ax+f.u.x*c+f.w.x*s,y:ay+f.u.y*c+f.w.y*s,z:az+f.u.z*c+f.w.z*s});
+          if(prev&&hT>0.35) stick(P.helix,prev,v,0.22*B*Math.min(1,hT*1.3)); prev=v; }
+      } else if(g.type==='E'&&S.es>0.15){
+        const w=Math.min(1,(S.es-0.15)/0.4);
+        for(let i=g.start;i<g.end;i++) stick(P.strand,Lp[i],Lp[i+1],0.34*B*w);
+        const a=Lp[g.end-1], b=Lp[g.end]; const dir=b.clone().sub(a).normalize();
+        const m=P.cone.get(); m.position.copy(b).addScaledVector(dir,0.3*B); m.quaternion.setFromUnitVectors(UP,dir); m.scale.set(0.6*B*w,0.75*B*w,0.6*B*w);
+      }
+    }
+  }
+  // interactions
+  const I=S.ints;
+  const sideOffset=(i,j)=>{ // in a sheet, R groups stick out above/below the sheet
+    if(lvl!==2||!info.rungSet.has(Math.min(i,j)+'-'+Math.max(i,j))) return null;
+    const rv=Lp[j].clone().sub(Lp[i]); const sd=Lp[Math.min(i+1,n-1)].clone().sub(Lp[Math.max(i-1,0)]);
+    const nr=new THREE.Vector3().crossVectors(rv,sd); if(nr.lengthSq()<1e-6) return null; nr.normalize().multiplyScalar((i%2?1:-1)*0.6*B); return nr;
+  };
+  const ends=(i,j)=>{ const o=sideOffset(i,j); return o?[Lp[i].clone().add(o),Lp[j].clone().add(o)]:[BP[i],BP[j]]; };
+  if(lvl===2&&show.hb){ const inner=i=>{ if(info.hid[i]<0) return Lp[i]; const p=S.p[i],r=S.r[i]; return tv({x:p.x+(r.x-p.x)*0.3,y:p.y+(r.y-p.y)*0.3,z:p.z+(r.z-p.z)*0.3}); }; for(const [i,j] of I.bb) dashes(P.hb,inner(i),inner(j),0.05*B); }
+  if(show.np) for(const [i,j] of I.np){ const [a,b]=ends(i,j); stick(P.npBand,a,b,0.22*B); }
+  if(show.hb) for(const [i,j] of I.hb){ const [a,b]=ends(i,j); dashes(P.hbR,a,b,0.07*B); }
+  if(show.ionic) for(const [i,j] of I.ionic){ const [a,b]=ends(i,j); dashes(st.q[i]>0?P.ionB:P.ionA,a,b,0.09*B,st.q[j]>0?P.ionB:P.ionA); }
+  if(lvl>=3&&show.ds) for(const key of S.ds){ const [i,j]=key.split('-').map(Number); stick(P.ss,BP[i],BP[j],0.15*B); }
+  if(lvl>=3&&show.np&&S.buried.length>=3) for(const i of S.buried) ballAt(P.core,Lp[i],1.15*B);
+  if(lvl===3&&S.ramp<1&&st.s>0.5){ M.hinge.opacity=Math.sin(S.ramp*Math.PI)*0.35; for(const g of info.segs){ if(g.type!=='C'||g.start===0||g.end===n-1) continue; for(let i=g.start;i<=g.end;i++) ballAt(P.hinge,Lp[i],0.75*B); } }
+  // amino acids as lit spheres, each with its charge symbol on the side facing the viewer
+  const cl=camLocal();
+  const radBase=(lvl===1?0.5:0.42)*B;
+  for(let i=0;i<n;i++){
+    const c=seq[i], rad=(showSS&&info.hid[i]>=0)?radBase*0.85:radBase;
+    const m=ballAt(P[AA[c].cls],BP[i],rad); m.userData.i=i; beadMeshes.push(m);
+    if(c==='C') ballAt(P.cysH,BP[i],rad*1.22);
+    const sym=symOf(i);
+    if(sym){ const s=P[SYMPOOL[sym]].get(); const dir=cl.clone().sub(BP[i]).normalize(); s.position.copy(BP[i]).addScaledVector(dir,rad*1.02); s.scale.set(rad*2.1,rad*2.1,1); }
+    if(i===st.sel) ballAt(P.hl,BP[i],rad*1.4);
+    else if(i===st.hover) ballAt(P.hov,BP[i],rad*1.3);
+  }
+  return {Lp,BP};
+}
+
+function overlayChain(S,lvl,pts){
+  if(!pts||!pts.Lp) return;
+  const n=st.seq.length,info=st.info;
+  ctx=octx;
+  if(lvl===1&&S.m1>0.6){
+    const sc=pts.Lp.map(toScreen), sb=pts.BP.map(toScreen);
+    for(let i=0;i<n;i++){ const dir=sb[i].y>sc[i].y?1:-1; const rr=Math.abs(sb[i].y-sc[i].y)*0.5;
+      label(AA[st.seq[i]].n3,sb[i].x,sb[i].y+dir*(rr+10),col.ink,11,600);
+      ctx.font='500 9.5px "IBM Plex Mono", monospace'; ctx.fillStyle=col.muted; ctx.textAlign='center'; ctx.fillText(String(i+1),sc[i].x,sc[i].y-dir*10); }
+    const tg=snakeTargets(n), lastDir=(tg[n-1].row%2)?-1:1;
+    label('N-terminus',sc[0].x-16,sc[0].y,col.muted,11,600,'right');
+    label('C-terminus',sc[n-1].x+lastDir*16,sc[n-1].y,col.muted,11,600,lastDir>0?'left':'right');
+    if(n>1){ const up=sb[0].y>sc[0].y?-1:1; label('peptide bond',(sc[0].x+sc[1].x)/2,(sc[0].y+sc[1].y)/2+up*14,col.muted,10,500); }
+  }
+  if(lvl===2&&S.amp>0.3){
+    for(const g of info.segs){ if(g.type==='C'||(g.type==='H'&&S.hs<0.6)||(g.type==='E'&&S.es<0.6)) continue; const mid=toScreen(pts.Lp[Math.floor((g.start+g.end)/2)]); label(g.type==='H'?'α-helix':'β-strand',mid.x,mid.y-30,g.type==='H'?col.helix:col.strand,12,700); }
+  }
+  if(lvl>=3&&show.ds) for(const key of S.ds){ const [i,j]=key.split('-').map(Number); const a=toScreen(pts.BP[i]),b=toScreen(pts.BP[j]); label('S–S',(a.x+b.x)/2,(a.y+b.y)/2-14,col.ink,11,700); }
+}
+
+// ---------- Quaternary: four copies of the folded chain ----------
+const quat={copies:[0,1,2,3].map(k=>({x:(k%2?1:-1)*120,y:(k<2?-1:1)*100,rot:k*1.57}))};
+function angLerp(a,b,t){ const d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI; return a+d*t; }
+function renderQuat(S,time){
+  const n=st.seq.length,R=S.r; if(R.length!==n) return null;
+  let cx=0,cy=0,cz=0; for(const p of R){cx+=p.x;cy+=p.y;cz+=p.z;} cx/=n; cy/=n; cz/=n;
+  const L=R.map(p=>({x:p.x-cx,y:p.y-cy,z:p.z-cz})); let Rs=B*2; for(const p of L) Rs=Math.max(Rs,Math.hypot(p.x,p.y)); Rs+=0.5*B;
+  const ex=S.exposed.filter(i=>i<n);
+  let ux=0,uy=0; for(const i of ex){ ux+=L[i].x; uy+=L[i].y; }
+  const ul=Math.hypot(ux,uy)/Math.max(1,ex.length); let ua=Math.atan2(uy,ux);
+  if(ul<0.35*Rs){ let sxx=0,syy=0,sxy=0; for(const p of L){ sxx+=p.x*p.x; syy+=p.y*p.y; sxy+=p.x*p.y; } ua=0.5*Math.atan2(2*sxy,sxx-syy)+Math.PI/2; }
+  const qs=quatState(S); const T=[];
+  const ca=Math.cos(-ua),sa=Math.sin(-ua); let exP=B,ey=B;
+  for(const p of L){ const x=p.x*ca-p.y*sa,y=p.x*sa+p.y*ca; exP=Math.max(exP,x); ey=Math.max(ey,Math.abs(y)); }
+  const gap=0.55*B, right=-ua, left=Math.PI-ua, colL=-(exP+gap/2), colR=exP+gap/2, rowH=ey+gap/2;
+  if(qs.kind==='tet') T.push({x:colL,y:-rowH,rot:right},{x:colR,y:-rowH,rot:left},{x:colL,y:rowH,rot:right},{x:colR,y:rowH,rot:left});
+  else if(qs.kind==='dim'){ const sep=ey+1.6*B+Rs*0.4; T.push({x:colL,y:-sep,rot:right},{x:colR,y:-sep,rot:left},{x:colL,y:sep,rot:right},{x:colR,y:sep,rot:left}); }
+  else if(qs.kind==='agg'){ for(const [x,y,r] of [[-0.45,-0.3,0.7],[0.5,-0.2,2.4],[-0.2,0.5,4.1],[0.35,0.42,5.3]]) T.push({x:x*Rs,y:y*Rs,rot:r}); }
+  else for(let k=0;k<4;k++) T.push({x:(k%2?1:-1)*1.45*Rs+Math.sin(time*0.0004+k)*0.12*Rs,y:(k<2?-1:1)*1.35*Rs+Math.cos(time*0.0005+k*2)*0.12*Rs,rot:k*1.7+time*0.0002*(k%2?1:-1)});
+  for(let k=0;k<4;k++){ const c=quat.copies[k]; c.x+=(T[k].x-c.x)*0.05; c.y+=(T[k].y-c.y)*0.05; c.rot=angLerp(c.rot,T[k].rot,0.05); }
+  const exp=new Set(ex); let rad=0;
+  quat.copies.forEach((c,ci)=>{
+    const cs=Math.cos(c.rot),sn=Math.sin(c.rot);
+    const pts=L.map(p=>tv({x:c.x+p.x*cs-p.y*sn,y:c.y+p.x*sn+p.y*cs,z:p.z}));
+    for(const v of pts) rad=Math.max(rad,v.length());
+    for(let i=0;i<n-1;i++) stick(P['sub'+ci],pts[i],pts[i+1],0.2*B);
+    for(let i=0;i<n;i++){ ballAt(P[AA[st.seq[i]].cls],pts[i],0.36*B); if(show.np&&exp.has(i)&&qs.kind!=='agg') ballAt(P.glow,pts[i],0.78*B); }
+  });
+  return {rad,qs};
+}
+
+// ---------- Hemoglobin case study (flat cell diagram) ----------
+function initHb(){ hb.tets=Array.from({length:16},()=>{ const a=Math.random()*6.28, r=Math.sqrt(Math.random())*0.62; return {x:Math.cos(a)*r,y:Math.sin(a)*r*0.85,vx:0,vy:0,rot:Math.random()*6.28,delay:Math.random()*0.35}; }); }
+function cellShape(t,f){ const x0=Math.cos(t),y0=Math.sin(t); return {x:x0*(1+0.6*f), y:y0*(0.92-0.6*f)+f*0.62*x0*x0-f*0.3}; }
+function drawHb(){
+  ctx=bctx;
+  const target=hb.sickle&&hb.lowO2?1:0; hb.f+=(target-hb.f)*0.012; const f=hb.f;
+  const Rc=Math.min(W/(2*1.75),(H-110)/(2*1.05)); const cx=W/2, cy=H/2-6;
+  const Pt=(x,y)=>[cx+x*Rc,cy+y*Rc];
+  ctx.save(); ctx.beginPath(); for(let j=0;j<=96;j++){ const p=cellShape(j/96*6.283,f); const [X,Y]=Pt(p.x,p.y); j?ctx.lineTo(X,Y):ctx.moveTo(X,Y); } ctx.closePath();
+  ctx.fillStyle=col.sub1; ctx.globalAlpha=0.13; ctx.fill(); ctx.globalAlpha=0.85; ctx.strokeStyle=col.sub1; ctx.lineWidth=3; ctx.stroke(); ctx.restore();
+  const N=hb.tets.length, r=Math.max(4,Rc*0.045);
+  hb.tets.forEach((t,k)=>{
+    if(!reduceMotion){ t.vx+=(Math.random()-0.5)*0.002; t.vy+=(Math.random()-0.5)*0.002; t.vx*=0.9; t.vy*=0.9; t.x+=t.vx; t.y+=t.vy; t.rot+=(Math.random()-0.5)*0.03; }
+    const d=Math.hypot(t.x/0.66,t.y/0.58); if(d>1){ t.x/=d; t.y/=d; }
+    const u=(k/(N-1))*2-1, fx=u*1.35, fy=(f*0.62*u*u-f*0.3)*0.98+(k%2?0.07:-0.07);
+    const g=Math.max(0,Math.min(1,(f-t.delay)/(1-t.delay+1e-6)));
+    t.dx=t.x+(fx-t.x)*g; t.dy=t.y+(fy-t.y)*g; t.drot=angLerp(t.rot,Math.atan2(2*f*0.62*u,1.35),g);
+  });
+  if(f>0.25){ ctx.save(); ctx.strokeStyle=col.np; ctx.lineWidth=3; ctx.globalAlpha=Math.min(1,(f-0.25)*2); ctx.beginPath(); for(let k=0;k+2<N;k++){ const a=hb.tets[k],b=hb.tets[k+2]; const [x1,y1]=Pt(a.dx,a.dy),[x2,y2]=Pt(b.dx,b.dy); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2);} ctx.stroke(); ctx.restore(); }
+  for(const t of hb.tets){ const [X,Y]=Pt(t.dx,t.dy); const cs=Math.cos(t.drot),sn=Math.sin(t.drot);
+    for(const [ox,oy,ty] of [[-1,-1,'a'],[1,-1,'b'],[-1,1,'b'],[1,1,'a']]){ const px=X+(ox*cs-oy*sn)*r*0.95, py=Y+(ox*sn+oy*cs)*r*0.95; ball2d(px,py,r,ty==='a'?col.sub1:col.sub2);
+      if(ty==='b'){ const ex=X+(ox*cs-oy*sn)*r*1.9, ey=Y+(ox*sn+oy*cs)*r*1.9; ctx.beginPath(); ctx.arc(ex,ey,r*0.42,0,6.28); ctx.fillStyle=hb.sickle?col.np:col.ac; ctx.fill(); } }
+  }
+  const head=hb.sickle?(hb.lowO2?(f>0.6?'Low oxygen: HbS links into fibers that bend the cell into a sickle':'HbS molecules are sticking together…'):'HbS with plenty of oxygen: molecules still dissolved'):'Normal hemoglobin stays dissolved; the cell keeps its disc shape';
+  label(head,W/2,H-24,col.ink,14,700);
+}
+function updateHbText(){
+  const seqHb=['V','H','L','T','P',hb.sickle?'V':'E','E','K'];
+  $('hbStrip').innerHTML=seqHb.map((c,i)=>`<span class="${i===5?'hot':''}"><b class="${AA[c].cls}-bg">${AA[c].n3}</b>${i+1}</span>`).join('');
+  $('hbMut').textContent=hb.sickle?'Undo: Val 6 → Glu':'Mutate Glu 6 → Val'; $('hbMut').setAttribute('aria-pressed',String(hb.sickle));
+  $('hbO2').textContent=hb.lowO2?'Raise oxygen':'Lower oxygen'; $('hbO2').setAttribute('aria-pressed',String(hb.lowO2));
+  $('hbText').textContent=hb.sickle
+    ?'Glu (−) became Val (nonpolar) on the outside of the β chain. Each chain still folds normally, but that nonpolar spot sticks to the next hemoglobin, so they chain into fibers.'
+    :'Glu 6 is a charged R group on the surface, so hemoglobin stays dissolved. Try the mutation, then lower the oxygen.';
+}
+
+// ---------- Frame loop ----------
+let fc=0, lastS=1;
+function draw(time){
+  if(!W||!H) return;
+  drawWater();
+  octx.setTransform(dpr,0,0,dpr,0,0); octx.clearRect(0,0,W,H);
+  const hbMode=st.level===4&&hb.on;
+  glc.style.visibility=hbMode||!has3D?'hidden':'visible';
+  if(hbMode){ drawHb(); return; }
+  if(!has3D){ ctx=octx; label('The 3D model needs WebGL, which this browser has turned off.',W/2,H/2,col.ink,15,600); return; }
+  // rotation: flat front view for 1°, free trackball above it
+  if(st.level===1||spin.front){ root.quaternion.slerp(ID,0.1); if(spin.front&&root.quaternion.angleTo(ID)<0.01) spin.front=false; }
+  else if(st.level===2&&view.f2<1&&spin.tilt&&!(spin.drag&&spin.drag.moved)){ root.quaternion.slerp(TILT,0.04); } // a slight angle shows the coil in 3D while it forms
+  else if(spin.auto&&!(spin.drag&&spin.drag.moved)){ tmpAx.set(0,1,0); tmpQ.setFromAxisAngle(tmpAx,0.0045); root.quaternion.premultiply(tmpQ); }
+  beginPools();
+  let pts=null;
+  if(st.level===4){
+    const q=renderQuat(view,time); endPools();
+    if(q) fitDistance(q.rad*0.85+B);
+  } else {
+    const S=view, n=st.seq.length;
+    if(S.r.length===n){
+      pts=renderChain(S,st.level); endPools();
+      if(st.level===1){ let hw=0,hh=0; for(let i=0;i<n;i++){ const p=beadWorld(S,i); hw=Math.max(hw,Math.abs(p.x)); hh=Math.max(hh,Math.abs(p.y)); } fitFlat(hw+2.2*B,hh+1.6*B); }
+      else { let rad=0; for(const p of S.r) rad=Math.max(rad,Math.hypot(p.x,p.y,p.z)); fitDistance(rad*0.72+B); }
+    } else endPools();
+  }
+  renderer.render(scene,camera);
+  root.updateMatrixWorld(); camera.updateMatrixWorld();
+  if(st.level===4){ const qs=quatState(view); ctx=octx; label(qs.kind==='tet'?'4 chains joined by their nonpolar patches: a tetramer':qs.kind==='dim'?'Chains join in pairs: dimers':qs.kind==='agg'?'Denatured chains clumping (aggregation)':'Not sticky enough: each chain stays alone (monomer)',16,26,col.ink,14,700,'left'); }
+  else overlayChain(view,st.level,pts);
+}
+function tick(time){
+  fc++;
+  const tgt=stabilityTarget(); st.s+=(tgt-st.s)*0.025;
+  if(st.level>=3&&!hb.on){
+    if(lastS>=0.4&&st.s<0.4) say('Weak bonds break and the chain unravels: it is denatured',true);
+    if(lastS<=0.8&&st.s>0.8&&fc>60) say('Conditions are back to normal, so the chain refolds',true);
+  }
+  lastS=st.s;
+  for(let k=0;k<2;k++){ stepSim(ref,3); stepSim(view,st.level===4?3:st.level); }
+  if(fc%10===0) updateReport();
+  draw(time);
+}
+function frame(time){ tick(time); requestAnimationFrame(frame); }
+
+// ---------- Pointer: drag anywhere to rotate, click a sphere to change it ----------
+const ray=has3D?new THREE.Raycaster():null, ndc=has3D?new THREE.Vector2():null;
+function hit(mx,my){
+  if(!has3D||st.level===4||!beadMeshes.length) return -1;
+  ndc.set(mx/W*2-1,-(my/H)*2+1); ray.setFromCamera(ndc,camera);
+  const hits=ray.intersectObjects(beadMeshes,false);
+  return hits.length?hits[0].object.userData.i:-1;
+}
+const canRotate=()=>has3D&&st.level>1&&!(st.level===4&&hb.on);
+cv.addEventListener('pointerdown',ev=>{ spin.drag={x:ev.clientX,y:ev.clientY,moved:false,id:ev.pointerId}; });
+cv.addEventListener('pointermove',ev=>{
+  const r=cv.getBoundingClientRect(), mx=ev.clientX-r.left, my=ev.clientY-r.top;
+  if(spin.drag&&canRotate()){
+    const dx=ev.clientX-spin.drag.x, dy=ev.clientY-spin.drag.y;
+    if(!spin.drag.moved&&Math.hypot(dx,dy)>4){ spin.drag.moved=true; try{ cv.setPointerCapture(spin.drag.id); }catch(e){} cv.classList.add('grabbing'); $('tip').hidden=true; st.hover=-1; }
+    if(spin.drag.moved){ rotateBy(dx,dy); spin.drag.x=ev.clientX; spin.drag.y=ev.clientY; spin.front=false; spin.tilt=false; return; }
+  }
+  const i=hit(mx,my); st.hover=i; const tip=$('tip');
+  if(i<0){ tip.hidden=true; cv.style.cursor=''; return; }
+  cv.style.cursor='pointer';
+  tip.textContent=`${AA[st.seq[i]].n3} ${i+1} · ${kindWord(i)}`; tip.hidden=false;
+  tip.style.left=Math.min(r.width-170,mx+14)+'px'; tip.style.top=(my+14)+'px';
+});
+function endDrag(ev){
+  const d=spin.drag; spin.drag=null; cv.classList.remove('grabbing');
+  if(!d||ev.type!=='pointerup'||d.moved) return;
+  const r=cv.getBoundingClientRect(); const i=hit(ev.clientX-r.left,ev.clientY-r.top);
+  if(i>=0) openPop(i,ev.clientX,ev.clientY); else closePop();
+}
+cv.addEventListener('pointerup',endDrag);
+cv.addEventListener('pointercancel',endDrag);
+cv.addEventListener('pointerleave',()=>{ st.hover=-1; $('tip').hidden=true; });
+cv.tabIndex=0;
+cv.addEventListener('keydown',ev=>{ if(!canRotate()) return; const s=18; if(ev.key==='ArrowLeft') rotateBy(-s,0); else if(ev.key==='ArrowRight') rotateBy(s,0); else if(ev.key==='ArrowUp') rotateBy(0,-s); else if(ev.key==='ArrowDown') rotateBy(0,s); else return; spin.front=false; ev.preventDefault(); });
+
+// ---------- Controls ----------
+document.querySelectorAll('.lv').forEach(b=>b.addEventListener('click',()=>setLevel(+b.dataset.level)));
+const presetSel=$('preset');
+for(const [k,p] of Object.entries(PRESETS)){ const o=document.createElement('option'); o.value=k; o.textContent=p.name; presetSel.append(o); }
+presetSel.addEventListener('change',()=>{ if(PRESETS[presetSel.value]) loadSeq(PRESETS[presetSel.value].seq); });
+$('randomBtn').addEventListener('click',()=>{ const L='ACDEFGHIKLMNPQRSTVWY'; let s=''; const n=24+Math.floor(Math.random()*10); for(let i=0;i<n;i++) s+=L[Math.floor(Math.random()*20)]; presetSel.value=''; loadSeq(s); });
+$('replayBtn').addEventListener('click',()=>TRY.replay());
+function setSpin(on){ spin.auto=on; $('spinBtn').textContent=on?'Pause spin':'Spin'; $('spinBtn').setAttribute('aria-pressed',String(on)); }
+setSpin(spin.auto);
+$('spinBtn').addEventListener('click',()=>setSpin(!spin.auto));
+$('frontBtn').addEventListener('click',()=>{ setSpin(false); spin.front=true; });
+$('tHb').addEventListener('change',e=>show.hb=e.target.checked);
+$('tIonic').addEventListener('change',e=>show.ionic=e.target.checked);
+$('tNp').addEventListener('change',e=>show.np=e.target.checked);
+$('tDs').addEventListener('change',e=>show.ds=e.target.checked);
+function setT(v){ env.T=+v; $('temp').value=v; $('tempOut').textContent=v+' °C'; }
+function setPH(v){ env.pH=+v; $('ph').value=v; $('phOut').textContent=(+v).toFixed(1); st.q=st.seq.map(charge); renderStrip(); }
+$('temp').addEventListener('input',e=>setT(e.target.value));
+$('ph').addEventListener('input',e=>setPH(e.target.value));
+$('reduce').addEventListener('change',e=>{ env.reducing=e.target.checked; });
+$('envReset').addEventListener('click',()=>{ setT(37); setPH(7.4); env.reducing=false; $('reduce').checked=false; });
+$('tHbCase').addEventListener('change',e=>{ hb.on=e.target.checked; $('hbPanel').hidden=!hb.on; if(hb.on&&!hb.tets.length) initHb(); clearToasts(); updateHbText(); updateChrome(); });
+$('hbMut').addEventListener('click',()=>{ hb.sickle=!hb.sickle; updateHbText(); });
+$('hbO2').addEventListener('click',()=>{ hb.lowO2=!hb.lowO2; updateHbText(); });
+
+let heatTimer=null;
+const TRY={
+  flip(){ const i=st.seq.findIndex(c=>AA[c].cls==='ac'); if(i<0) return; mutate(i,'K'); },
+  pro(){ const h=st.info.segs.find(g=>g.type==='H'); if(!h) return; mutate(Math.floor((h.start+h.end)/2),'P'); },
+  loadsheet(){ presetSel.value='sheet'; loadSeq(PRESETS.sheet.seq); },
+  replay(){ if(st.level===2){ initSim(view,st.seq.length,false); beginForm(); view.f2=-0.04; return; }
+    initSim(view,st.seq.length,false); view.f2=1; for(let k=0;k<200;k++) stepSim(view,2); beginFold(); },
+  heat(){ setT(85); clearTimeout(heatTimer); heatTimer=setTimeout(()=>setT(37),7000); },
+  loadzip(){ presetSel.value='zipper'; loadSeq(PRESETS.zipper.seq); },
+  sticky(){ if(st.seq.join('')!==PRESETS.zipper.seq){ presetSel.value='zipper'; loadSeq(PRESETS.zipper.seq); }
+    st.seq.forEach((c,i)=>{ if(c==='L') st.seq[i]='Q'; }); recompute(); renderStrip();
+    say('Every Leu became polar Gln. With no sticky surface, watch the chains drift apart',true); }
+};
+document.querySelectorAll('[data-try]').forEach(b=>b.addEventListener('click',()=>TRY[b.dataset.try]()));
+
+// ---------- Boot ----------
+resize();
+presetSel.value='mixed';
+loadSeq(PRESETS.mixed.seq);
+updateChrome(); updateHbText(); updateReport();
+requestAnimationFrame(frame);
+window.__lab={st,view,ref,spin,root,beadXY:i=>{ const m=beadMeshes.find(b=>b.userData.i===i); if(!m) return null; const r=cv.getBoundingClientRect(); const s=toScreen(m.position); return [s.x+r.left,s.y+r.top]; },setLevel,loadSeq,quatState,run:n=>{ for(let i=0;i<n;i++) tick(performance.now()); }};
+})();
+</script>

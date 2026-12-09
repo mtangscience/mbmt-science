@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Energy & Matter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+.site-nav{--sn-ink:var(--ink,var(--text-main,var(--head,#17202A)));--sn-muted:var(--muted,var(--text-muted,var(--mute,#566271)));--sn-line:var(--line,var(--border-color,#D5DBE2));--sn-accent:var(--accent,var(--primary,var(--a,#2550C0)));
+  display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;width:100%;box-sizing:border-box;margin:0 auto 14px;padding:0 0 10px;border-bottom:1px solid var(--sn-line);font-family:"JetBrains Mono",Consolas,monospace;font-size:.8rem;letter-spacing:.04em;text-align:left}
+.site-nav a{color:var(--sn-muted);text-decoration:none;padding:4px 2px;border-bottom:2px solid transparent}
+.site-nav a:hover{color:var(--sn-ink)}
+.site-nav a[aria-current="page"]{color:var(--sn-ink);border-bottom-color:var(--sn-accent)}
+.site-nav .site-brand{font-weight:600;color:var(--sn-ink);text-transform:uppercase;letter-spacing:.08em}
+.site-nav .site-links,.site-nav .site-sub{display:flex;gap:16px;flex-wrap:wrap}
+.site-nav .site-sub{flex-basis:100%;font-size:.76rem}
+.site-nav a:focus-visible{outline:3px solid var(--sn-accent);outline-offset:2px}
+</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cpath d=%27M12 3h8M13 3v9L6 26a2 2 0 0 0 2 3h16a2 2 0 0 0 2-3l-7-14V3%27 fill=%27none%27 stroke=%27%232550C0%27 stroke-width=%272.5%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27M9 21h14l3 5a2 2 0 0 1-2 3H8a2 2 0 0 1-2-3z%27 fill=%27%232550C0%27/%3E%3C/svg%3E">
+<style>
+/* Layout: lab-bench notebook. Element-tile target picker on top, one column of question cards below. */
+:root{
+  --bg:#F2F4F6; --surface:#FFFFFF; --field:#FBFCFD; --ink:#17202A; --muted:#566271; --line:#D5DBE2;
+  --accent:#2550C0; --accent-soft:#E8EEFC;
+  --c41:#B86A0E; --c42:#0E7672; --c43:#6A47BE;
+  --ok:#1C7347; --ok-bg:#E3F3EA; --bad:#AE3427; --bad-bg:#FBE9E6; --info-bg:#EEF1F5;
+  --metal:#F4E9D8; --metalloid:#E3EEE2; --nonmetal:#E2ECF7; --noble:#EDE7F6;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10151B; --surface:#18202A; --field:#121920; --ink:#E5EAF0; --muted:#9AA6B3; --line:#2B3644;
+  --accent:#8AA8FF; --accent-soft:#1E2A47;
+  --c41:#E8A04A; --c42:#4CC2BC; --c43:#A98BF0;
+  --ok:#62C792; --ok-bg:#15301F; --bad:#F2897C; --bad-bg:#3A1D1A; --info-bg:#1D2631;
+  --metal:#3A2E1E; --metalloid:#22331F; --nonmetal:#1C2B3D; --noble:#2B2340;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10151B; --surface:#18202A; --field:#121920; --ink:#E5EAF0; --muted:#9AA6B3; --line:#2B3644;
+  --accent:#8AA8FF; --accent-soft:#1E2A47;
+  --c41:#E8A04A; --c42:#4CC2BC; --c43:#A98BF0;
+  --ok:#62C792; --ok-bg:#15301F; --bad:#F2897C; --bad-bg:#3A1D1A; --info-bg:#1D2631;
+  --metal:#3A2E1E; --metalloid:#22331F; --nonmetal:#1C2B3D; --noble:#2B2340;
+  color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+sub,sup{font-size:.72em;line-height:0}
+.mono{font-family:var(--f-mono)}
+header.top{padding-block:36px 18px}
+.eyebrow{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(2rem,6vw,2.9rem);line-height:1.05;margin:0 0 10px;letter-spacing:-.01em;text-wrap:balance}
+.lede{margin:0;color:var(--muted);max-width:62ch}
+
+.targets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-block:8px 6px}
+.tile{--tc:var(--accent);position:relative;display:grid;gap:2px;text-align:left;padding:10px 12px 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;min-width:0;transition:border-color .15s, background .15s}
+.tile:hover{border-color:var(--tc)}
+.tile:focus-visible{outline:2px solid var(--tc);outline-offset:2px}
+.tile[aria-selected="true"]{border-color:var(--tc);box-shadow:inset 0 0 0 1.5px var(--tc);background:color-mix(in srgb,var(--tc) 9%,var(--surface))}
+.tile-sym{font-family:var(--f-display);font-weight:800;font-size:clamp(1.15rem,5vw,2.1rem);line-height:1.05;color:var(--tc);white-space:nowrap}
+.tile-name{font-size:.95rem;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.tile-prog{font-family:var(--f-mono);font-size:.72rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.tile[data-t="11"]{--tc:var(--c41)} .tile[data-t="12"]{--tc:var(--c42)} .tile[data-t="13"]{--tc:var(--c43)}
+
+details.ref{margin-top:14px;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+details.ref>summary{cursor:pointer;padding:10px 14px;font-weight:700;font-size:.95rem}
+details.ref>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ref-body{padding:0 14px 14px;display:grid;gap:10px}
+.ptable-scroll{overflow-x:auto}
+.ptable{display:grid;grid-template-columns:repeat(8,minmax(40px,1fr));gap:3px;min-width:340px;font-variant-numeric:tabular-nums}
+.ptable .gh{font-family:var(--f-mono);font-size:.66rem;color:var(--muted);text-align:center;line-height:1.25}
+.el{border-radius:3px;padding:3px 2px;text-align:center;line-height:1.15;color:var(--ink)}
+.el b{display:block;font-family:var(--f-display);font-size:1rem}
+.el span{font-family:var(--f-mono);font-size:.66rem;color:var(--muted)}
+.el.m{background:var(--metal)} .el.md{background:var(--metalloid)} .el.n{background:var(--nonmetal)} .el.g{background:var(--noble)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-2px;margin-right:5px}
+
+main{padding-block:18px 48px}
+.panel{display:grid;gap:18px}
+.target-head{display:grid;gap:8px}
+.target-label{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--tc)}
+.can{font-family:var(--f-display);font-weight:600;font-size:1.25rem;line-height:1.3;margin:0;text-wrap:balance}
+.panel[data-t="11"]{--tc:var(--c41)} .panel[data-t="12"]{--tc:var(--c42)} .panel[data-t="13"]{--tc:var(--c43)}
+
+.levelbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;padding:3px;background:var(--surface)}
+.seg button{font:inherit;font-weight:700;font-size:.92rem;border:0;background:none;color:var(--muted);padding:6px 14px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.meter{display:flex;align-items:center;gap:10px;font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.meter-track{width:120px;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.meter-fill{height:100%;background:var(--tc);width:0;transition:width .3s}
+.level-note{margin:0;font-size:.92rem;color:var(--muted)}
+
+.refresher{border:1px dashed var(--line);border-radius:6px;background:transparent}
+.refresher>summary{cursor:pointer;padding:9px 14px;font-weight:700;font-size:.92rem;color:var(--muted)}
+.refresher .ref-body{font-size:.94rem}
+.refresher ol,.refresher ul{margin:0;padding-left:1.2em}
+.scale{display:grid;gap:4px}
+.scale-bar{display:flex;height:30px;border-radius:4px;overflow:hidden;font-size:.74rem;font-weight:700;color:var(--ink)}
+.scale-bar div{display:flex;align-items:center;justify-content:center;text-align:center;padding:0 4px;line-height:1.1}
+.scale-ticks{position:relative;height:1.2em;font-family:var(--f-mono);font-size:.72rem;color:var(--muted)}
+.scale-ticks span{position:absolute;top:0;transform:translateX(-50%)}
+.scale-ticks span:first-child{transform:none}
+
+.qlist{display:grid;gap:16px}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px;display:grid;gap:14px;min-width:0}
+.qhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.qcode{font-family:var(--f-mono);font-weight:600;font-size:.82rem;color:var(--tc)}
+.tag{font-size:.72rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 9px}
+.badge{margin-left:auto;font-size:.78rem;font-weight:700;border-radius:999px;padding:2px 10px}
+.badge.correct{background:var(--ok-bg);color:var(--ok)}
+.badge.revealed{background:var(--info-bg);color:var(--muted)}
+.badge.done{background:var(--accent-soft);color:var(--accent)}
+.prompt{min-width:0}
+.prompt p{margin:0 0 8px}
+.prompt p:last-child{margin-bottom:0}
+.visual{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:center;padding:12px;border-radius:6px;background:var(--info-bg)}
+.visual figure{margin:0;text-align:center}
+.visual figcaption{font-size:.8rem;color:var(--muted)}
+.datatable{overflow-x:auto}
+.datatable table{border-collapse:collapse;font-size:.9rem;min-width:100%}
+.datatable th,.datatable td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+.datatable th{font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+
+.fields{display:grid;gap:10px}
+.field{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,230px);gap:4px 14px;align-items:center;padding:8px 10px;border-radius:6px;border:1px solid transparent}
+.field:nth-child(odd){background:color-mix(in srgb,var(--info-bg) 60%,transparent)}
+.flabel{min-width:0}
+.fctl{display:grid;gap:3px;min-width:0}
+.fmsg{grid-column:1/-1;font-size:.86rem;color:var(--bad)}
+.fmsg:empty{display:none}
+.field.is-ok{border-color:color-mix(in srgb,var(--ok) 45%,transparent)}
+.field.is-bad{border-color:color-mix(in srgb,var(--bad) 45%,transparent)}
+.field.is-ok .mark::after{content:"✓";color:var(--ok);font-weight:700;margin-left:6px}
+.field.is-bad .mark::after{content:"✗";color:var(--bad);font-weight:700;margin-left:6px}
+.field.wide{grid-template-columns:1fr}
+@media (max-width:560px){.field{grid-template-columns:1fr}}
+select,input[type=text],textarea{font:inherit;font-size:1rem;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:6px;padding:7px 10px;width:100%;min-width:0}
+input.formula,input.num{font-family:var(--f-mono)}
+textarea{min-height:130px;resize:vertical;line-height:1.5}
+select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+.preview{font-family:var(--f-mono);font-size:.82rem;color:var(--muted);min-height:1.2em}
+.checks{display:grid;gap:6px}
+.checks label{display:flex;gap:9px;align-items:flex-start;cursor:pointer}
+.checks input{margin-top:5px;accent-color:var(--accent)}
+
+.choices{display:grid;gap:8px}
+.choices.pics{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pics .lewis{max-height:190px;width:auto}
+.choice{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:6px;padding:10px 12px;cursor:pointer;background:var(--field);min-width:0}
+.choice input{margin-top:5px;accent-color:var(--accent);flex:none}
+.choice:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.choice:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.choice.is-ok{border-color:var(--ok);background:var(--ok-bg)}
+.choice.is-bad{border-color:var(--bad);background:var(--bad-bg)}
+.choice.is-answer{border-color:var(--ok);border-style:dashed}
+.ctext{min-width:0}
+.pics .ctext{display:grid;justify-items:center;gap:4px;width:100%}
+.ctext .cap{font-family:var(--f-mono);font-size:.8rem;color:var(--muted)}
+
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:inherit;font-weight:700;font-size:.92rem;border-radius:6px;padding:8px 16px;cursor:pointer;border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.fb{border-left:4px solid var(--muted);background:var(--info-bg);border-radius:4px 6px 6px 4px;padding:12px 14px;display:grid;gap:8px;font-size:.96rem}
+.fb.ok{border-color:var(--ok);background:var(--ok-bg)}
+.fb.bad{border-color:var(--bad);background:var(--bad-bg)}
+.fb-title{font-weight:700}
+.fb.ok .fb-title{color:var(--ok)} .fb.bad .fb-title{color:var(--bad)}
+.fb p{margin:0}
+.hint{font-size:.93rem}
+.hint b{color:var(--muted)}
+.why{display:grid;gap:8px;padding-top:8px;border-top:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}
+.why .visual{background:color-mix(in srgb,var(--surface) 70%,transparent)}
+.rubric{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.rubric li{display:flex;gap:8px}
+.rubric .yes{color:var(--ok);font-weight:700} .rubric .no{color:var(--muted);font-weight:700}
+.model{border-left:3px solid var(--line);padding-left:12px;font-style:italic}
+
+.lewis{color:var(--ink);display:block;max-width:100%;height:auto;overflow:visible}
+.lewis text{fill:currentColor;font-family:var(--f-mono);font-weight:600;font-size:20px}
+.lewis text.chg{font-size:15px}
+.lewis line,.lewis path{stroke:currentColor;stroke-width:2;fill:none}
+.lewis circle{fill:currentColor}
+
+footer{border-top:1px solid var(--line);padding-block:20px 40px;color:var(--muted);font-size:.88rem}
+footer .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<nav class="site-nav" aria-label="Site"><a class="site-brand" href="/">Science Classes</a><span class="site-links"><a href="/ap-biology">AP Biology</a><a href="/chemistry">Chemistry</a></span><span class="site-sub"><a href="/chemistry#simulations">Simulations</a><a href="/chemistry#practice" aria-current="page">Study &amp; practice</a></span></nav>
+<header class="top">
+  <div class="wrap">
+    <p class="eyebrow">Unit 1 · Study &amp; Practice</p>
+    <h1>Energy &amp; Matter</h1>
+    <p class="lede">Pick a learning target, then choose Basic or Challenge. Check each answer to get feedback. After two tries you can show the answer, and every question explains the science once you finish it.</p>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="targets" role="tablist" aria-label="Learning targets" id="tiles"></nav>
+</div>
+
+<main class="wrap" id="panels"></main>
+
+<footer>
+  <div class="wrap row">
+    <span>Your progress is saved in this browser only.</span>
+    <span class="confirm" id="resetArea"><button class="btn" id="resetBtn" type="button">Reset all progress</button></span>
+  </div>
+</footer>
+
+<script>
+/* ---------- helpers ---------- */
+const f = s => s.replace(/\{([^}]+)\}/g,'<sup>$1</sup>').replace(/([A-Za-z\)])(\d+)/g,'$1<sub>$2</sub>');
+const SUBD='₀₁₂₃₄₅₆₇₈₉';
+const normF = v => v.replace(/[₀-₉]/g,c=>SUBD.indexOf(c)).replace(/\s+/g,'').replace(/[−–]/g,'-');
+function seeded(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
+function shuffle(arr,seed){const r=seeded(seed),a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- Lewis structure drawing ---------- */
+const DIRV={left:[-1,0],right:[1,0],top:[0,-1],bottom:[0,1]};
+function lewis(sp){
+  const L=58,n=sp.lig.length;
+  const def={1:['right'],2:['left','right'],3:['left','right','bottom'],4:['left','top','right','bottom']}[n]||[];
+  const dirs=sp.lig.map((g,i)=>g.d||def[i]);
+  const free=(n===1?['left','top','bottom','right']:['top','bottom','left','right']).filter(d=>!dirs.includes(d));
+  const atoms=[{s:sp.c,x:0,y:0}],bonds=[],pairs=[];
+  for(let i=0;i<(sp.clp||0);i++)pairs.push([0,0,free[i]]);
+  sp.lig.forEach((g,i)=>{const d=dirs[i],[dx,dy]=DIRV[d],x=dx*L,y=dy*L;atoms.push({s:g.s,x,y});bonds.push([0,0,x,y,g.o||1]);
+    const perp=dx?['top','bottom']:['left','right'];const ord=g.lp===1?[d]:g.lp===2?perp:[perp[0],d,perp[1]];
+    for(let k=0;k<(g.lp||0);k++)pairs.push([x,y,ord[k]]);});
+  let out='';
+  bonds.forEach(([x1,y1,x2,y2,o])=>{const len=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/len,uy=(y2-y1)/len,px=-uy,py=ux;
+    (o===1?[0]:o===2?[-3.5,3.5]:[-6,0,6]).forEach(k=>{out+=`<line x1="${x1+ux*14+px*k}" y1="${y1+uy*14+py*k}" x2="${x2-ux*14+px*k}" y2="${y2-uy*14+py*k}"/>`})});
+  pairs.forEach(([x,y,d])=>{const [dx,dy]=DIRV[d],cx=x+dx*17,cy=y+dy*17;
+    if(dx)out+=`<circle cx="${cx}" cy="${cy-4.5}" r="2.4"/><circle cx="${cx}" cy="${cy+4.5}" r="2.4"/>`;
+    else out+=`<circle cx="${cx-4.5}" cy="${cy}" r="2.4"/><circle cx="${cx+4.5}" cy="${cy}" r="2.4"/>`;});
+  atoms.forEach(a=>{out+=`<text x="${a.x}" y="${a.y}" text-anchor="middle" dominant-baseline="central">${a.s}</text>`});
+  let x0=Math.min(...atoms.map(a=>a.x))-28,x1=Math.max(...atoms.map(a=>a.x))+28,y0=Math.min(...atoms.map(a=>a.y))-28,y1=Math.max(...atoms.map(a=>a.y))+28;
+  if(sp.charge){out+=`<path d="M${x0+6} ${y0+2} h-6 v${y1-y0-4} h6"/><path d="M${x1-6} ${y0+2} h6 v${y1-y0-4} h-6"/><text class="chg" x="${x1+4}" y="${y0+8}">${sp.charge}</text>`;x0-=4;x1+=22;}
+  const w=x1-x0,h=y1-y0;
+  return `<svg class="lewis" viewBox="${x0} ${y0} ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${esc(sp.label||'Lewis structure')}">${out}</svg>`;
+}
+function elDots(sym,n){
+  const sides=['top','right','bottom','left'],cnt=[0,0,0,0];for(let i=0;i<n;i++)cnt[i%4]++;
+  let out=`<text x="0" y="0" text-anchor="middle" dominant-baseline="central">${sym}</text>`;
+  sides.forEach((d,i)=>{const [dx,dy]=DIRV[d],off=sym.length>1&&dx?24:17,cx=dx*off,cy=dy*17;
+    if(cnt[i]===1)out+=`<circle cx="${cx}" cy="${cy}" r="2.4"/>`;
+    if(cnt[i]===2)out+=dx?`<circle cx="${cx}" cy="${cy-4.5}" r="2.4"/><circle cx="${cx}" cy="${cy+4.5}" r="2.4"/>`:`<circle cx="${cx-4.5}" cy="${cy}" r="2.4"/><circle cx="${cx+4.5}" cy="${cy}" r="2.4"/>`;});
+  return `<svg class="lewis" viewBox="-34 -30 68 60" width="68" height="60" role="img" aria-label="Lewis dot diagram of ${sym} with ${n} valence electrons">${out}</svg>`;
+}
+const fig=(svg,cap)=>`<figure>${svg}${cap?`<figcaption>${cap}</figcaption>`:''}</figure>`;
+const vis=(...items)=>`<div class="visual">${items.join('')}</div>`;
+
+/* ---------- shared option lists ---------- */
+const FORMS=['Motion kinetic energy','Thermal kinetic energy','Radiant kinetic energy','Sound kinetic energy','Electrical kinetic energy','Chemical potential energy','Gravitational potential energy','Elastic potential energy','Nuclear potential energy'];
+const KP=['Kinetic','Potential'];
+const EXO=['Endothermic','Exothermic'];
+const CHG=['Increases','Decreases','Stays the same'];
+const datatable=(head,rows)=>`<div class="datatable"><table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+
+/* ---------- question bank ---------- */
+const TARGETS=[
+{id:'11',num:'1.1',name:'Forms of Energy & Transformations',
+ can:'I can use a model to show conservation of energy (including forms of energy, energy transformation, and energy transfer) during a combustion reaction.',
+ refresher:`${datatable(['Kinetic (energy of motion)','Potential (stored energy)'],[['Motion: a moving object','Chemical: stored in bonds between atoms'],['Thermal: rapid particle movement','Gravitational: stored by height'],['Radiant: electromagnetic waves (light)','Elastic: stored by stretching or squishing'],['Sound: vibrations through matter','Nuclear: stored in the nucleus'],['Electrical: moving charges','']])}
+ <ul><li><b>Transformation:</b> energy changes form (chemical potential → thermal kinetic).</li><li><b>Transfer:</b> energy moves from one object to another (from the fire to the air).</li><li><b>Conservation of energy:</b> energy is never created or destroyed. The total before equals the total after.</li><li><b>Exothermic:</b> the system releases energy to the surroundings. <b>Endothermic:</b> the system absorbs energy from the surroundings.</li></ul>`,
+ P:[
+  {tag:'Identify',prompt:'<p>What is the main form of energy in each example?</p>',
+   fields:[
+    {k:'select',l:'A stretched rubber band',opts:FORMS,a:'Elastic potential energy'},
+    {k:'select',l:'Sunlight reaching a solar panel',opts:FORMS,a:'Radiant kinetic energy'},
+    {k:'select',l:'A boulder resting at the top of a cliff',opts:FORMS,a:'Gravitational potential energy',fb:{'Motion kinetic energy':'The boulder isn’t moving yet. Its energy is stored because of its height.'}},
+    {k:'select',l:'A rolling bowling ball',opts:FORMS,a:'Motion kinetic energy'},
+    {k:'select',l:'Gasoline in a car’s tank',opts:FORMS,a:'Chemical potential energy'},
+    {k:'select',l:'A bowl of hot soup',opts:FORMS,a:'Thermal kinetic energy'},
+    {k:'select',l:'Uranium fuel in a power plant',opts:FORMS,a:'Nuclear potential energy',fb:{'Chemical potential energy':'Uranium releases energy from changes in the nucleus, not from breaking chemical bonds.'}},
+    {k:'select',l:'Vibrations from a guitar string reaching your ear',opts:FORMS,a:'Sound kinetic energy'}],
+   hint:'Ask two questions: Is something moving (kinetic) or is energy stored (potential)? Then, what is moving or where is it stored?',
+   explain:'<p>Stored energy is potential: in bonds (chemical), in height (gravitational), in a stretch (elastic), or in the nucleus (nuclear). Energy of motion is kinetic: whole objects (motion), particles (thermal), waves of light (radiant), vibrations (sound), or charges (electrical).</p>'},
+  {tag:'Sort',prompt:'<p>Is each form of energy kinetic or potential?</p>',
+   fields:[
+    {k:'select',l:'Thermal energy',opts:KP,a:'Kinetic',fb:{Potential:'Thermal energy is the motion of particles, so it is kinetic.'}},
+    {k:'select',l:'Chemical energy',opts:KP,a:'Potential'},
+    {k:'select',l:'Radiant energy (light)',opts:KP,a:'Kinetic'},
+    {k:'select',l:'Gravitational energy',opts:KP,a:'Potential'},
+    {k:'select',l:'Sound energy',opts:KP,a:'Kinetic'},
+    {k:'select',l:'Nuclear energy',opts:KP,a:'Potential'}],
+   hint:'Kinetic means something is moving: objects, particles, waves, or charges. Potential means the energy is stored.',
+   explain:'<p>Kinetic: thermal, radiant, sound (and motion, electrical). Potential: chemical, gravitational, nuclear (and elastic).</p>'},
+  {tag:'Campfire',prompt:'<p>A camper lights a campfire made of dry logs. The fire warms the camper’s hands and lights up the campsite.</p>',
+   fields:[
+    {k:'select',l:'Energy stored in the logs before they burn',opts:FORMS,a:'Chemical potential energy'},
+    {k:'select',l:'Energy that warms the camper’s hands',opts:FORMS,a:'Thermal kinetic energy'},
+    {k:'select',l:'Energy that lights up the campsite',opts:FORMS,a:'Radiant kinetic energy'},
+    {k:'select',l:'Is burning wood endothermic or exothermic?',opts:EXO,a:'Exothermic',fb:{Endothermic:'The fire gives off energy to the surroundings, so it is exothermic.'}}],
+   hint:'Before: what kind of energy is stored in fuel? After: what do you feel, and what do you see?',
+   explain:'<p>Burning transforms chemical potential energy into thermal kinetic and radiant kinetic energy. That energy then transfers to the surroundings, which makes combustion exothermic.</p>'},
+  {tag:'Conservation',type:'mc',prompt:'<p>After the campfire burns out, the chemical potential energy that was stored in the logs is gone. What happened to it?</p>',
+   choices:[
+    {t:'It transformed into thermal and radiant energy that transferred to the air, the ground, and the camper. The total amount of energy stayed the same.',ok:true,fb:'Right. Energy changed form and moved, but none was lost.'},
+    {t:'The fire destroyed it.',fb:'Energy is never destroyed. It only changes form or moves somewhere else.'},
+    {t:'All of it is still stored in the ashes.',fb:'Ashes keep a little energy, but most of it left as heat and light while the wood burned.'},
+    {t:'It turned into new matter in the smoke.',fb:'Energy and matter are separate. The smoke carries some thermal energy away, but energy doesn’t turn into atoms.'}],
+   explain:'<p>The law of conservation of energy: energy can be transformed and transferred, but the total amount never changes.</p>'},
+  {tag:'Endo or exo',prompt:'<p>Is each process endothermic or exothermic? The <b>system</b> is the thing named first.</p>',
+   fields:[
+    {k:'select',l:'A candle burning',opts:EXO,a:'Exothermic'},
+    {k:'select',l:'An ice cube melting in your hand',opts:EXO,a:'Endothermic',fb:{Exothermic:'The ice absorbs energy from your hand. That’s why your hand feels cold.'}},
+    {k:'select',l:'An instant cold pack getting cold',opts:EXO,a:'Endothermic'},
+    {k:'select',l:'A hand warmer heating up',opts:EXO,a:'Exothermic'},
+    {k:'select',l:'Water freezing into ice in a freezer',opts:EXO,a:'Exothermic',fb:{Endothermic:'To freeze, water must lose energy to the freezer, so freezing releases energy.'}}],
+   hint:'Ask which way energy flows. Out of the system into the surroundings = exothermic. Into the system from the surroundings = endothermic.',
+   explain:'<p>A system that feels cold to the touch is usually absorbing energy (endothermic). A system that warms its surroundings is releasing energy (exothermic). Freezing is exothermic because the water releases energy as it turns solid.</p>'},
+  {tag:'Transformations',prompt:'<p>Name the energy each device starts with and the useful energy it ends with.</p>',
+   fields:[
+    {k:'select',l:'Toaster: starts with',opts:FORMS,a:'Electrical kinetic energy'},
+    {k:'select',l:'Toaster: ends with',opts:FORMS,a:'Thermal kinetic energy'},
+    {k:'select',l:'Solar-powered calculator: starts with',opts:FORMS,a:'Radiant kinetic energy'},
+    {k:'select',l:'Solar-powered calculator: ends with',opts:FORMS,a:'Electrical kinetic energy'},
+    {k:'select',l:'Wind-up toy car: starts with',opts:FORMS,a:'Elastic potential energy'},
+    {k:'select',l:'Wind-up toy car: ends with',opts:FORMS,a:'Motion kinetic energy'},
+    {k:'select',l:'Apple falling from a tree: starts with',opts:FORMS,a:'Gravitational potential energy'},
+    {k:'select',l:'Apple falling from a tree: ends with',opts:FORMS,a:'Motion kinetic energy'}],
+   hint:'For each device, ask: what goes in, and what do we want to come out?',
+   explain:'<p>Toaster: electrical → thermal. Solar calculator: radiant → electrical. Wind-up car: elastic → motion. Falling apple: gravitational → motion.</p>'},
+  {tag:'System',type:'mc',prompt:'<p>In a model of the campfire, the <b>system</b> is the burning wood. What are the <b>surroundings</b>?</p>',
+   choices:[
+    {t:'Everything outside the wood that exchanges energy with it: the air, the ground, and the camper',ok:true,fb:'Right. The surroundings are everything outside the system.'},
+    {t:'Only the flames',fb:'The flames are part of the reaction itself, which belongs to the system.'},
+    {t:'The chemical bonds inside the wood',fb:'The bonds are inside the system. They are where the chemical potential energy is stored.'},
+    {t:'There are no surroundings, because energy stays in the fire',fb:'The fire transfers energy outward, which is exactly why we feel heat. That energy goes to the surroundings.'}],
+   explain:'<p>The system is the part you are studying. The surroundings are everything else. In an exothermic reaction, energy flows from the system to the surroundings.</p>'}
+ ],
+ A:[
+  {tag:'Energy chain',prompt:'<p>A gas stove heats a kettle until it whistles. Name the main form of energy at each step.</p>',
+   fields:[
+    {k:'select',l:'1. Natural gas in the pipe',opts:FORMS,a:'Chemical potential energy'},
+    {k:'select',l:'2. The flame heats the bottom of the kettle',opts:FORMS,a:'Thermal kinetic energy'},
+    {k:'select',l:'3. Steam rushes up and out through the spout',opts:FORMS,a:'Motion kinetic energy'},
+    {k:'select',l:'4. The whistle makes a loud noise',opts:FORMS,a:'Sound kinetic energy'}],
+   hint:'Follow the energy step by step: stored in fuel, then heat, then moving steam, then vibrations in the air.',
+   explain:'<p>Chemical potential → thermal kinetic → motion kinetic (moving steam) → sound kinetic. Each arrow is a transformation, and energy also transfers from the flame to the kettle and from the whistle to the air.</p>'},
+  {tag:'Account for it',prompt:'<p>Burning a log releases 15,000 kJ of energy. Sensors measure 9,800 kJ of thermal energy in the air and ground and 3,900 kJ of radiant energy (light).</p>',
+   fields:[
+    {k:'number',l:'(a) Energy not measured by the sensors (kJ)',a:1300,tol:0.5},
+    {k:'select',l:'(b) Where did that energy most likely go?',opts:['It was destroyed by the fire','It transferred to things the sensors did not measure, like sound, smoke, and hot gases','It was turned into new chemical potential energy in the flames'],a:'It transferred to things the sensors did not measure, like sound, smoke, and hot gases',fb:{'It was destroyed by the fire':'Energy is never destroyed. If you can’t find it, it went somewhere you didn’t measure.'}}],
+   hint:'Subtract everything you measured from the total released.',
+   explain:'<p>15,000 − 9,800 − 3,900 = 1,300 kJ. Conservation of energy says it still exists, so it must have transferred somewhere not measured, such as sound, hot smoke, and gases rising away.</p>'},
+  {tag:'Fix the model',type:'mc',prompt:'<p>A student explains a burning match this way: <i>"Chemical potential energy in the match turns into thermal energy. The air around the match gets colder because energy moves from the air into the match."</i> What is wrong?</p>',
+   choices:[
+    {t:'Burning is exothermic, so energy moves from the match out to the air. The air gets warmer, not colder.',ok:true,fb:'Right. The first sentence is correct, but the direction of the transfer is backward.'},
+    {t:'The match starts with thermal energy, not chemical potential energy.',fb:'An unlit match has energy stored in its chemical bonds, which is chemical potential energy.'},
+    {t:'Energy is created when the match is struck.',fb:'Striking the match starts the reaction, but no energy is created. It was already stored in the match.'},
+    {t:'Nothing is wrong with the explanation.',fb:'Think about which way energy flows in a fire. Do you feel warm or cold near a flame?'}],
+   explain:'<p>In combustion, energy transfers from the system (the burning match) to the surroundings (the air). That makes it exothermic.</p>'},
+  {tag:'Particle model',type:'mc',prompt:'<p>Air near a fire gets hotter. What is happening to the air particles?</p>',
+   choices:[
+    {t:'They move faster, on average, because they gained thermal kinetic energy.',ok:true,fb:'Yes. Temperature is a measure of the average kinetic energy of particles.'},
+    {t:'They get bigger as they heat up.',fb:'Particles don’t grow. They move faster and spread farther apart.'},
+    {t:'They stop moving, because the fire uses up their energy.',fb:'Adding energy makes particles move more, not less.'},
+    {t:'They turn into radiant energy.',fb:'Matter doesn’t turn into light here. The particles stay air particles, just faster-moving ones.'}],
+   explain:'<p>In a particle model, draw the air particles farther apart with longer motion arrows after they gain thermal energy.</p>'},
+  {tag:'Explain',type:'explain',prompt:'<p>A car engine burns gasoline to make the car move. Use conservation of energy to explain the energy transformations and transfers from the fuel to the moving car. Then explain why the engine gets hot even though the goal is motion.</p>',
+   rubric:[
+    ['Starts with chemical potential energy in the gasoline',/chemical/i],
+    ['Ends with motion (kinetic) energy of the car',/(motion|kinetic|moving)/i],
+    ['Names thermal energy as another product',/(thermal|heat)/i],
+    ['Uses the idea of transformation or conversion',/(transform|convert|change[sd]? (in)?to)/i],
+    ['States that energy is conserved (not created or destroyed)',/(conserv|not (be )?(created|destroyed)|never (created|destroyed)|same total|total)/i],
+    ['Describes energy transferring to the surroundings',/(transfer|surround|air|environment)/i]],
+   model:'Gasoline stores chemical potential energy in its bonds. When it burns in the engine, that energy transforms into thermal kinetic energy of hot gases, which push on the engine parts and transform into motion kinetic energy of the car. Energy is conserved, so the total energy after burning equals the chemical potential energy that was stored. Not all of it becomes motion: a large share stays as thermal energy, which heats the engine and transfers to the surrounding air. That is why the engine gets hot even though the goal is motion.'}
+ ]},
+
+{id:'12',num:'1.2',name:'Heat Relationships',
+ can:'I can create an argument from evidence to explain the conceptual and mathematical relationship between mass, specific heat, temperature, and heat energy.',
+ refresher:`<p><b>q = mcΔT</b></p><ul><li><b>q</b> = heat energy (J)</li><li><b>m</b> = mass (g)</li><li><b>c</b> = specific heat (J/g°C): energy needed to raise 1 g by 1 °C</li><li><b>ΔT</b> = final temperature − initial temperature (°C)</li></ul>
+ <p>Rearranged: ΔT = q ÷ (mc), c = q ÷ (mΔT), m = q ÷ (cΔT). Specific heat of water = 4.18 J/g°C.</p>
+ <p>With the same mass and the same energy added, a <b>higher specific heat</b> means a <b>smaller temperature change</b>.</p>`,
+ P:[
+  {tag:'Data',type:'mc',prompt:'<p>Four 10.0 g samples each absorbed 40.0 J of energy.</p>'+datatable(['Material','ΔT (°C)'],[['Copper','10.4'],['Aluminum','4.5'],['Glass','4.8'],['Water','0.96']])+'<p>Which material has the <b>highest</b> specific heat?</p>',
+   choices:[
+    {t:'Water',ok:true,fb:'Right. It had the smallest temperature change for the same energy and mass.'},
+    {t:'Copper',fb:'Copper changed temperature the most, so it has the lowest specific heat. Specific heat and ΔT are inversely related.'},
+    {t:'Glass',fb:'Glass is in the middle. Look for the smallest temperature change.'},
+    {t:'Aluminum',fb:'Aluminum is in the middle. Look for the smallest temperature change.'}],
+   explain:'<p>Specific heat is how much energy it takes to raise the temperature. If the same energy barely changes the temperature, that material has a high specific heat. c = 40.0 ÷ (10.0 × 0.96) ≈ 4.2 J/g°C for water.</p>'},
+  {tag:'Relationships',prompt:'<p>Use q = mcΔT. What happens to the quantity in each situation?</p>',
+   fields:[
+    {k:'select',l:'Same material and mass, <b>more energy</b> added. ΔT…',opts:CHG,a:'Increases'},
+    {k:'select',l:'Same energy and material, <b>larger mass</b>. ΔT…',opts:CHG,a:'Decreases',fb:{Increases:'The same energy is spread across more particles, so each warms up less.'}},
+    {k:'select',l:'Same energy and mass, <b>higher specific heat</b>. ΔT…',opts:CHG,a:'Decreases'},
+    {k:'select',l:'Heating a <b>larger mass</b> by the same ΔT. Energy needed…',opts:CHG,a:'Increases'}],
+   hint:'Think of ΔT = q ÷ (mc). Bigger on top makes ΔT bigger. Bigger on the bottom makes ΔT smaller.',
+   explain:'<p>q and ΔT are directly related. Mass and specific heat are each inversely related to ΔT when q is fixed.</p>'},
+  {tag:'Calculate q',prompt:'<p>How much energy does it take to heat 250.0 g of water from 20.0 °C to 80.0 °C? (c = 4.18 J/g°C)</p>',
+   fields:[
+    {k:'number',l:'ΔT (°C)',a:60,tol:0.05,fb:{'80':'ΔT is the change: final − initial.','100':'Subtract the temperatures; don’t add them.'}},
+    {k:'number',l:'q (J)',a:62700,tol:70,fb:{'83600':'You used 80.0 °C. Use ΔT = 60.0 °C.','20900':'You used 20.0 °C. Use ΔT = 60.0 °C.'}}],
+   hint:'q = m × c × ΔT = 250.0 × 4.18 × ΔT',
+   explain:'<p>ΔT = 80.0 − 20.0 = 60.0 °C. q = 250.0 × 4.18 × 60.0 = 62,700 J (about 62.7 kJ).</p>'},
+  {tag:'Calculate ΔT',prompt:'<p>A 120.0 g aluminum pan absorbs 2,500 J of energy. The specific heat of aluminum is 0.897 J/g°C. By how much does its temperature rise? Round to the tenths place.</p>',
+   fields:[{k:'number',l:'ΔT (°C)',a:23.2,tol:0.051}],
+   hint:'ΔT = q ÷ (m × c). Multiply 120.0 × 0.897 first, then divide 2,500 by that.',
+   explain:'<p>ΔT = 2,500 ÷ (120.0 × 0.897) = 2,500 ÷ 107.6 = 23.2 °C.</p>'},
+  {tag:'Calculate c',prompt:'<p>A 30.0 g metal sample absorbs 337 J, and its temperature rises by 25.0 °C.</p>',
+   fields:[
+    {k:'number',l:'(a) Specific heat (J/g°C), to three decimals',a:0.449,tol:0.0015},
+    {k:'select',l:'(b) Which metal is it?',opts:['Aluminum (0.897 J/g°C)','Iron (0.449 J/g°C)','Copper (0.385 J/g°C)','Lead (0.129 J/g°C)'],a:'Iron (0.449 J/g°C)'}],
+   hint:'c = q ÷ (m × ΔT) = 337 ÷ (30.0 × 25.0)',
+   explain:'<p>c = 337 ÷ 750 = 0.449 J/g°C, which matches iron. Specific heat is a property of a material, so it can identify an unknown.</p>'},
+  {tag:'Calculate m',prompt:'<p>A sample of water absorbs 8,360 J and warms by 10.0 °C. What is its mass? (c = 4.18 J/g°C)</p>',
+   fields:[{k:'number',l:'Mass (g)',a:200,tol:0.6}],
+   hint:'m = q ÷ (c × ΔT)',
+   explain:'<p>m = 8,360 ÷ (4.18 × 10.0) = 200. g</p>'},
+  {tag:'Real world',type:'mc',prompt:'<p>On a sunny day at the beach, the sand gets too hot to walk on, but the ocean water stays cool. Why?</p>',
+   choices:[
+    {t:'Water has a much higher specific heat than sand, so the same energy from the sun raises its temperature much less.',ok:true,fb:'Right. Water needs about 5 times more energy per gram to warm by 1 °C.'},
+    {t:'The sun gives more energy to sand than to water.',fb:'The sun shines on both about equally. The difference is how each one responds to that energy.'},
+    {t:'Sand has more mass than the ocean.',fb:'The ocean has far more mass, but the key property here is specific heat.'},
+    {t:'Water reflects all of the sun’s energy.',fb:'Water absorbs most of the sunlight that hits it. It just warms up slowly.'}],
+   explain:'<p>High specific heat means water can absorb a lot of energy with only a small temperature change. That is why oceans and lakes keep coastal climates mild.</p>'}
+ ],
+ A:[
+  {tag:'Mixing',prompt:'<p>A 50.0 g piece of copper at 95.0 °C is dropped into 100.0 g of water at 20.0 °C in an insulated cup. (c<sub>copper</sub> = 0.385 J/g°C, c<sub>water</sub> = 4.18 J/g°C)</p>',
+   fields:[
+    {k:'select',l:'(a) Which object loses energy?',opts:['Copper','Water'],a:'Copper'},
+    {k:'select',l:'(b) The final temperature must be…',opts:['Below 20.0 °C','Between 20.0 °C and 95.0 °C','Above 95.0 °C'],a:'Between 20.0 °C and 95.0 °C'},
+    {k:'number',l:'(c) Final temperature (°C), to the tenths place',a:23.3,tol:0.11},
+    {k:'select',l:'(d) Why is the final temperature so close to the water’s starting temperature?',opts:['The water has more mass and a much higher specific heat','Copper loses energy faster than water gains it','The insulated cup absorbs most of the energy'],a:'The water has more mass and a much higher specific heat'}],
+   hint:'Energy lost by copper = energy gained by water. Set −(50.0)(0.385)(T − 95.0) = (100.0)(4.18)(T − 20.0) and solve for T.',
+   explain:'<p>19.25 × (95.0 − T) = 418 × (T − 20.0) → 1828.75 − 19.25T = 418T − 8360 → 437.25T = 10188.75 → T = 23.3 °C. Water’s large mc means it barely changes temperature.</p>'},
+  {tag:'Check the work',prompt:'<p>A student solved the copper-and-water problem and got a final temperature of <b>16.4 °C</b>. Their setup was: (50.0)(0.385)(T − 95.0) = (100.0)(4.18)(T − 20.0)</p>',
+   fields:[
+    {k:'select',l:'(a) How can you tell 16.4 °C is wrong without redoing the math?',opts:['It is below both starting temperatures, but the final temperature must be between them','It is not rounded to the correct place','Copper can never be colder than water'],a:'It is below both starting temperatures, but the final temperature must be between them'},
+    {k:'select',l:'(b) What error caused it?',opts:['A missing negative sign: energy lost by copper should be −q','Using the wrong specific heat for water','Adding the masses together'],a:'A missing negative sign: energy lost by copper should be −q'}],
+   hint:'Energy flows from hot to cold until both are the same temperature. Where must that temperature be?',
+   explain:'<p>Mixing a hot and a cold object always ends between their starting temperatures. The copper’s q is negative (it loses energy), so the equation needs −q<sub>copper</sub> = q<sub>water</sub>. Leaving out the negative sign makes both objects “gain” energy, which breaks conservation of energy.</p>'},
+  {tag:'Ratios',prompt:'<p>Blocks A and B have the same mass and absorb the same amount of energy. Block A’s temperature rises <b>three times</b> as much as Block B’s.</p>',
+   fields:[
+    {k:'select',l:'(a) Compare their specific heats',opts:['A’s specific heat is 3 times B’s','B’s specific heat is 3 times A’s','They are equal'],a:'B’s specific heat is 3 times A’s',fb:{'A’s specific heat is 3 times B’s':'A bigger temperature change means a smaller specific heat.'}},
+    {k:'select',l:'(b) You double Block A’s mass AND double the energy added. Its ΔT…',opts:CHG,a:'Stays the same'}],
+   hint:'ΔT = q ÷ (mc). What happens to a fraction if you double both the top and bottom?',
+   explain:'<p>(a) ΔT and c are inversely related, so the block that warms 3× as much has 1/3 the specific heat. (b) Doubling q and m cancels out, so ΔT stays the same.</p>'},
+  {tag:'Two objects',prompt:'<p>A 1,200 g iron skillet (c = 0.449 J/g°C) holds 500.0 g of water (c = 4.18 J/g°C). Both are heated from 22.0 °C to 100.0 °C.</p>',
+   fields:[
+    {k:'number',l:'(a) Energy absorbed by the skillet (J)',a:42026,tol:30},
+    {k:'number',l:'(b) Energy absorbed by the water (J)',a:163020,tol:200},
+    {k:'number',l:'(c) Total energy (J)',a:205046,tol:250},
+    {k:'select',l:'(d) Which absorbed more energy?',opts:['The skillet','The water'],a:'The water',fb:{'The skillet':'The skillet has more mass, but water’s specific heat is about 9 times larger.'}}],
+   hint:'Both have ΔT = 78.0 °C. Use q = mcΔT for each, then add.',
+   explain:'<p>Skillet: 1,200 × 0.449 × 78.0 = 42,026 J. Water: 500.0 × 4.18 × 78.0 = 163,020 J. Total ≈ 205,000 J. Even with less mass, the water needs about 4 times more energy because of its high specific heat.</p>'},
+  {tag:'Explain',type:'explain',prompt:'<p>A big swimming pool and a small kiddie pool sit in the same sunshine. The kiddie pool warms up in an afternoon, but the big pool takes weeks. Use q = mcΔT to explain why.</p>',
+   rubric:[
+    ['Compares the masses of water',/mass|more water|bigger|larger/i],
+    ['Notes the specific heat is the same (both are water)',/specific heat|same (substance|material)|both (are )?water/i],
+    ['Mentions energy (q) from the sun',/energy|\bq\b|heat/i],
+    ['Talks about temperature change (ΔT)',/temperature|ΔT|delta|warm/i],
+    ['Explains the inverse relationship (more mass → smaller ΔT for the same energy)',/(inverse|smaller|less|more energy|takes longer|spread)/i]],
+   model:'Both pools are water, so they have the same specific heat (4.18 J/g°C), and the sun delivers energy to both. According to q = mcΔT, ΔT = q ÷ (mc). The big pool has a much larger mass, so the same amount of energy produces a much smaller temperature change. To raise the big pool by the same number of degrees, it needs far more energy, which takes weeks of sunshine.'}
+ ]},
+
+{id:'13',num:'1.3',name:'Calorimetry',
+ can:'I can plan and carry out an investigation using calorimetry to show how energy transfers between components in a system, and use my results to make claims about the properties of materials.',
+ refresher:`<ul><li>In a calorimeter, a fuel burns under a known mass of water. The fuel’s <b>chemical potential energy</b> transforms into <b>thermal energy</b> that transfers to the water.</li>
+ <li>Energy released by the fuel ≈ energy gained by the water: <b>q = m<sub>water</sub> × 4.18 × ΔT<sub>water</sub></b></li>
+ <li>To compare fuels fairly, divide by the mass of fuel burned: <b>energy per gram = q ÷ mass burned</b>.</li>
+ <li>Keep the setup the same each trial: same mass of water, same container, same distance from the flame.</li>
+ <li>Some energy always escapes to the air and container, so measured values come out lower than the true value.</li></ul>`,
+ P:[
+  {tag:'Energy flow',prompt:'<p>A student burns a cheese puff under a soda can of water to measure the energy in the snack.</p>',
+   fields:[
+    {k:'select',l:'Energy transfers mainly <b>from</b> the…',opts:['Cheese puff','Water','Thermometer'],a:'Cheese puff'},
+    {k:'select',l:'…<b>to</b> the…',opts:['Cheese puff','Water','Thermometer'],a:'Water'},
+    {k:'select',l:'Energy transforms <b>from</b>…',opts:['Chemical potential energy','Thermal kinetic energy','Gravitational potential energy','Nuclear potential energy'],a:'Chemical potential energy'},
+    {k:'select',l:'…<b>to</b>…',opts:['Chemical potential energy','Thermal kinetic energy','Gravitational potential energy','Nuclear potential energy'],a:'Thermal kinetic energy'}],
+   hint:'Which object has energy stored in its bonds? Which object’s temperature goes up?',
+   explain:'<p>The snack’s chemical potential energy transforms into thermal energy as it burns, and that energy transfers to the water, raising its temperature.</p>'},
+  {tag:'Calculate',prompt:'<p>Burning a 1.20 g cheese puff heats 100.0 g of water from 21.0 °C to 37.5 °C. (c<sub>water</sub> = 4.18 J/g°C)</p>',
+   fields:[
+    {k:'number',l:'(a) Energy absorbed by the water (J)',a:6897,tol:10},
+    {k:'number',l:'(b) Energy per gram of cheese puff (J/g)',a:5747.5,tol:12}],
+   hint:'(a) q = 100.0 × 4.18 × (37.5 − 21.0). (b) Divide your answer by 1.20 g.',
+   explain:'<p>(a) q = 100.0 × 4.18 × 16.5 = 6,897 J. (b) 6,897 ÷ 1.20 = 5,748 J/g (about 5.7 kJ/g).</p>'},
+  {tag:'Fair test',type:'mc',multi:true,prompt:'<p>You want to compare the energy in two snacks using the same calorimeter. Which must be kept the <b>same</b> for both trials?</p>',
+   choices:[
+    {t:'The mass of water in the can',ok:true},
+    {t:'The type of can and its distance above the flame',ok:true},
+    {t:'The final temperature of the water',fb:'Final temperature is a result you measure, not something you control.'},
+    {t:'The specific heat of the two snacks',fb:'The snacks’ specific heat doesn’t matter here. We measure the water, not the snack.'}],
+   explain:'<p>Keeping the water and setup the same means any difference in ΔT comes from the snack, not the equipment.</p>'},
+  {tag:'Compare',prompt:'<p>Two fuels with the same mass are burned under identical cans holding 200.0 g of water.</p>'+datatable(['','Fuel X','Fuel Y'],[['ΔT of water (°C)','18.2','12.6']]),
+   fields:[
+    {k:'select',l:'Which fuel released more energy?',opts:['Fuel X','Fuel Y','They released the same'],a:'Fuel X'},
+    {k:'select',l:'Because its…',opts:['Water temperature change was larger','Water temperature change was smaller','Mass was larger'],a:'Water temperature change was larger'}],
+   hint:'Same water mass and specific heat, so q depends only on ΔT.',
+   explain:'<p>With the same mass of water, q = mcΔT depends only on ΔT. Fuel X raised the water more, so it released more energy.</p>'},
+  {tag:'Error',type:'mc',prompt:'<p>A package says a snack contains about 23,000 J/g, but your calorimeter measured only 5,700 J/g. What is the most likely reason?</p>',
+   choices:[
+    {t:'Much of the energy heated the air and the can instead of the water.',ok:true,fb:'Right. An open calorimeter loses a lot of energy to the surroundings.'},
+    {t:'Some energy was destroyed during burning.',fb:'Energy is never destroyed. It went somewhere you didn’t measure.'},
+    {t:'The thermometer added extra energy to the water.',fb:'A thermometer measures temperature; it doesn’t add significant energy.'},
+    {t:'The water’s specific heat changed during the experiment.',fb:'Water’s specific heat stays about 4.18 J/g°C over this range.'}],
+   explain:'<p>Only the energy that reaches the water gets counted. Insulating the setup and shielding the flame captures more of it.</p>'},
+  {tag:'Why water?',type:'mc',prompt:'<p>Why do you need to know the mass and specific heat of the <b>water</b>, not the food?</p>',
+   choices:[
+    {t:'The energy is calculated from the water’s temperature change with q = mcΔT.',ok:true,fb:'Right. The water is the “energy detector.”'},
+    {t:'The water burns along with the food.',fb:'Water doesn’t burn. It absorbs the energy the food releases.'},
+    {t:'The food’s mass doesn’t matter in calorimetry.',fb:'Food mass matters when you calculate energy per gram, but the energy itself comes from the water’s q.'},
+    {t:'Water’s specific heat changes depending on the food.',fb:'Water’s specific heat is constant. That’s why it is a reliable measuring tool.'}],
+   explain:'<p>We can’t measure the energy in food directly, so we measure what it does to the water and use q = m<sub>water</sub>c<sub>water</sub>ΔT.</p>'}
+ ],
+ A:[
+  {tag:'Per gram',prompt:'<p>Two fuels were burned under 100.0 g of water each.</p>'+datatable(['','Fuel X','Fuel Y'],[['Mass burned (g)','0.50','0.80'],['ΔT of water (°C)','12.0','15.0']]),
+   fields:[
+    {k:'number',l:'(a) Energy per gram of Fuel X (J/g)',a:10032,tol:15},
+    {k:'number',l:'(b) Energy per gram of Fuel Y (J/g)',a:7837.5,tol:15},
+    {k:'select',l:'(c) Which fuel stores more chemical potential energy per gram?',opts:['Fuel X','Fuel Y'],a:'Fuel X',fb:{'Fuel Y':'Fuel Y heated the water more, but it also burned more mass. Compare per gram.'}}],
+   hint:'For each: q = 100.0 × 4.18 × ΔT, then divide by the mass burned.',
+   explain:'<p>X: 100.0 × 4.18 × 12.0 = 5,016 J ÷ 0.50 g = 10,032 J/g. Y: 100.0 × 4.18 × 15.0 = 6,270 J ÷ 0.80 g = 7,838 J/g. Y released more total energy only because more of it burned.</p>'},
+  {tag:'Variables',prompt:'<p>An experiment tests which of three woods (cedar, pine, oak) releases the most energy per gram when burned in a calorimeter.</p>',
+   fields:[
+    {k:'select',l:'Independent variable (what you change)',opts:['Type of wood','Temperature change of the water','Mass of water in the calorimeter'],a:'Type of wood'},
+    {k:'select',l:'Dependent variable (what you measure)',opts:['Type of wood','Temperature change of the water','Mass of water in the calorimeter'],a:'Temperature change of the water'},
+    {k:'select',l:'Controlled variable (kept the same)',opts:['Type of wood','Temperature change of the water','Mass of water in the calorimeter'],a:'Mass of water in the calorimeter'}],
+   hint:'You choose the wood. The wood changes the water’s temperature. Everything else should stay the same.',
+   explain:'<p>Change the wood, measure the water’s ΔT (then calculate J/g), and keep the water mass, container, and flame distance the same.</p>'},
+  {tag:'Identify',prompt:'<p>An unknown fuel sample of 0.30 g burns under 200.0 g of water, raising it by 15.0 °C.</p>'+datatable(['Reference fuel','Energy (J/g)'],[['Sugar','16,500'],['Ethanol','29,700'],['Paraffin wax','46,000']]),
+   fields:[
+    {k:'number',l:'(a) Energy absorbed by the water (J)',a:12540,tol:15},
+    {k:'number',l:'(b) Energy per gram of fuel (J/g)',a:41800,tol:60},
+    {k:'select',l:'(c) The unknown is most likely…',opts:['Sugar','Ethanol','Paraffin wax'],a:'Paraffin wax'},
+    {k:'select',l:'(d) Why is your value lower than the reference?',opts:['Some energy was lost to the air and container','Paraffin creates energy as it burns','The reference table is always wrong'],a:'Some energy was lost to the air and container'}],
+   hint:'q = 200.0 × 4.18 × 15.0. Then divide by 0.30 g and find the closest reference value.',
+   explain:'<p>q = 12,540 J; 12,540 ÷ 0.30 = 41,800 J/g, closest to paraffin wax. The measured value is a little low because some energy escaped instead of heating the water.</p>'},
+  {tag:'Improve',type:'mc',prompt:'<p>Which change would make a soda-can calorimeter give results closest to the true energy in a fuel?</p>',
+   choices:[
+    {t:'Surround the flame and can with a foil shield to reduce energy lost to the air',ok:true,fb:'Yes. Less escaping energy means more of it shows up in the water.'},
+    {t:'Use less water so the temperature rises more',fb:'A bigger ΔT doesn’t mean more energy was captured. Escaping energy is the real problem.'},
+    {t:'Start with hotter water',fb:'Hot water loses more energy to the air, which makes results worse.'},
+    {t:'Burn the fuel faster',fb:'Speed doesn’t keep energy from escaping into the air.'}],
+   explain:'<p>The biggest error in simple calorimetry is energy transferring to the surroundings instead of the water. Insulation and shielding reduce it.</p>'},
+  {tag:'Explain',type:'explain',prompt:'<p>Design an experiment to find out whether beeswax or soy wax candles release more energy per gram. Describe your materials, procedure, the data you would collect, what you would keep constant, and how you would decide.</p>',
+   rubric:[
+    ['Lists calorimeter materials (can, thermometer, balance)',/(can|calorimeter|thermometer|balance|scale)/i],
+    ['Measures the mass of the candle before and after burning',/(mass|weigh).*(before|after)|(before|after).*(mass|weigh)/i],
+    ['Measures the water’s temperature change',/(temperature|ΔT|temp)/i],
+    ['Keeps the water mass and setup constant',/(same|constant|control)/i],
+    ['Calculates energy with q = mcΔT',/(q\s*=|mcΔT|mc.?t|4\.18|specific heat)/i],
+    ['Divides by the mass burned to compare per gram',/(per gram|J\/g|divide)/i]],
+   model:'Materials: an empty soda can, a ring stand, a thermometer, a balance, water, and both candles. Procedure: measure the mass of each candle, put 100.0 g of water in the can, and record the starting temperature. Light the candle under the can for a few minutes, record the highest water temperature, then blow it out and measure the candle’s mass again. Repeat with the other candle. Keep the mass of water, the can, the distance from the flame, and the burn time the same. Calculate q = mcΔT for the water, divide by the mass of wax burned to get J/g, and the wax with the higher J/g releases more energy per gram.'}
+ ]}
+];
+
+/* numbers: allow thousands commas (6,897) and a decimal comma (2,5) */
+const toNum=v=>{v=String(v).trim().replace(/\s/g,'');if(/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(v))v=v.replace(/,/g,'');else v=v.replace(',','.');return parseFloat(v)};
+/* ---------- state ---------- */
+const KEY='unit1-practice-v1';
+let store={status:{},tab:'41',level:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.status)store=Object.assign(store,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+const tries={};
+const ALLQ={};
+
+/* ---------- rendering ---------- */
+function fieldHTML(q,fd,i){
+  const id=`${q.id}-f${i}`;let ctl;
+  if(fd.k==='select')ctl=`<select id="${id}"><option value="">Choose…</option>${fd.opts.map(o=>`<option value="${esc(o)}">${esc(o.replace(/([A-Za-z\)])(\d+)/g,(m,a,d)=>a+d.replace(/\d/g,c=>SUBD[c])))}</option>`).join('')}</select>`;
+  else if(fd.k==='formula')ctl=`<input type="text" id="${id}" class="formula" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. Al2O3"><span class="preview" aria-hidden="true"></span>`;
+  else if(fd.k==='number')ctl=`<input type="text" id="${id}" class="num" inputmode="decimal" autocomplete="off">`;
+  else if(fd.k==='checks')ctl=`<div class="checks">${fd.opts.map((o,j)=>`<label><input type="checkbox" id="${id}-${j}" name="${id}" value="${j}"><span>${o.t}</span></label>`).join('')}</div>`;
+  const wide=fd.k==='checks'?' wide':'';
+  const lab=fd.k==='checks'?`<div class="flabel">${fd.l}<span class="mark"></span></div>`:`<label class="flabel" for="${id}">${fd.l}<span class="mark"></span></label>`;
+  return `<div class="field${wide}" data-i="${i}">${lab}<div class="fctl">${ctl}</div><div class="fmsg"></div></div>`;
+}
+function qHTML(q,code){
+  let body='';
+  if(q.type==='mc'){
+    const order=shuffle(q.choices.map((c,j)=>j),q.id);
+    body=`<div class="choices${q.pics?' pics':''}" role="${q.multi?'group':'radiogroup'}">${order.map(j=>`<label class="choice" data-j="${j}"><input type="${q.multi?'checkbox':'radio'}" name="${q.id}" id="${q.id}-c${j}" value="${j}"><span class="ctext">${q.choices[j].t}</span></label>`).join('')}</div>`;
+    if(q.multi)body=`<p class="level-note">Select all that apply.</p>`+body;
+  }else if(q.type==='explain'){
+    body=`<label class="flabel" for="${q.id}-ta">Your explanation</label><textarea id="${q.id}-ta" placeholder="Write in complete sentences…"></textarea>`;
+  }else{
+    body=`<div class="fields">${q.fields.map((fd,i)=>fieldHTML(q,fd,i)).join('')}</div>`;
+  }
+  const checkLbl=q.type==='explain'?'Check my explanation':'Check';
+  return `<article class="q" id="card-${q.id}" data-q="${q.id}">
+    <div class="qhead"><span class="qcode">${code}</span><span class="tag">${q.tag}</span><span class="badge" hidden></span></div>
+    <div class="prompt">${q.prompt}</div>${body}
+    <div class="actions"><button type="button" class="btn primary" data-act="check">${checkLbl}</button><button type="button" class="btn" data-act="reveal" hidden>Show answer</button><button type="button" class="btn" data-act="clear">Clear</button></div>
+    <div class="fb" aria-live="polite" hidden></div></article>`;
+}
+function build(){
+  const tiles=document.getElementById('tiles'),panels=document.getElementById('panels');
+  TARGETS.forEach(t=>{
+    ['P','A'].forEach(L=>t[L].forEach((q,i)=>{q.id=`${t.id}${L.toLowerCase()}${i+1}`;q.t=t.id;q.L=L;ALLQ[q.id]=q;}));
+    tiles.insertAdjacentHTML('beforeend',`<button class="tile" role="tab" type="button" id="tab-${t.id}" data-t="${t.id}" aria-controls="panel-${t.id}" aria-selected="false"><span class="tile-sym">LT ${t.num}</span><span class="tile-name">${t.name}</span><span class="tile-prog" data-prog="${t.id}"></span></button>`);
+    const lvl=L=>`<div class="qlist" data-level="${L}" ${L==='A'?'hidden':''}>${t[L].map((q,i)=>qHTML(q,`${L==='P'?'B':'C'}${i+1}`)).join('')}</div>`;
+    panels.insertAdjacentHTML('beforeend',`<section class="panel" id="panel-${t.id}" data-t="${t.id}" role="tabpanel" aria-labelledby="tab-${t.id}" hidden>
+      <div class="target-head"><span class="target-label">Learning target ${t.num} · ${t.name}</span><p class="can">${t.can}</p></div>
+      <div class="levelbar"><div class="seg" role="group" aria-label="Level"><button type="button" data-level="P" aria-pressed="true">Basic</button><button type="button" data-level="A" aria-pressed="false">Challenge</button></div>
+        <div class="meter"><div class="meter-track"><div class="meter-fill"></div></div><span class="meter-text"></span></div></div>
+      <p class="level-note" data-note></p>
+      <details class="refresher"><summary>Need a refresher?</summary><div class="ref-body">${t.refresher}</div></details>
+      ${lvl('P')}${lvl('A')}</section>`);
+  });
+  Object.values(ALLQ).forEach(q=>paintBadge(q));
+}
+const NOTES={P:'Basic: core skills for this target. Aim to solve all of these first.',A:'Challenge: apply the ideas to new situations, defend claims, and explain your reasoning.'};
+function showTab(id){
+  store.tab=id;save();
+  document.querySelectorAll('.tile').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===id));
+  document.querySelectorAll('.panel').forEach(p=>p.hidden=p.dataset.t!==id);
+  setLevel(id,store.level[id]||'P');
+}
+function setLevel(t,L){
+  store.level[t]=L;save();
+  const p=document.getElementById('panel-'+t);
+  p.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.level===L));
+  p.querySelectorAll('.qlist').forEach(l=>l.hidden=l.dataset.level!==L);
+  p.querySelector('[data-note]').textContent=NOTES[L];
+  progress();
+}
+function progress(){
+  TARGETS.forEach(t=>{
+    const all=[...t.P,...t.A],done=all.filter(q=>['correct','done'].includes(store.status[q.id])).length;
+    document.querySelector(`[data-prog="${t.id}"]`).textContent=`${done}/${all.length}`;
+    const L=store.level[t.id]||'P',list=t[L],d=list.filter(q=>['correct','done'].includes(store.status[q.id])).length;
+    const p=document.getElementById('panel-'+t.id);
+    p.querySelector('.meter-fill').style.width=(100*d/list.length)+'%';
+    p.querySelector('.meter-text').textContent=`${d} of ${list.length} ${L==='P'?'basic':'challenge'} done`;
+  });
+}
+function paintBadge(q){
+  const b=document.querySelector(`#card-${q.id} .badge`),s=store.status[q.id];
+  const map={correct:'Solved',revealed:'Answer shown',done:'Explained'};
+  b.hidden=!s;if(s){b.textContent=map[s];b.className='badge '+s}
+}
+
+/* ---------- grading ---------- */
+function readField(card,q,i){
+  const fd=q.fields[i],id=`${q.id}-f${i}`;
+  if(fd.k==='checks')return [...card.querySelectorAll(`input[name="${id}"]`)].filter(x=>x.checked).map(x=>+x.value);
+  return card.querySelector('#'+CSS.escape(id)).value.trim();
+}
+function matchField(fd,v){
+  switch(fd.k){
+    case 'select':return v===fd.a;
+    case 'number':{const n=toNum(v);return !isNaN(n)&&Math.abs(n-fd.a)<=(fd.tol||1e-9)}
+    case 'formula':return [].concat(fd.a).some(a=>normF(v)===a);
+    case 'checks':{const ok=fd.opts.map((o,j)=>o.ok?j:-1).filter(j=>j>=0);return v.length===ok.length&&ok.every(j=>v.includes(j))}
+  }return false;
+}
+const isEmpty=v=>Array.isArray(v)?v.length===0:v==='';
+function gradeFields(q,card){
+  const vals=q.fields.map((_,i)=>readField(card,q,i));
+  if(vals.every(isEmpty))return {empty:true};
+  const marks=q.fields.map((fd,i)=>matchField(fd,vals[i]));
+  (q.groups||[]).forEach(g=>{const used=new Set();g.forEach(i=>marks[i]=false);
+    g.forEach(i=>{const j=g.find(j=>!used.has(j)&&matchField(q.fields[j],vals[i]));if(j!==undefined){used.add(j);marks[i]=true}})});
+  const msgs=q.fields.map((fd,i)=>{
+    if(marks[i])return null;const v=vals[i];if(isEmpty(v))return 'Not answered yet.';
+    const grp=(q.groups||[]).find(g=>g.includes(i)),pool=grp?grp.map(j=>q.fields[j]):[fd];
+    if(fd.k==='checks'){const ok=fd.opts.map((o,j)=>o.ok?j:-1).filter(j=>j>=0);const wrong=v.filter(j=>!ok.includes(j)).length,miss=ok.filter(j=>!v.includes(j)).length;
+      return [miss?`${miss} supporting fact${miss>1?'s are':' is'} missing.`:'',wrong?`${wrong} choice${wrong>1?'s don’t':' doesn’t'} support the claim.`:''].join(' ').trim();}
+    const key=fd.k==='formula'?normF(v):fd.k==='number'?String(toNum(v)):v;
+    for(const p of pool)if(p.fb&&p.fb[key])return p.fb[key];
+    if(fd.k==='formula'){const nv=normF(v).toLowerCase();if(pool.some(p=>[].concat(p.a).some(a=>a.toLowerCase()===nv)))return 'Close. Check capitalization: each element symbol starts with one capital letter (Cl, not CL or cl).';
+      if(/[+\-^]/.test(v))return 'Leave charges out of the formula. A neutral compound has no overall charge.';}
+    if(fd.k==='number'&&isNaN(parseFloat(v)))return 'Enter a number.';
+    return null;});
+  return {ok:marks.every(Boolean),marks,msgs,nRight:marks.filter(Boolean).length};
+}
+function fbBox(card,cls,title,inner){
+  const box=card.querySelector('.fb');box.className='fb '+cls;box.hidden=false;
+  box.innerHTML=`<div class="fb-title">${title}</div>${inner||''}`;
+}
+function why(q){return q.explain?`<div class="why">${q.explain}</div>`:''}
+function clearMarks(card){
+  card.querySelectorAll('.field').forEach(el=>{el.classList.remove('is-ok','is-bad');el.querySelector('.fmsg').textContent=''});
+  card.querySelectorAll('.choice').forEach(el=>el.classList.remove('is-ok','is-bad','is-answer'));
+}
+function setStatus(q,s){
+  if(s==='correct'&&store.status[q.id]==='revealed')return;
+  store.status[q.id]=s;save();paintBadge(q);progress();
+}
+function check(q,card){
+  clearMarks(card);
+  tries[q.id]=tries[q.id]||0;
+  if(q.type==='explain')return checkExplain(q,card);
+  if(q.type==='mc'){
+    const sel=[...card.querySelectorAll(`input[name="${q.id}"]`)].filter(x=>x.checked).map(x=>+x.value);
+    if(!sel.length)return fbBox(card,'','Choose an answer first.');
+    if(!q.multi){
+      const c=q.choices[sel[0]],lab=card.querySelector(`.choice[data-j="${sel[0]}"]`);
+      if(c.ok){lab.classList.add('is-ok');setStatus(q,'correct');return fbBox(card,'ok','Correct!',(c.fb?`<p>${c.fb}</p>`:'')+why(q));}
+      lab.classList.add('is-bad');return miss(q,card,c.fb?`<p>${c.fb}</p>`:'');
+    }
+    const ok=q.choices.map((c,j)=>c.ok?j:-1).filter(j=>j>=0);
+    sel.forEach(j=>card.querySelector(`.choice[data-j="${j}"]`).classList.add(q.choices[j].ok?'is-ok':'is-bad'));
+    const wrong=sel.filter(j=>!q.choices[j].ok),missed=ok.filter(j=>!sel.includes(j));
+    if(!wrong.length&&!missed.length){setStatus(q,'correct');return fbBox(card,'ok','Correct! You found all of them.',why(q));}
+    let msg=`<p>You found ${sel.length-wrong.length} of ${ok.length} true statements${wrong.length?`, and ${wrong.length} of your choices ${wrong.length>1?'are':'is'} not true`:''}.</p>`;
+    wrong.forEach(j=>{if(q.choices[j].fb)msg+=`<p>• ${q.choices[j].fb}</p>`});
+    return miss(q,card,msg);
+  }
+  const r=gradeFields(q,card);
+  if(r.empty)return fbBox(card,'','Answer at least one part before checking.');
+  card.querySelectorAll('.field').forEach((el,i)=>{
+    const v=readField(card,q,i);
+    if(r.marks[i])el.classList.add('is-ok');else if(!isEmpty(v))el.classList.add('is-bad');
+    if(r.msgs[i]&&!isEmpty(v))el.querySelector('.fmsg').textContent=r.msgs[i];
+  });
+  if(r.ok){setStatus(q,'correct');return fbBox(card,'ok','Correct! Every part is right.',why(q));}
+  return miss(q,card,`<p>${r.nRight} of ${q.fields.length} parts are correct. Fix the ones marked ✗ and check again.</p>`);
+}
+function miss(q,card,msg){
+  tries[q.id]++;
+  const hint=q.hint?`<p class="hint"><b>Hint:</b> ${q.hint}</p>`:'';
+  fbBox(card,'bad','Not yet.',msg+hint+(tries[q.id]>=2?'<p class="hint">Still stuck? You can show the answer now.</p>':''));
+  if(tries[q.id]>=2)card.querySelector('[data-act="reveal"]').hidden=false;
+}
+function checkExplain(q,card){
+  const txt=card.querySelector('textarea').value.trim(),words=txt.split(/\s+/).filter(Boolean).length;
+  if(words<15)return fbBox(card,'','Keep writing.',`<p>You have ${words} word${words===1?'':'s'}. Write at least a few complete sentences (15+ words) before checking.</p>`);
+  const items=q.rubric.map(([label,rx])=>[label,rx.test(txt)]),hit=items.filter(x=>x[1]).length;
+  const list=`<ul class="rubric">${items.map(([l,y])=>`<li><span class="${y?'yes':'no'}">${y?'✓':'○'}</span><span>${l}</span></li>`).join('')}</ul>`;
+  const strong=hit>=items.length-1;
+  setStatus(q,'done');
+  fbBox(card,strong?'ok':'',strong?`Strong explanation: ${hit} of ${items.length} key ideas found.`:`${hit} of ${items.length} key ideas found.`,
+    `<p>${strong?'Compare with the model answer below to polish it.':'Add the ideas marked ○, then check again. The checker looks for key words, so also compare with the model answer.'}</p>${list}<details><summary>Model answer</summary><p class="model">${q.model}</p></details>`);
+}
+function reveal(q,card){
+  clearMarks(card);
+  if(q.type==='mc'){
+    card.querySelectorAll(`input[name="${q.id}"]`).forEach(x=>{x.checked=!!q.choices[+x.value].ok});
+    q.choices.forEach((c,j)=>{if(c.ok)card.querySelector(`.choice[data-j="${j}"]`).classList.add('is-answer')});
+  }else{
+    q.fields.forEach((fd,i)=>{const id=`${q.id}-f${i}`;
+      if(fd.k==='checks')fd.opts.forEach((o,j)=>{card.querySelector('#'+CSS.escape(`${id}-${j}`)).checked=!!o.ok});
+      else{const el=card.querySelector('#'+CSS.escape(id));el.value=fd.k==='formula'?[].concat(fd.a)[0]:fd.a;el.dispatchEvent(new Event('input'))}
+      card.querySelector(`.field[data-i="${i}"]`).classList.add('is-ok');});
+  }
+  if(store.status[q.id]!=='correct')setStatus(q,'revealed');
+  fbBox(card,'','Here is the answer.',why(q)+'<p class="hint">Try a similar question again later without looking.</p>');
+}
+function clearQ(q,card){
+  clearMarks(card);
+  card.querySelectorAll('input[type=text],textarea').forEach(x=>{x.value='';x.dispatchEvent(new Event('input'))});
+  card.querySelectorAll('select').forEach(x=>x.value='');
+  card.querySelectorAll('input[type=radio],input[type=checkbox]').forEach(x=>x.checked=false);
+  const fb=card.querySelector('.fb');fb.hidden=true;fb.innerHTML='';
+}
+
+/* ---------- events ---------- */
+build();
+document.getElementById('tiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(b)showTab(b.dataset.t)});
+document.getElementById('tiles').addEventListener('keydown',e=>{
+  if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const ids=TARGETS.map(t=>t.id),i=ids.indexOf(store.tab);
+  const n=ids[(i+(e.key==='ArrowRight'?1:ids.length-1))%ids.length];showTab(n);document.getElementById('tab-'+n).focus();});
+document.getElementById('panels').addEventListener('click',e=>{
+  const lv=e.target.closest('.seg button');if(lv){setLevel(lv.closest('.panel').dataset.t,lv.dataset.level);return}
+  const btn=e.target.closest('[data-act]');if(!btn)return;
+  const card=btn.closest('.q'),q=ALLQ[card.dataset.q];
+  ({check,reveal,clear:clearQ})[btn.dataset.act](q,card);
+});
+document.getElementById('panels').addEventListener('input',e=>{
+  if(e.target.classList.contains('formula')){const v=e.target.value.trim();e.target.nextElementSibling.innerHTML=v?'Reads as: '+f(esc(normF(v))):''}
+});
+document.getElementById('panels').addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target.matches('input[type=text]')){e.preventDefault();const card=e.target.closest('.q');check(ALLQ[card.dataset.q],card)}
+});
+const resetArea=document.getElementById('resetArea');
+resetArea.addEventListener('click',e=>{
+  const id=e.target.id;
+  if(id==='resetBtn')resetArea.innerHTML='<span>Clear all saved progress?</span><button class="btn primary" id="resetYes" type="button">Yes, reset</button><button class="btn" id="resetNo" type="button">Cancel</button>';
+  if(id==='resetYes'){store.status={};save();Object.values(ALLQ).forEach(q=>{paintBadge(q);clearQ(q,document.getElementById('card-'+q.id));tries[q.id]=0;document.querySelector(`#card-${q.id} [data-act="reveal"]`).hidden=true});progress();}
+  if(id==='resetYes'||id==='resetNo')resetArea.innerHTML='<button class="btn" id="resetBtn" type="button">Reset all progress</button>';
+});
+showTab(TARGETS.some(t=>t.id===store.tab)?store.tab:'11');
+</script>

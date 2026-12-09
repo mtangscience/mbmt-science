@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heat in the Earth System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+.site-nav{--sn-ink:var(--ink,var(--text-main,var(--head,#17202A)));--sn-muted:var(--muted,var(--text-muted,var(--mute,#566271)));--sn-line:var(--line,var(--border-color,#D5DBE2));--sn-accent:var(--accent,var(--primary,var(--a,#2550C0)));
+  display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;width:100%;box-sizing:border-box;margin:0 auto 14px;padding:0 0 10px;border-bottom:1px solid var(--sn-line);font-family:"JetBrains Mono",Consolas,monospace;font-size:.8rem;letter-spacing:.04em;text-align:left}
+.site-nav a{color:var(--sn-muted);text-decoration:none;padding:4px 2px;border-bottom:2px solid transparent}
+.site-nav a:hover{color:var(--sn-ink)}
+.site-nav a[aria-current="page"]{color:var(--sn-ink);border-bottom-color:var(--sn-accent)}
+.site-nav .site-brand{font-weight:600;color:var(--sn-ink);text-transform:uppercase;letter-spacing:.08em}
+.site-nav .site-links,.site-nav .site-sub{display:flex;gap:16px;flex-wrap:wrap}
+.site-nav .site-sub{flex-basis:100%;font-size:.76rem}
+.site-nav a:focus-visible{outline:3px solid var(--sn-accent);outline-offset:2px}
+</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cpath d=%27M12 3h8M13 3v9L6 26a2 2 0 0 0 2 3h16a2 2 0 0 0 2-3l-7-14V3%27 fill=%27none%27 stroke=%27%232550C0%27 stroke-width=%272.5%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27M9 21h14l3 5a2 2 0 0 1-2 3H8a2 2 0 0 1-2-3z%27 fill=%27%232550C0%27/%3E%3C/svg%3E">
+<style>
+/* Layout: lab-bench notebook. Element-tile target picker on top, one column of question cards below. */
+:root{
+  --bg:#F2F4F6; --surface:#FFFFFF; --field:#FBFCFD; --ink:#17202A; --muted:#566271; --line:#D5DBE2;
+  --accent:#2550C0; --accent-soft:#E8EEFC;
+  --c41:#B86A0E; --c42:#0E7672; --c43:#6A47BE;
+  --ok:#1C7347; --ok-bg:#E3F3EA; --bad:#AE3427; --bad-bg:#FBE9E6; --info-bg:#EEF1F5;
+  --metal:#F4E9D8; --metalloid:#E3EEE2; --nonmetal:#E2ECF7; --noble:#EDE7F6;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10151B; --surface:#18202A; --field:#121920; --ink:#E5EAF0; --muted:#9AA6B3; --line:#2B3644;
+  --accent:#8AA8FF; --accent-soft:#1E2A47;
+  --c41:#E8A04A; --c42:#4CC2BC; --c43:#A98BF0;
+  --ok:#62C792; --ok-bg:#15301F; --bad:#F2897C; --bad-bg:#3A1D1A; --info-bg:#1D2631;
+  --metal:#3A2E1E; --metalloid:#22331F; --nonmetal:#1C2B3D; --noble:#2B2340;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10151B; --surface:#18202A; --field:#121920; --ink:#E5EAF0; --muted:#9AA6B3; --line:#2B3644;
+  --accent:#8AA8FF; --accent-soft:#1E2A47;
+  --c41:#E8A04A; --c42:#4CC2BC; --c43:#A98BF0;
+  --ok:#62C792; --ok-bg:#15301F; --bad:#F2897C; --bad-bg:#3A1D1A; --info-bg:#1D2631;
+  --metal:#3A2E1E; --metalloid:#22331F; --nonmetal:#1C2B3D; --noble:#2B2340;
+  color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+sub,sup{font-size:.72em;line-height:0}
+.mono{font-family:var(--f-mono)}
+header.top{padding-block:36px 18px}
+.eyebrow{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(2rem,6vw,2.9rem);line-height:1.05;margin:0 0 10px;letter-spacing:-.01em;text-wrap:balance}
+.lede{margin:0;color:var(--muted);max-width:62ch}
+
+.targets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-block:8px 6px}
+.tile{--tc:var(--accent);position:relative;display:grid;gap:2px;text-align:left;padding:10px 12px 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;min-width:0;transition:border-color .15s, background .15s}
+.tile:hover{border-color:var(--tc)}
+.tile:focus-visible{outline:2px solid var(--tc);outline-offset:2px}
+.tile[aria-selected="true"]{border-color:var(--tc);box-shadow:inset 0 0 0 1.5px var(--tc);background:color-mix(in srgb,var(--tc) 9%,var(--surface))}
+.tile-sym{font-family:var(--f-display);font-weight:800;font-size:clamp(1.15rem,5vw,2.1rem);line-height:1.05;color:var(--tc);white-space:nowrap}
+.tile-name{font-size:.95rem;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.tile-prog{font-family:var(--f-mono);font-size:.72rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.tile[data-t="21"]{--tc:var(--c41)} .tile[data-t="22"]{--tc:var(--c42)} .tile[data-t="23"]{--tc:var(--c43)}
+
+details.ref{margin-top:14px;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+details.ref>summary{cursor:pointer;padding:10px 14px;font-weight:700;font-size:.95rem}
+details.ref>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ref-body{padding:0 14px 14px;display:grid;gap:10px}
+.ptable-scroll{overflow-x:auto}
+.ptable{display:grid;grid-template-columns:repeat(8,minmax(40px,1fr));gap:3px;min-width:340px;font-variant-numeric:tabular-nums}
+.ptable .gh{font-family:var(--f-mono);font-size:.66rem;color:var(--muted);text-align:center;line-height:1.25}
+.el{border-radius:3px;padding:3px 2px;text-align:center;line-height:1.15;color:var(--ink)}
+.el b{display:block;font-family:var(--f-display);font-size:1rem}
+.el span{font-family:var(--f-mono);font-size:.66rem;color:var(--muted)}
+.el.m{background:var(--metal)} .el.md{background:var(--metalloid)} .el.n{background:var(--nonmetal)} .el.g{background:var(--noble)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-2px;margin-right:5px}
+
+main{padding-block:18px 48px}
+.panel{display:grid;gap:18px}
+.target-head{display:grid;gap:8px}
+.target-label{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--tc)}
+.can{font-family:var(--f-display);font-weight:600;font-size:1.25rem;line-height:1.3;margin:0;text-wrap:balance}
+.panel[data-t="21"]{--tc:var(--c41)} .panel[data-t="22"]{--tc:var(--c42)} .panel[data-t="23"]{--tc:var(--c43)}
+
+.levelbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;padding:3px;background:var(--surface)}
+.seg button{font:inherit;font-weight:700;font-size:.92rem;border:0;background:none;color:var(--muted);padding:6px 14px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.meter{display:flex;align-items:center;gap:10px;font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.meter-track{width:120px;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.meter-fill{height:100%;background:var(--tc);width:0;transition:width .3s}
+.level-note{margin:0;font-size:.92rem;color:var(--muted)}
+
+.refresher{border:1px dashed var(--line);border-radius:6px;background:transparent}
+.refresher>summary{cursor:pointer;padding:9px 14px;font-weight:700;font-size:.92rem;color:var(--muted)}
+.refresher .ref-body{font-size:.94rem}
+.refresher ol,.refresher ul{margin:0;padding-left:1.2em}
+.scale{display:grid;gap:4px}
+.scale-bar{display:flex;height:30px;border-radius:4px;overflow:hidden;font-size:.74rem;font-weight:700;color:var(--ink)}
+.scale-bar div{display:flex;align-items:center;justify-content:center;text-align:center;padding:0 4px;line-height:1.1}
+.scale-ticks{position:relative;height:1.2em;font-family:var(--f-mono);font-size:.72rem;color:var(--muted)}
+.scale-ticks span{position:absolute;top:0;transform:translateX(-50%)}
+.scale-ticks span:first-child{transform:none}
+
+.qlist{display:grid;gap:16px}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px;display:grid;gap:14px;min-width:0}
+.qhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.qcode{font-family:var(--f-mono);font-weight:600;font-size:.82rem;color:var(--tc)}
+.tag{font-size:.72rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 9px}
+.badge{margin-left:auto;font-size:.78rem;font-weight:700;border-radius:999px;padding:2px 10px}
+.badge.correct{background:var(--ok-bg);color:var(--ok)}
+.badge.revealed{background:var(--info-bg);color:var(--muted)}
+.badge.done{background:var(--accent-soft);color:var(--accent)}
+.prompt{min-width:0}
+.prompt p{margin:0 0 8px}
+.prompt p:last-child{margin-bottom:0}
+.visual{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:center;padding:12px;border-radius:6px;background:var(--info-bg)}
+.visual figure{margin:0;text-align:center}
+.visual figcaption{font-size:.8rem;color:var(--muted)}
+.datatable{overflow-x:auto}
+.datatable table{border-collapse:collapse;font-size:.9rem;min-width:100%}
+.datatable th,.datatable td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+.datatable th{font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+
+.fields{display:grid;gap:10px}
+.field{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,230px);gap:4px 14px;align-items:center;padding:8px 10px;border-radius:6px;border:1px solid transparent}
+.field:nth-child(odd){background:color-mix(in srgb,var(--info-bg) 60%,transparent)}
+.flabel{min-width:0}
+.fctl{display:grid;gap:3px;min-width:0}
+.fmsg{grid-column:1/-1;font-size:.86rem;color:var(--bad)}
+.fmsg:empty{display:none}
+.field.is-ok{border-color:color-mix(in srgb,var(--ok) 45%,transparent)}
+.field.is-bad{border-color:color-mix(in srgb,var(--bad) 45%,transparent)}
+.field.is-ok .mark::after{content:"✓";color:var(--ok);font-weight:700;margin-left:6px}
+.field.is-bad .mark::after{content:"✗";color:var(--bad);font-weight:700;margin-left:6px}
+.field.wide{grid-template-columns:1fr}
+@media (max-width:560px){.field{grid-template-columns:1fr}}
+select,input[type=text],textarea{font:inherit;font-size:1rem;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:6px;padding:7px 10px;width:100%;min-width:0}
+input.formula,input.num{font-family:var(--f-mono)}
+textarea{min-height:130px;resize:vertical;line-height:1.5}
+select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+.preview{font-family:var(--f-mono);font-size:.82rem;color:var(--muted);min-height:1.2em}
+.checks{display:grid;gap:6px}
+.checks label{display:flex;gap:9px;align-items:flex-start;cursor:pointer}
+.checks input{margin-top:5px;accent-color:var(--accent)}
+
+.choices{display:grid;gap:8px}
+.choices.pics{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pics .lewis{max-height:190px;width:auto}
+.choice{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:6px;padding:10px 12px;cursor:pointer;background:var(--field);min-width:0}
+.choice input{margin-top:5px;accent-color:var(--accent);flex:none}
+.choice:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.choice:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.choice.is-ok{border-color:var(--ok);background:var(--ok-bg)}
+.choice.is-bad{border-color:var(--bad);background:var(--bad-bg)}
+.choice.is-answer{border-color:var(--ok);border-style:dashed}
+.ctext{min-width:0}
+.pics .ctext{display:grid;justify-items:center;gap:4px;width:100%}
+.ctext .cap{font-family:var(--f-mono);font-size:.8rem;color:var(--muted)}
+
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:inherit;font-weight:700;font-size:.92rem;border-radius:6px;padding:8px 16px;cursor:pointer;border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.fb{border-left:4px solid var(--muted);background:var(--info-bg);border-radius:4px 6px 6px 4px;padding:12px 14px;display:grid;gap:8px;font-size:.96rem}
+.fb.ok{border-color:var(--ok);background:var(--ok-bg)}
+.fb.bad{border-color:var(--bad);background:var(--bad-bg)}
+.fb-title{font-weight:700}
+.fb.ok .fb-title{color:var(--ok)} .fb.bad .fb-title{color:var(--bad)}
+.fb p{margin:0}
+.hint{font-size:.93rem}
+.hint b{color:var(--muted)}
+.why{display:grid;gap:8px;padding-top:8px;border-top:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}
+.why .visual{background:color-mix(in srgb,var(--surface) 70%,transparent)}
+.rubric{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.rubric li{display:flex;gap:8px}
+.rubric .yes{color:var(--ok);font-weight:700} .rubric .no{color:var(--muted);font-weight:700}
+.model{border-left:3px solid var(--line);padding-left:12px;font-style:italic}
+
+.lewis{color:var(--ink);display:block;max-width:100%;height:auto;overflow:visible}
+.lewis text{fill:currentColor;font-family:var(--f-mono);font-weight:600;font-size:20px}
+.lewis text.chg{font-size:15px}
+.lewis line,.lewis path{stroke:currentColor;stroke-width:2;fill:none}
+.lewis circle{fill:currentColor}
+
+footer{border-top:1px solid var(--line);padding-block:20px 40px;color:var(--muted);font-size:.88rem}
+footer .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<nav class="site-nav" aria-label="Site"><a class="site-brand" href="/">Science Classes</a><span class="site-links"><a href="/ap-biology">AP Biology</a><a href="/chemistry">Chemistry</a></span><span class="site-sub"><a href="/chemistry#simulations">Simulations</a><a href="/chemistry#practice" aria-current="page">Study &amp; practice</a></span></nav>
+<header class="top">
+  <div class="wrap">
+    <p class="eyebrow">Unit 2 · Study &amp; Practice</p>
+    <h1>Heat in the Earth System</h1>
+    <p class="lede">Pick a learning target, then choose Basic or Challenge. Check each answer to get feedback. After two tries you can show the answer, and every question explains the science once you finish it.</p>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="targets" role="tablist" aria-label="Learning targets" id="tiles"></nav>
+</div>
+
+<main class="wrap" id="panels"></main>
+
+<footer>
+  <div class="wrap row">
+    <span>Your progress is saved in this browser only.</span>
+    <span class="confirm" id="resetArea"><button class="btn" id="resetBtn" type="button">Reset all progress</button></span>
+  </div>
+</footer>
+
+<script>
+/* ---------- helpers ---------- */
+const f = s => s.replace(/\{([^}]+)\}/g,'<sup>$1</sup>').replace(/([A-Za-z\)])(\d+)/g,'$1<sub>$2</sub>');
+const SUBD='₀₁₂₃₄₅₆₇₈₉';
+const normF = v => v.replace(/[₀-₉]/g,c=>SUBD.indexOf(c)).replace(/\s+/g,'').replace(/[−–]/g,'-');
+function seeded(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
+function shuffle(arr,seed){const r=seeded(seed),a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- Lewis structure drawing ---------- */
+const DIRV={left:[-1,0],right:[1,0],top:[0,-1],bottom:[0,1]};
+function lewis(sp){
+  const L=58,n=sp.lig.length;
+  const def={1:['right'],2:['left','right'],3:['left','right','bottom'],4:['left','top','right','bottom']}[n]||[];
+  const dirs=sp.lig.map((g,i)=>g.d||def[i]);
+  const free=(n===1?['left','top','bottom','right']:['top','bottom','left','right']).filter(d=>!dirs.includes(d));
+  const atoms=[{s:sp.c,x:0,y:0}],bonds=[],pairs=[];
+  for(let i=0;i<(sp.clp||0);i++)pairs.push([0,0,free[i]]);
+  sp.lig.forEach((g,i)=>{const d=dirs[i],[dx,dy]=DIRV[d],x=dx*L,y=dy*L;atoms.push({s:g.s,x,y});bonds.push([0,0,x,y,g.o||1]);
+    const perp=dx?['top','bottom']:['left','right'];const ord=g.lp===1?[d]:g.lp===2?perp:[perp[0],d,perp[1]];
+    for(let k=0;k<(g.lp||0);k++)pairs.push([x,y,ord[k]]);});
+  let out='';
+  bonds.forEach(([x1,y1,x2,y2,o])=>{const len=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/len,uy=(y2-y1)/len,px=-uy,py=ux;
+    (o===1?[0]:o===2?[-3.5,3.5]:[-6,0,6]).forEach(k=>{out+=`<line x1="${x1+ux*14+px*k}" y1="${y1+uy*14+py*k}" x2="${x2-ux*14+px*k}" y2="${y2-uy*14+py*k}"/>`})});
+  pairs.forEach(([x,y,d])=>{const [dx,dy]=DIRV[d],cx=x+dx*17,cy=y+dy*17;
+    if(dx)out+=`<circle cx="${cx}" cy="${cy-4.5}" r="2.4"/><circle cx="${cx}" cy="${cy+4.5}" r="2.4"/>`;
+    else out+=`<circle cx="${cx-4.5}" cy="${cy}" r="2.4"/><circle cx="${cx+4.5}" cy="${cy}" r="2.4"/>`;});
+  atoms.forEach(a=>{out+=`<text x="${a.x}" y="${a.y}" text-anchor="middle" dominant-baseline="central">${a.s}</text>`});
+  let x0=Math.min(...atoms.map(a=>a.x))-28,x1=Math.max(...atoms.map(a=>a.x))+28,y0=Math.min(...atoms.map(a=>a.y))-28,y1=Math.max(...atoms.map(a=>a.y))+28;
+  if(sp.charge){out+=`<path d="M${x0+6} ${y0+2} h-6 v${y1-y0-4} h6"/><path d="M${x1-6} ${y0+2} h6 v${y1-y0-4} h-6"/><text class="chg" x="${x1+4}" y="${y0+8}">${sp.charge}</text>`;x0-=4;x1+=22;}
+  const w=x1-x0,h=y1-y0;
+  return `<svg class="lewis" viewBox="${x0} ${y0} ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${esc(sp.label||'Lewis structure')}">${out}</svg>`;
+}
+function elDots(sym,n){
+  const sides=['top','right','bottom','left'],cnt=[0,0,0,0];for(let i=0;i<n;i++)cnt[i%4]++;
+  let out=`<text x="0" y="0" text-anchor="middle" dominant-baseline="central">${sym}</text>`;
+  sides.forEach((d,i)=>{const [dx,dy]=DIRV[d],off=sym.length>1&&dx?24:17,cx=dx*off,cy=dy*17;
+    if(cnt[i]===1)out+=`<circle cx="${cx}" cy="${cy}" r="2.4"/>`;
+    if(cnt[i]===2)out+=dx?`<circle cx="${cx}" cy="${cy-4.5}" r="2.4"/><circle cx="${cx}" cy="${cy+4.5}" r="2.4"/>`:`<circle cx="${cx-4.5}" cy="${cy}" r="2.4"/><circle cx="${cx+4.5}" cy="${cy}" r="2.4"/>`;});
+  return `<svg class="lewis" viewBox="-34 -30 68 60" width="68" height="60" role="img" aria-label="Lewis dot diagram of ${sym} with ${n} valence electrons">${out}</svg>`;
+}
+const fig=(svg,cap)=>`<figure>${svg}${cap?`<figcaption>${cap}</figcaption>`:''}</figure>`;
+const vis=(...items)=>`<div class="visual">${items.join('')}</div>`;
+
+/* ---------- shared option lists ---------- */
+const BND=['Divergent','Convergent','Transform'];
+const LAY=['Crust','Mantle','Outer core','Inner core'];
+const WAVE=['P-wave','S-wave','Surface wave'];
+const HT=['Conduction','Convection','Radiation'];
+const CHG=['Increases','Decreases','Stays the same'];
+const datatable=(head,rows)=>`<div class="datatable"><table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+
+/* seismograph trace: ph = arrivals [{t: minutes, a: amplitude}], marks = labels above arrivals */
+function seismo(sp){
+  const W=520,mid=48,len=sp.len;let d='';
+  for(let x=0;x<=W;x++){const t=x/W*len;let env=0.8;
+    sp.ph.forEach(p=>{if(t>=p.t)env=Math.max(env,p.a*Math.exp(-(t-p.t)*(p.k||0.8)))});
+    env=Math.min(env,40);const y=mid-env*Math.sin(x*1.7)*(0.55+0.45*Math.sin(x*0.21));
+    d+=(x?'L':'M')+x+' '+y.toFixed(1);}
+  let ax=`<line x1="0" y1="98" x2="${W}" y2="98" stroke="currentColor" stroke-width="1"/>`;
+  for(let m=0;m<=len;m++){const x=m/len*W;ax+=`<line x1="${x}" y1="95" x2="${x}" y2="101" stroke="currentColor" stroke-width="1"/><text x="${Math.min(Math.max(x,6),W-6)}" y="114" text-anchor="middle" font-size="11" fill="currentColor">${m}</text>`}
+  let mk='';(sp.marks||[]).forEach(m=>{const x=m.t/len*W;mk+=`<line x1="${x}" y1="2" x2="${x}" y2="88" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" opacity=".55"/><text x="${x+4}" y="12" font-size="13" font-weight="700" fill="currentColor">${m.l}</text>`});
+  return `<svg viewBox="0 -2 ${W} 134" style="width:100%;max-width:${W}px;height:auto;color:var(--ink);display:block" role="img" aria-label="${sp.label||'Seismograph'}"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.3"/>${ax}${mk}<text x="${W/2}" y="128" text-anchor="middle" font-size="10" fill="currentColor" opacity=".7">time (minutes)</text></svg>`;
+}
+const seisBox=(svg,cap)=>`<div class="visual" style="display:block">${cap?`<p class="level-note" style="margin:0 0 6px">${cap}</p>`:''}${svg}</div>`;
+
+/* ---------- question bank ---------- */
+const TARGETS=[
+{id:'21',num:'2.1',name:'Geoscience Data',
+ can:'I can analyze geoscience data as evidence to draw conclusions about the Earth’s surface and plate movement.',
+ refresher:`${datatable(['Boundary','Plate motion','Features'],[['Divergent','Apart ← →','Mid-ocean ridges, rift valleys, new crust, shallow earthquakes'],['Convergent','Together → ←','Trenches, volcanoes, mountain ranges, shallow to deep earthquakes'],['Transform','Slide past ⇅','Faults, shallow earthquakes']])}
+ <ul><li>At an ocean–continent or ocean–ocean boundary, the <b>denser oceanic plate subducts</b> (sinks) into the mantle.</li><li>Seafloor is <b>youngest at mid-ocean ridges</b> and gets older moving away on both sides.</li><li>Distance = rate × time. 1 km = 100,000 cm.</li></ul>`,
+ P:[
+  {tag:'Boundaries',prompt:'<p>What type of plate boundary formed each feature?</p>',
+   fields:[
+    {k:'select',l:'Mid-Atlantic Ridge',opts:BND,a:'Divergent'},
+    {k:'select',l:'San Andreas Fault in California',opts:BND,a:'Transform'},
+    {k:'select',l:'Himalaya Mountains',opts:BND,a:'Convergent',fb:{Divergent:'The Himalayas formed as India pushed into Asia: plates moving together.'}},
+    {k:'select',l:'Mariana Trench',opts:BND,a:'Convergent'},
+    {k:'select',l:'Volcanoes of the Andes Mountains',opts:BND,a:'Convergent'},
+    {k:'select',l:'East African Rift Valley',opts:BND,a:'Divergent'}],
+   hint:'Ridges and rifts: plates pulling apart. Trenches, volcanic mountains, and big mountain ranges: plates pushing together. A long fault with sideways motion: plates sliding past.',
+   explain:'<p>Divergent: Mid-Atlantic Ridge, East African Rift. Convergent: Himalayas (continent–continent), Mariana Trench (ocean–ocean), Andes (ocean–continent). Transform: San Andreas Fault.</p>'},
+  {tag:'Motion',prompt:'<p>How do the plates move at each boundary?</p>',
+   fields:[
+    {k:'select',l:'Divergent',opts:['Move apart','Move together','Slide past each other'],a:'Move apart'},
+    {k:'select',l:'Convergent',opts:['Move apart','Move together','Slide past each other'],a:'Move together'},
+    {k:'select',l:'Transform',opts:['Move apart','Move together','Slide past each other'],a:'Slide past each other'}],
+   explain:'<p>Diverge = go apart. Converge = come together. Transform = slide sideways past each other.</p>'},
+  {tag:'Seafloor data',type:'mc',prompt:'<p>Scientists drilled rock samples on both sides of a mid-ocean ridge.</p>'+datatable(['Distance from ridge','West side age','East side age'],[['0 km','0 million years','0 million years'],['100 km','4 million years','4 million years'],['200 km','8 million years','8 million years'],['300 km','12 million years','12 million years']])+'<p>What does this pattern show?</p>',
+   choices:[
+    {t:'New crust forms at the ridge and spreads outward, so rock gets older with distance on both sides.',ok:true,fb:'Right. This mirror-image pattern is strong evidence for seafloor spreading.'},
+    {t:'The ridge is the oldest part of the ocean floor.',fb:'The data show age 0 at the ridge. It is the youngest rock.'},
+    {t:'The plates are moving toward the ridge.',fb:'If plates moved toward the ridge, older rock would be near it. They move away from it.'},
+    {t:'Only the west side of the ridge is moving.',fb:'Both sides show the same pattern, so both sides move away from the ridge.'}],
+   explain:'<p>Magma rises at the ridge, cools into new crust, and is pushed away as more forms. The matching ages on both sides show the seafloor spreading in both directions.</p>'},
+  {tag:'Subduction',type:'mc',prompt:'<p>An oceanic plate collides with a continental plate. What happens?</p>',
+   choices:[
+    {t:'The denser oceanic plate sinks under the continent, forming a trench and a chain of volcanoes.',ok:true,fb:'Right. This is subduction.'},
+    {t:'The continental plate sinks because it is heavier.',fb:'Continental crust is thicker but less dense, so it stays on top.'},
+    {t:'Both plates crumple upward into tall mountains with no volcanoes.',fb:'That happens when two continents collide. With an oceanic plate, one plate subducts.'},
+    {t:'The plates pull apart and form a ridge.',fb:'Pulling apart happens at divergent boundaries, not where plates collide.'}],
+   explain:'<p>Oceanic crust is denser than continental crust. When they meet, the oceanic plate subducts. Melting above the sinking plate feeds volcanoes, like the Andes and the Cascades.</p>'},
+  {tag:'Calculate',prompt:'<p>A plate moves 2.5 cm per year. How far will it move in 1,000,000 years? Give your answer in <b>kilometers</b>. (1 km = 100,000 cm)</p>',
+   fields:[{k:'number',l:'Distance (km)',a:25,tol:0.01,fb:{'2500000':'That’s in centimeters. Divide by 100,000 to convert to km.','2500':'Check your conversion: 1 km = 100,000 cm.'}}],
+   hint:'2.5 cm × 1,000,000 = ? cm. Then divide by 100,000.',
+   explain:'<p>2.5 × 1,000,000 = 2,500,000 cm ÷ 100,000 = 25 km. Slow motion adds up over geologic time.</p>'},
+  {tag:'Evidence',type:'mc',prompt:'<p>Fossils of the same freshwater reptile, <i>Mesosaurus</i>, are found in both South America and southern Africa. What is the best explanation?</p>',
+   choices:[
+    {t:'The two continents were once joined, and they have since moved apart.',ok:true,fb:'Right. A small freshwater reptile could not swim across an ocean.'},
+    {t:'Mesosaurus swam across the Atlantic Ocean.',fb:'Mesosaurus lived in fresh water and was small. It couldn’t cross an ocean.'},
+    {t:'The fossils were carried across by ocean currents.',fb:'Fossils form in rock layers. The rock itself matches on both continents.'},
+    {t:'The same species evolved twice in two places.',fb:'Matching rocks and fossils point to one population on one connected landmass.'}],
+   explain:'<p>Matching fossils, matching rock layers, and the puzzle-piece fit of the coastlines are all evidence that continents have moved.</p>'}
+ ],
+ A:[
+  {tag:'Rate from data',prompt:'<p>Rock found 120 km from a mid-ocean ridge is 4 million years old. How fast is this plate moving, in <b>cm per year</b>?</p>',
+   fields:[{k:'number',l:'Rate (cm/yr)',a:3,tol:0.01,fb:{'30':'Check the conversion: 120 km = 12,000,000 cm.','0.00003':'Convert km to cm first: multiply by 100,000.'}}],
+   hint:'Convert 120 km to cm (× 100,000), then divide by 4,000,000 years.',
+   explain:'<p>120 km × 100,000 = 12,000,000 cm. 12,000,000 ÷ 4,000,000 years = 3 cm/yr, about how fast fingernails grow.</p>'},
+  {tag:'Earthquake data',prompt:'<p>Earthquakes were recorded at different distances <b>east</b> of an ocean trench.</p>'+datatable(['Distance east of trench','Earthquake depth'],[['50 km','30 km'],['150 km','90 km'],['300 km','200 km'],['450 km','350 km']]),
+   fields:[
+    {k:'select',l:'(a) Type of boundary',opts:BND,a:'Convergent'},
+    {k:'select',l:'(b) The sinking plate is moving toward the…',opts:['East','West'],a:'East',fb:{West:'The earthquakes get deeper farther east, so the sinking plate goes down toward the east.'}},
+    {k:'select',l:'(c) Why do the earthquakes get deeper?',opts:['They happen along the plate as it sinks into the mantle','The crust gets thinner farther from the trench','Deeper earthquakes are always farther from any boundary'],a:'They happen along the plate as it sinks into the mantle'}],
+   hint:'Picture a slanted line through the points. Which way does it slope down?',
+   explain:'<p>The earthquakes trace the subducting plate as it dives deeper under the plate to the east. Only convergent boundaries make deep earthquakes, because only there does a plate sink into the mantle.</p>'},
+  {tag:'Predict',prompt:'<p>New York (North American Plate) and London (Eurasian Plate) are on opposite sides of the Mid-Atlantic Ridge. The plates separate at about 2.5 cm per year.</p>',
+   fields:[
+    {k:'select',l:'(a) Over time, the cities will get…',opts:['Farther apart','Closer together','Stay the same distance'],a:'Farther apart'},
+    {k:'number',l:'(b) How many km farther apart in 10 million years?',a:250,tol:0.5},
+    {k:'select',l:'(c) Evidence for this',opts:['The Mid-Atlantic Ridge is a divergent boundary','The Atlantic has a deep trench in the middle','Both cities are on the same plate'],a:'The Mid-Atlantic Ridge is a divergent boundary'}],
+   hint:'2.5 cm/yr × 10,000,000 yr = ? cm. Convert to km.',
+   explain:'<p>25,000,000 cm ÷ 100,000 = 250 km. A divergent boundary between them means new seafloor keeps forming and the Atlantic keeps widening.</p>'},
+  {tag:'Hot spot',prompt:'<p>The Hawaiian Islands sit over a hot spot, a fixed plume of magma under the Pacific Plate.</p>'+datatable(['Island (southeast → northwest)','Age of rock'],[['Hawaiʻi (Big Island)','0–0.4 million years'],['Maui','1.3 million years'],['Oʻahu','3.0 million years'],['Kauaʻi','5.0 million years']]),
+   fields:[
+    {k:'select',l:'(a) Which direction is the Pacific Plate moving?',opts:['Northwest','Southeast'],a:'Northwest',fb:{Southeast:'The newest island sits over the hot spot. Older islands have been carried away from it, toward the northwest.'}},
+    {k:'number',l:'(b) Kauaʻi is about 500 km from the hot spot. Plate speed in cm/yr?',a:10,tol:0.05},
+    {k:'select',l:'(c) Where would a new island most likely form next?',opts:['Southeast of the Big Island','Northwest of Kauaʻi','Between Maui and Oʻahu'],a:'Southeast of the Big Island'}],
+   hint:'The youngest island is over the hot spot right now. For the speed: 500 km = 50,000,000 cm, over 5,000,000 years.',
+   explain:'<p>Islands get older toward the northwest, so the plate carries them northwest. 50,000,000 cm ÷ 5,000,000 yr = 10 cm/yr. A new island (Kamaʻehuakanaloa, an undersea volcano) is already forming southeast of the Big Island.</p>'},
+  {tag:'Explain',type:'explain',prompt:'<p>Explain how the shapes of the continents, fossil evidence, and seafloor age data together support the idea that Earth’s plates move.</p>',
+   rubric:[
+    ['Describes how continents fit together like puzzle pieces',/(fit|puzzle|coast)/i],
+    ['Uses matching fossils on different continents',/fossil/i],
+    ['States seafloor is youngest at the ridge',/(young|new).*(ridge)|ridge.*(young|new)/i],
+    ['Says rock gets older farther from the ridge',/(old|age)/i],
+    ['Mentions new crust forming / seafloor spreading',/(spread|new crust|magma|diverg)/i],
+    ['Concludes that plates or continents have moved',/(mov|drift)/i]],
+   model:'The coastlines of South America and Africa fit together like puzzle pieces, suggesting they were once joined. The same fossils, like Mesosaurus, are found on continents now separated by oceans, which only makes sense if the land was connected. Seafloor data show rock is youngest at mid-ocean ridges and gets older with distance on both sides, so new crust is forming at the ridge and spreading outward. Together, these lines of evidence show that the plates carrying the continents and seafloor have moved over time.'}
+ ]},
+
+{id:'22',num:'2.2',name:'Earth’s Interior',
+ can:'I can use a model and seismic evidence to show the differences between the layers of Earth’s interior.',
+ refresher:`${datatable(['Layer','State','Notes'],[['Crust','Solid','Thinnest layer; rock'],['Mantle','Solid that flows slowly','Thickest layer; convection currents'],['Outer core','Liquid','Iron and nickel'],['Inner core','Solid','Hottest; solid because of extreme pressure']])}
+ ${datatable(['Wave','Speed','Travels through','Notes'],[['P-wave','Fastest, arrives first','Solids and liquids','Push-pull (compression)'],['S-wave','Slower, arrives second','Solids only','Side-to-side (shear)'],['Surface wave','Slowest, arrives last','Along the surface','Biggest shaking and damage']])}
+ <p>S-waves can’t pass through the liquid outer core, which creates an <b>S-wave shadow zone</b> beyond about 103° from the epicenter. P-waves bend at the core, which creates a <b>P-wave shadow zone</b> from about 103° to 142°.</p>`,
+ P:[
+  {tag:'Layers',prompt:'<p>Name the layer described.</p>',
+   fields:[
+    {k:'select',l:'The thinnest, rocky outer layer',opts:LAY,a:'Crust'},
+    {k:'select',l:'The thickest layer, solid rock that flows very slowly',opts:LAY,a:'Mantle'},
+    {k:'select',l:'Liquid iron and nickel',opts:LAY,a:'Outer core'},
+    {k:'select',l:'Solid iron and nickel at the very center',opts:LAY,a:'Inner core',fb:{'Outer core':'The outer core is liquid. The center is solid.'}}],
+   hint:'From the surface in: crust, mantle, outer core, inner core.',
+   explain:'<p>Crust (thin, solid) → mantle (thick, slowly flowing solid) → outer core (liquid metal) → inner core (solid metal).</p>'},
+  {tag:'Trends',prompt:'<p>As you go deeper into Earth, what happens to each property?</p>',
+   fields:[
+    {k:'select',l:'Temperature',opts:CHG,a:'Increases'},
+    {k:'select',l:'Pressure',opts:CHG,a:'Increases'},
+    {k:'select',l:'Density',opts:CHG,a:'Increases',fb:{Decreases:'Heavy materials like iron sank to the center when Earth formed, so density increases with depth.'}}],
+   explain:'<p>All three increase with depth. The densest materials (iron and nickel) sank to the core, and the weight of everything above raises the pressure.</p>'},
+  {tag:'Waves',prompt:'<p>Which seismic wave matches each description?</p>',
+   fields:[
+    {k:'select',l:'Fastest wave; arrives first',opts:WAVE,a:'P-wave'},
+    {k:'select',l:'Can travel only through solids',opts:WAVE,a:'S-wave'},
+    {k:'select',l:'Causes the most damage to buildings',opts:WAVE,a:'Surface wave'},
+    {k:'select',l:'Can travel through both solids and liquids',opts:WAVE,a:'P-wave'},
+    {k:'select',l:'Arrives last on a seismograph',opts:WAVE,a:'Surface wave'},
+    {k:'select',l:'Shakes the ground side to side (shear)',opts:WAVE,a:'S-wave'}],
+   hint:'P = primary (first), S = secondary (second, solids only), surface waves come last but shake the most.',
+   explain:'<p>P-waves: fastest, compress material, go through solids and liquids. S-waves: slower, shear side to side, solids only. Surface waves: slowest, largest, most damaging.</p>'},
+  {tag:'Read a seismograph',prompt:'<p>This seismograph recorded an earthquake. Identify the wave arriving at each labeled point.</p>'+seisBox(seismo({len:10,ph:[{t:1.5,a:9},{t:4,a:19},{t:6.5,a:36,k:0.6}],marks:[{t:1.5,l:'1'},{t:4,l:'2'},{t:6.5,l:'3'}],label:'Seismograph with three arrivals labeled 1, 2 and 3'})),
+   fields:[
+    {k:'select',l:'Point 1',opts:WAVE,a:'P-wave'},
+    {k:'select',l:'Point 2',opts:WAVE,a:'S-wave'},
+    {k:'select',l:'Point 3',opts:WAVE,a:'Surface wave'},
+    {k:'number',l:'S – P lag time (minutes)',a:2.5,tol:0.05}],
+   hint:'Waves arrive in order of speed. The lag time is the S arrival minus the P arrival.',
+   explain:'<p>P arrives first (1.5 min) with small wiggles, S arrives next (4.0 min) with larger ones, and surface waves arrive last (6.5 min) with the biggest shaking. Lag time = 4.0 − 1.5 = 2.5 minutes.</p>'},
+  {tag:'Concept',type:'mc',prompt:'<p>The inner core is even hotter than the outer core. Why is it solid instead of liquid?</p>',
+   choices:[
+    {t:'The pressure at the center is so great that it keeps the metal packed into a solid.',ok:true,fb:'Right. Extreme pressure prevents the atoms from moving freely like a liquid.'},
+    {t:'It is actually colder than the outer core.',fb:'The inner core is the hottest layer.'},
+    {t:'It is made of rock instead of metal.',fb:'Both core layers are mostly iron and nickel.'},
+    {t:'Liquids always sink below solids.',fb:'Being solid at the center is caused by pressure, not by sinking.'}],
+   explain:'<p>Temperature tends to melt material, but pressure tends to keep it solid. At the very center, pressure wins.</p>'},
+  {tag:'Evidence',type:'mc',prompt:'<p>No one has drilled deeper than about 12 km into Earth. How do scientists know what the inner layers are like?</p>',
+   choices:[
+    {t:'Seismic waves change speed and direction as they pass through different materials, and seismographs around the world record those changes.',ok:true,fb:'Right. Earthquakes act like an X-ray of Earth.'},
+    {t:'Volcanoes bring up samples of the inner core.',fb:'Volcanoes bring up material from the crust and upper mantle, not the core.'},
+    {t:'Satellites take pictures of the core.',fb:'Satellites can’t see through solid rock.'},
+    {t:'Scientists guessed based on the color of the crust.',fb:'The layers are known from measured data, not guesses.'}],
+   explain:'<p>Seismic waves speed up, slow down, bend, and sometimes stop at boundaries between layers. Comparing records from many stations reveals each layer’s depth and state.</p>'}
+ ],
+ A:[
+  {tag:'Shadow zones',prompt:'<p>Three seismograph stations record the same earthquake. Use the shadow zones to predict what each station detects.</p>',
+   fields:[
+    {k:'select',l:'Station at 60° from the epicenter',opts:['P-waves and S-waves','P-waves only','No direct P- or S-waves'],a:'P-waves and S-waves'},
+    {k:'select',l:'Station at 120° from the epicenter',opts:['P-waves and S-waves','P-waves only','No direct P- or S-waves'],a:'No direct P- or S-waves',fb:{'P-waves only':'120° is in the P-wave shadow zone (about 103°–142°). P-waves bend away from there.'}},
+    {k:'select',l:'Station at 160° from the epicenter',opts:['P-waves and S-waves','P-waves only','No direct P- or S-waves'],a:'P-waves only'},
+    {k:'select',l:'S-waves never reach the far side of Earth. This shows the outer core is…',opts:['Solid','Liquid','Gas'],a:'Liquid'}],
+   hint:'S-waves stop at the outer core, so nothing beyond about 103° gets them. P-waves bend at the core, skipping about 103° to 142°.',
+   explain:'<p>60°: both waves travel only through the mantle. 120°: in the P-wave shadow zone and past the S-wave shadow line, so no direct waves. 160°: P-waves bend through the core and arrive, but S-waves can’t pass the liquid outer core.</p>'},
+  {tag:'Lag time',prompt:'<p>Three stations recorded the same earthquake.</p>'+datatable(['Station','S – P lag time','Largest wave height'],[['Fresno','1 min 10 s','38 mm'],['Reno','3 min 40 s','9 mm'],['San Diego','2 min 20 s','17 mm']]),
+   fields:[
+    {k:'select',l:'(a) Which station is closest to the epicenter?',opts:['Fresno','Reno','San Diego'],a:'Fresno'},
+    {k:'select',l:'(b) Which station is farthest?',opts:['Fresno','Reno','San Diego'],a:'Reno'},
+    {k:'select',l:'(c) As distance increases, lag time…',opts:CHG,a:'Increases'},
+    {k:'select',l:'(d) As distance increases, wave height…',opts:CHG,a:'Decreases'}],
+   hint:'P-waves pull further ahead of S-waves the longer they travel. Waves also lose energy as they spread out.',
+   explain:'<p>The longer the waves travel, the bigger the gap between P and S arrivals. Waves also spread their energy out, so the shaking gets weaker. Fresno has the shortest lag and biggest waves, so it’s closest.</p>'},
+  {tag:'Compare seismographs',type:'mc',multi:true,prompt:'<p>These seismographs recorded the same earthquake at two stations.</p>'+seisBox(seismo({len:10,ph:[{t:0.8,a:12},{t:1.9,a:26},{t:3,a:40,k:0.5}],label:'Station A seismograph'}),'Station A')+seisBox(seismo({len:10,ph:[{t:2.5,a:4},{t:6.2,a:9},{t:8.4,a:15,k:0.6}],label:'Station B seismograph'}),'Station B')+'<p>Select <b>every</b> piece of evidence that Station B is farther from the epicenter.</p>',
+   choices:[
+    {t:'The time between the P- and S-wave arrivals is longer',ok:true},
+    {t:'The waves are smaller',ok:true},
+    {t:'The first wave arrives later',ok:true},
+    {t:'Station B has more types of waves',fb:'Both stations show the same three arrivals.'},
+    {t:'The surface waves arrive before the S-waves',fb:'Surface waves always arrive last, at every station.'}],
+   explain:'<p>Farther stations get the first wave later, have a longer S – P gap, and record weaker shaking because energy spreads out with distance.</p>'},
+  {tag:'P-wave shadow',type:'mc',prompt:'<p>P-waves <b>can</b> travel through liquid, yet there is still a P-wave shadow zone. Why?</p>',
+   choices:[
+    {t:'P-waves slow down and bend (refract) when they enter the liquid outer core, so they miss a band of Earth’s surface.',ok:true,fb:'Right. Bending at the core boundary steers P-waves away from about 103°–142°.'},
+    {t:'P-waves are absorbed completely by the outer core.',fb:'P-waves pass through the core. They arrive beyond 142°.'},
+    {t:'P-waves only travel on the surface of Earth.',fb:'P-waves travel through Earth’s interior. Surface waves are a different type.'},
+    {t:'The inner core reflects every P-wave back to the epicenter.',fb:'Some reflection happens, but the shadow zone is caused by bending at the outer core.'}],
+   explain:'<p>Waves change speed when they enter a material with different properties, and that change bends their path, like light bending in water.</p>'},
+  {tag:'Explain',type:'explain',prompt:'<p>Explain how scientists use seismic waves to figure out that Earth has layers, and what those waves tell us about the outer core.</p>',
+   rubric:[
+    ['Names P-waves and S-waves',/(p-?wave|s-?wave|primary|secondary)/i],
+    ['Says wave speed changes with different materials or density',/(speed|faster|slower|velocity)/i],
+    ['Describes waves bending (refracting) or reflecting at boundaries',/(bend|refract|reflect|change direction)/i],
+    ['Uses the shadow zone as evidence',/shadow/i],
+    ['States S-waves can’t travel through liquid',/(liquid)/i],
+    ['Mentions seismographs or stations recording the waves',/(seismograph|station|record)/i]],
+   model:'When an earthquake happens, seismographs around the world record P-waves and S-waves. The waves change speed when they move into materials with different density, and that makes them bend or reflect at the boundaries between layers. By timing the waves at many stations, scientists can locate those boundaries. S-waves can only travel through solids, and they never arrive at stations more than about 103° from the epicenter. That S-wave shadow zone shows something liquid blocks them, which is the outer core. P-waves bend as they enter the outer core, creating a P-wave shadow zone between about 103° and 142°.'}
+ ]},
+
+{id:'23',num:'2.3',name:'Heat Transfer',
+ can:'I can construct an explanation about how the second law of thermodynamics relates to diffusion and the three types of heat transfer at the molecular level.',
+ refresher:`<ul><li><b>Second law of thermodynamics:</b> energy spreads out on its own, from hot to cold, until temperatures are equal. Entropy (spread-out-ness, or disorder) of the universe increases.</li>
+ <li><b>Diffusion:</b> particles spread from high concentration to low concentration (perfume in a room). It is about particles spreading, not heat.</li>
+ <li><b>Conduction:</b> energy moves by direct contact as faster particles bump slower ones.</li>
+ <li><b>Convection:</b> warm fluid (liquid or gas) becomes less dense and rises; cool fluid is more dense and sinks, making a current.</li>
+ <li><b>Radiation:</b> energy travels as electromagnetic waves and can cross empty space.</li></ul>`,
+ P:[
+  {tag:'Classify',prompt:'<p>Which type of heat transfer is the main one in each example?</p>',
+   fields:[
+    {k:'select',l:'A metal spoon’s handle gets hot in a pot of soup',opts:HT,a:'Conduction'},
+    {k:'select',l:'Warm air from a heater rises to the ceiling',opts:HT,a:'Convection'},
+    {k:'select',l:'Feeling warmth from the sun on your face',opts:HT,a:'Radiation'},
+    {k:'select',l:'Burning your hand by touching a hot pan',opts:HT,a:'Conduction'},
+    {k:'select',l:'Boiling water circulating in a pot',opts:HT,a:'Convection'},
+    {k:'select',l:'A campfire warming your hands from a few feet away',opts:HT,a:'Radiation',fb:{Convection:'Hot air does rise from a campfire, but warmth that reaches your hands from the side is mostly radiation.'}}],
+   hint:'Touching = conduction. Moving fluid = convection. Waves through space or air, no touching = radiation.',
+   explain:'<p>Conduction: the spoon and the pan. Convection: rising warm air and circulating water. Radiation: sunlight and the campfire’s glow.</p>'},
+  {tag:'Diffusion',type:'mc',multi:true,prompt:'<p>Select <b>every</b> example of diffusion.</p>',
+   choices:[
+    {t:'Perfume spreads across a room',ok:true},
+    {t:'Color spreads out from a tea bag into still water',ok:true},
+    {t:'The smell of popcorn spreads through a house',ok:true},
+    {t:'A metal rod gets hot along its whole length',fb:'That is conduction: energy, not particles of a substance, spreading through the rod.'},
+    {t:'Warm air rises above a radiator',fb:'That is convection: a current of fluid caused by density differences.'}],
+   explain:'<p>Diffusion is particles of a substance spreading from where they are crowded (high concentration) to where they are sparse (low concentration).</p>'},
+  {tag:'Entropy',type:'mc',prompt:'<p>Which example shows entropy <b>increasing</b>?</p>',
+   choices:[
+    {t:'An ice cube melts on the kitchen counter',ok:true,fb:'Right. Energy spreads into the ice and the water molecules become free to move around.'},
+    {t:'Water vapor condenses into dew drops on grass',fb:'Gas particles becoming liquid are more ordered, so the water’s entropy decreases.'},
+    {t:'You put a puzzle together',fb:'The pieces become more organized, which is lower entropy.'},
+    {t:'Air is pumped into a small tank',fb:'Squeezing gas into a smaller space makes it less spread out.'}],
+   explain:'<p>Entropy increases when energy or matter becomes more spread out: melting, dissolving, diffusing, and heat flowing from hot to cold.</p>'},
+  {tag:'Second law',prompt:'<p>A mug of hot cocoa sits in a cool room.</p>',
+   fields:[
+    {k:'select',l:'Thermal energy flows from the…',opts:['Cocoa to the room','Room to the cocoa'],a:'Cocoa to the room'},
+    {k:'select',l:'The flow stops when…',opts:['The cocoa and room reach the same temperature','The cocoa reaches 0 °C','The cocoa runs out of energy'],a:'The cocoa and room reach the same temperature'},
+    {k:'select',l:'The entropy of the cocoa + room…',opts:CHG,a:'Increases'}],
+   hint:'Energy spreads out on its own from hot to cold.',
+   explain:'<p>Energy flows from hot to cold until both are the same temperature (thermal equilibrium). That spreading of energy increases total entropy.</p>'},
+  {tag:'Particle level',prompt:'<p>Match each type of heat transfer to what happens at the particle level.</p>',
+   fields:[
+    {k:'select',l:'Conduction',opts:['Faster particles collide with slower neighbors and pass energy along','Warm fluid becomes less dense and rises, carrying energy with it','Energy travels as electromagnetic waves, even through empty space'],a:'Faster particles collide with slower neighbors and pass energy along'},
+    {k:'select',l:'Convection',opts:['Faster particles collide with slower neighbors and pass energy along','Warm fluid becomes less dense and rises, carrying energy with it','Energy travels as electromagnetic waves, even through empty space'],a:'Warm fluid becomes less dense and rises, carrying energy with it'},
+    {k:'select',l:'Radiation',opts:['Faster particles collide with slower neighbors and pass energy along','Warm fluid becomes less dense and rises, carrying energy with it','Energy travels as electromagnetic waves, even through empty space'],a:'Energy travels as electromagnetic waves, even through empty space'}],
+   explain:'<p>Conduction needs contact, convection needs a moving fluid, and radiation needs neither.</p>'},
+  {tag:'Misconception',type:'mc',prompt:'<p>A student says, <i>"When I put ice in my lemonade, the cold flows from the ice into the drink."</i> Is this correct?</p>',
+   choices:[
+    {t:'No. Thermal energy flows from the warmer lemonade into the colder ice. “Cold” is not something that flows.',ok:true,fb:'Right. The drink cools because it loses energy to the ice.'},
+    {t:'Yes. Cold energy moves from the ice into the drink.',fb:'There is no “cold energy.” Cold just means less thermal energy.'},
+    {t:'Yes, and this is an example of diffusion.',fb:'Diffusion is particles spreading out, not energy moving between objects.'},
+    {t:'No. No energy moves between the ice and the drink.',fb:'Energy does move: that’s why the ice melts and the drink cools.'}],
+   explain:'<p>The second law says energy always flows from hot to cold. The ice melts because it gains energy; the drink cools because it loses energy.</p>'}
+ ],
+ A:[
+  {tag:'Mantle convection',prompt:'<p>Describe the material in a mantle convection current.</p>',
+   fields:[
+    {k:'select',l:'Near the outer core: temperature',opts:['Hotter','Cooler'],a:'Hotter'},
+    {k:'select',l:'Near the outer core: density',opts:['Less dense','More dense'],a:'Less dense'},
+    {k:'select',l:'Near the outer core: it…',opts:['Rises','Sinks'],a:'Rises'},
+    {k:'select',l:'Near the crust: temperature',opts:['Hotter','Cooler'],a:'Cooler'},
+    {k:'select',l:'Near the crust: density',opts:['Less dense','More dense'],a:'More dense'},
+    {k:'select',l:'Near the crust: it…',opts:['Rises','Sinks'],a:'Sinks'},
+    {k:'select',l:'How does this move the plates?',opts:['The slowly flowing mantle drags and pushes the plates above it','The plates float on liquid outer core','Radiation from the core pushes the plates'],a:'The slowly flowing mantle drags and pushes the plates above it'}],
+   hint:'Heating makes material expand and become less dense. Less dense rises; more dense sinks.',
+   explain:'<p>Mantle rock heated near the core expands, becomes less dense, and rises. Near the crust it cools, becomes denser, and sinks. That loop moves slowly and carries the plates resting on top of it.</p>'},
+  {tag:'Thermos',prompt:'<p>A thermos keeps soup hot for hours. Which type of heat transfer does each feature mainly reduce?</p>',
+   fields:[
+    {k:'select',l:'A vacuum (empty space) between two walls',opts:['Conduction and convection','Radiation','Convection only'],a:'Conduction and convection',fb:{Radiation:'Radiation can cross empty space. A vacuum blocks transfers that need particles.'}},
+    {k:'select',l:'A shiny, silvered inner surface',opts:['Conduction and convection','Radiation','Convection only'],a:'Radiation'},
+    {k:'select',l:'A tight lid',opts:['Conduction and convection','Radiation','Convection only'],a:'Convection only'}],
+   hint:'Which transfers need particles? Which one bounces off shiny surfaces?',
+   explain:'<p>Conduction and convection need particles, so a vacuum stops them. Shiny surfaces reflect radiation back. A lid stops warm air from rising out of the thermos.</p>'},
+  {tag:'Radiation',type:'mc',prompt:'<p>Why does the Sun’s energy reach Earth by radiation and not by conduction or convection?</p>',
+   choices:[
+    {t:'Space is nearly empty, and only radiation can travel without particles to carry it.',ok:true,fb:'Right. Electromagnetic waves don’t need a medium.'},
+    {t:'The Sun is too hot for conduction to work.',fb:'Temperature isn’t the issue. There is no material in between to conduct through.'},
+    {t:'Convection only works on the Sun’s surface.',fb:'Convection happens inside the Sun, but it can’t carry energy through empty space.'},
+    {t:'Earth is too far for radiation, so it must be conduction.',fb:'Radiation is exactly what crosses that distance.'}],
+   explain:'<p>Conduction needs touching particles and convection needs a moving fluid. Space has neither, so the Sun’s energy arrives as electromagnetic radiation.</p>'},
+  {tag:'Equilibrium',type:'mc',prompt:'<p>An 80 °C metal block and a 20 °C metal block touch inside an insulated box. What happens?</p>',
+   choices:[
+    {t:'Energy flows from the hot block to the cold block until they reach the same temperature, and total entropy increases.',ok:true,fb:'Right. Once spread out, the energy won’t spontaneously gather back into one block.'},
+    {t:'The hot block gets hotter and the cold block gets colder.',fb:'That would make energy less spread out, which breaks the second law.'},
+    {t:'Nothing happens because the box is insulated.',fb:'Insulation keeps energy in the box, but energy still flows between the blocks.'},
+    {t:'Both blocks cool down to 20 °C.',fb:'Energy can’t vanish. The hot block’s lost energy goes into the cold block, so the final temperature is between 20 and 80 °C.'}],
+   explain:'<p>The second law: energy spreads from hot to cold on its own, never the reverse, until thermal equilibrium.</p>'},
+  {tag:'Explain',type:'explain',prompt:'<p>A drop of food coloring spreads through hot water faster than through cold water, and it never un-mixes on its own. Explain both facts using particles, diffusion, and the second law of thermodynamics.</p>',
+   rubric:[
+    ['Names diffusion',/diffus/i],
+    ['Describes high to low concentration',/(high|more).*(low|less)|concentrat/i],
+    ['Says particles in hot water move faster (more kinetic energy)',/(faster|kinetic|more energy|move more)/i],
+    ['Links temperature to particle speed',/(temperature|hot|warm)/i],
+    ['Uses entropy or spreading out / disorder',/(entropy|spread|disorder|random)/i],
+    ['Says the process doesn’t reverse on its own (second law)',/(second law|never|won.?t|doesn.?t|not).*(reverse|un-?mix|go back)|irreversib|spontaneous/i]],
+   model:'Food coloring spreads by diffusion: its particles move from where they are concentrated to where they are less concentrated. In hot water, the water particles have more kinetic energy and move faster, so they bump the dye particles around more and the color spreads faster. The second law of thermodynamics says matter and energy naturally spread out, so entropy increases. Once the dye is evenly mixed, it is extremely unlikely for all the particles to gather back into one drop, so it never un-mixes on its own.'}
+ ]}
+];
+
+/* numbers: allow thousands commas (6,897) and a decimal comma (2,5) */
+const toNum=v=>{v=String(v).trim().replace(/\s/g,'');if(/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(v))v=v.replace(/,/g,'');else v=v.replace(',','.');return parseFloat(v)};
+/* ---------- state ---------- */
+const KEY='unit2-practice-v1';
+let store={status:{},tab:'41',level:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.status)store=Object.assign(store,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+const tries={};
+const ALLQ={};
+
+/* ---------- rendering ---------- */
+function fieldHTML(q,fd,i){
+  const id=`${q.id}-f${i}`;let ctl;
+  if(fd.k==='select')ctl=`<select id="${id}"><option value="">Choose…</option>${fd.opts.map(o=>`<option value="${esc(o)}">${esc(o.replace(/([A-Za-z\)])(\d+)/g,(m,a,d)=>a+d.replace(/\d/g,c=>SUBD[c])))}</option>`).join('')}</select>`;
+  else if(fd.k==='formula')ctl=`<input type="text" id="${id}" class="formula" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. Al2O3"><span class="preview" aria-hidden="true"></span>`;
+  else if(fd.k==='number')ctl=`<input type="text" id="${id}" class="num" inputmode="decimal" autocomplete="off">`;
+  else if(fd.k==='checks')ctl=`<div class="checks">${fd.opts.map((o,j)=>`<label><input type="checkbox" id="${id}-${j}" name="${id}" value="${j}"><span>${o.t}</span></label>`).join('')}</div>`;
+  const wide=fd.k==='checks'?' wide':'';
+  const lab=fd.k==='checks'?`<div class="flabel">${fd.l}<span class="mark"></span></div>`:`<label class="flabel" for="${id}">${fd.l}<span class="mark"></span></label>`;
+  return `<div class="field${wide}" data-i="${i}">${lab}<div class="fctl">${ctl}</div><div class="fmsg"></div></div>`;
+}
+function qHTML(q,code){
+  let body='';
+  if(q.type==='mc'){
+    const order=shuffle(q.choices.map((c,j)=>j),q.id);
+    body=`<div class="choices${q.pics?' pics':''}" role="${q.multi?'group':'radiogroup'}">${order.map(j=>`<label class="choice" data-j="${j}"><input type="${q.multi?'checkbox':'radio'}" name="${q.id}" id="${q.id}-c${j}" value="${j}"><span class="ctext">${q.choices[j].t}</span></label>`).join('')}</div>`;
+    if(q.multi)body=`<p class="level-note">Select all that apply.</p>`+body;
+  }else if(q.type==='explain'){
+    body=`<label class="flabel" for="${q.id}-ta">Your explanation</label><textarea id="${q.id}-ta" placeholder="Write in complete sentences…"></textarea>`;
+  }else{
+    body=`<div class="fields">${q.fields.map((fd,i)=>fieldHTML(q,fd,i)).join('')}</div>`;
+  }
+  const checkLbl=q.type==='explain'?'Check my explanation':'Check';
+  return `<article class="q" id="card-${q.id}" data-q="${q.id}">
+    <div class="qhead"><span class="qcode">${code}</span><span class="tag">${q.tag}</span><span class="badge" hidden></span></div>
+    <div class="prompt">${q.prompt}</div>${body}
+    <div class="actions"><button type="button" class="btn primary" data-act="check">${checkLbl}</button><button type="button" class="btn" data-act="reveal" hidden>Show answer</button><button type="button" class="btn" data-act="clear">Clear</button></div>
+    <div class="fb" aria-live="polite" hidden></div></article>`;
+}
+function build(){
+  const tiles=document.getElementById('tiles'),panels=document.getElementById('panels');
+  TARGETS.forEach(t=>{
+    ['P','A'].forEach(L=>t[L].forEach((q,i)=>{q.id=`${t.id}${L.toLowerCase()}${i+1}`;q.t=t.id;q.L=L;ALLQ[q.id]=q;}));
+    tiles.insertAdjacentHTML('beforeend',`<button class="tile" role="tab" type="button" id="tab-${t.id}" data-t="${t.id}" aria-controls="panel-${t.id}" aria-selected="false"><span class="tile-sym">LT ${t.num}</span><span class="tile-name">${t.name}</span><span class="tile-prog" data-prog="${t.id}"></span></button>`);
+    const lvl=L=>`<div class="qlist" data-level="${L}" ${L==='A'?'hidden':''}>${t[L].map((q,i)=>qHTML(q,`${L==='P'?'B':'C'}${i+1}`)).join('')}</div>`;
+    panels.insertAdjacentHTML('beforeend',`<section class="panel" id="panel-${t.id}" data-t="${t.id}" role="tabpanel" aria-labelledby="tab-${t.id}" hidden>
+      <div class="target-head"><span class="target-label">Learning target ${t.num} · ${t.name}</span><p class="can">${t.can}</p></div>
+      <div class="levelbar"><div class="seg" role="group" aria-label="Level"><button type="button" data-level="P" aria-pressed="true">Basic</button><button type="button" data-level="A" aria-pressed="false">Challenge</button></div>
+        <div class="meter"><div class="meter-track"><div class="meter-fill"></div></div><span class="meter-text"></span></div></div>
+      <p class="level-note" data-note></p>
+      <details class="refresher"><summary>Need a refresher?</summary><div class="ref-body">${t.refresher}</div></details>
+      ${lvl('P')}${lvl('A')}</section>`);
+  });
+  Object.values(ALLQ).forEach(q=>paintBadge(q));
+}
+const NOTES={P:'Basic: core skills for this target. Aim to solve all of these first.',A:'Challenge: apply the ideas to new situations, defend claims, and explain your reasoning.'};
+function showTab(id){
+  store.tab=id;save();
+  document.querySelectorAll('.tile').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===id));
+  document.querySelectorAll('.panel').forEach(p=>p.hidden=p.dataset.t!==id);
+  setLevel(id,store.level[id]||'P');
+}
+function setLevel(t,L){
+  store.level[t]=L;save();
+  const p=document.getElementById('panel-'+t);
+  p.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.level===L));
+  p.querySelectorAll('.qlist').forEach(l=>l.hidden=l.dataset.level!==L);
+  p.querySelector('[data-note]').textContent=NOTES[L];
+  progress();
+}
+function progress(){
+  TARGETS.forEach(t=>{
+    const all=[...t.P,...t.A],done=all.filter(q=>['correct','done'].includes(store.status[q.id])).length;
+    document.querySelector(`[data-prog="${t.id}"]`).textContent=`${done}/${all.length}`;
+    const L=store.level[t.id]||'P',list=t[L],d=list.filter(q=>['correct','done'].includes(store.status[q.id])).length;
+    const p=document.getElementById('panel-'+t.id);
+    p.querySelector('.meter-fill').style.width=(100*d/list.length)+'%';
+    p.querySelector('.meter-text').textContent=`${d} of ${list.length} ${L==='P'?'basic':'challenge'} done`;
+  });
+}
+function paintBadge(q){
+  const b=document.querySelector(`#card-${q.id} .badge`),s=store.status[q.id];
+  const map={correct:'Solved',revealed:'Answer shown',done:'Explained'};
+  b.hidden=!s;if(s){b.textContent=map[s];b.className='badge '+s}
+}
+
+/* ---------- grading ---------- */
+function readField(card,q,i){
+  const fd=q.fields[i],id=`${q.id}-f${i}`;
+  if(fd.k==='checks')return [...card.querySelectorAll(`input[name="${id}"]`)].filter(x=>x.checked).map(x=>+x.value);
+  return card.querySelector('#'+CSS.escape(id)).value.trim();
+}
+function matchField(fd,v){
+  switch(fd.k){
+    case 'select':return v===fd.a;
+    case 'number':{const n=toNum(v);return !isNaN(n)&&Math.abs(n-fd.a)<=(fd.tol||1e-9)}
+    case 'formula':return [].concat(fd.a).some(a=>normF(v)===a);
+    case 'checks':{const ok=fd.opts.map((o,j)=>o.ok?j:-1).filter(j=>j>=0);return v.length===ok.length&&ok.every(j=>v.includes(j))}
+  }return false;
+}
+const isEmpty=v=>Array.isArray(v)?v.length===0:v==='';
+function gradeFields(q,card){
+  const vals=q.fields.map((_,i)=>readField(card,q,i));
+  if(vals.every(isEmpty))return {empty:true};
+  const marks=q.fields.map((fd,i)=>matchField(fd,vals[i]));
+  (q.groups||[]).forEach(g=>{const used=new Set();g.forEach(i=>marks[i]=false);
+    g.forEach(i=>{const j=g.find(j=>!used.has(j)&&matchField(q.fields[j],vals[i]));if(j!==undefined){used.add(j);marks[i]=true}})});
+  const msgs=q.fields.map((fd,i)=>{
+    if(marks[i])return null;const v=vals[i];if(isEmpty(v))return 'Not answered yet.';
+    const grp=(q.groups||[]).find(g=>g.includes(i)),pool=grp?grp.map(j=>q.fields[j]):[fd];
+    if(fd.k==='checks'){const ok=fd.opts.map((o,j)=>o.ok?j:-1).filter(j=>j>=0);const wrong=v.filter(j=>!ok.includes(j)).length,miss=ok.filter(j=>!v.includes(j)).length;
+      return [miss?`${miss} supporting fact${miss>1?'s are':' is'} missing.`:'',wrong?`${wrong} choice${wrong>1?'s don’t':' doesn’t'} support the claim.`:''].join(' ').trim();}
+    const key=fd.k==='formula'?normF(v):fd.k==='number'?String(toNum(v)):v;
+    for(const p of pool)if(p.fb&&p.fb[key])return p.fb[key];
+    if(fd.k==='formula'){const nv=normF(v).toLowerCase();if(pool.some(p=>[].concat(p.a).some(a=>a.toLowerCase()===nv)))return 'Close. Check capitalization: each element symbol starts with one capital letter (Cl, not CL or cl).';
+      if(/[+\-^]/.test(v))return 'Leave charges out of the formula. A neutral compound has no overall charge.';}
+    if(fd.k==='number'&&isNaN(parseFloat(v)))return 'Enter a number.';
+    return null;});
+  return {ok:marks.every(Boolean),marks,msgs,nRight:marks.filter(Boolean).length};
+}
+function fbBox(card,cls,title,inner){
+  const box=card.querySelector('.fb');box.className='fb '+cls;box.hidden=false;
+  box.innerHTML=`<div class="fb-title">${title}</div>${inner||''}`;
+}
+function why(q){return q.explain?`<div class="why">${q.explain}</div>`:''}
+function clearMarks(card){
+  card.querySelectorAll('.field').forEach(el=>{el.classList.remove('is-ok','is-bad');el.querySelector('.fmsg').textContent=''});
+  card.querySelectorAll('.choice').forEach(el=>el.classList.remove('is-ok','is-bad','is-answer'));
+}
+function setStatus(q,s){
+  if(s==='correct'&&store.status[q.id]==='revealed')return;
+  store.status[q.id]=s;save();paintBadge(q);progress();
+}
+function check(q,card){
+  clearMarks(card);
+  tries[q.id]=tries[q.id]||0;
+  if(q.type==='explain')return checkExplain(q,card);
+  if(q.type==='mc'){
+    const sel=[...card.querySelectorAll(`input[name="${q.id}"]`)].filter(x=>x.checked).map(x=>+x.value);
+    if(!sel.length)return fbBox(card,'','Choose an answer first.');
+    if(!q.multi){
+      const c=q.choices[sel[0]],lab=card.querySelector(`.choice[data-j="${sel[0]}"]`);
+      if(c.ok){lab.classList.add('is-ok');setStatus(q,'correct');return fbBox(card,'ok','Correct!',(c.fb?`<p>${c.fb}</p>`:'')+why(q));}
+      lab.classList.add('is-bad');return miss(q,card,c.fb?`<p>${c.fb}</p>`:'');
+    }
+    const ok=q.choices.map((c,j)=>c.ok?j:-1).filter(j=>j>=0);
+    sel.forEach(j=>card.querySelector(`.choice[data-j="${j}"]`).classList.add(q.choices[j].ok?'is-ok':'is-bad'));
+    const wrong=sel.filter(j=>!q.choices[j].ok),missed=ok.filter(j=>!sel.includes(j));
+    if(!wrong.length&&!missed.length){setStatus(q,'correct');return fbBox(card,'ok','Correct! You found all of them.',why(q));}
+    let msg=`<p>You found ${sel.length-wrong.length} of ${ok.length} true statements${wrong.length?`, and ${wrong.length} of your choices ${wrong.length>1?'are':'is'} not true`:''}.</p>`;
+    wrong.forEach(j=>{if(q.choices[j].fb)msg+=`<p>• ${q.choices[j].fb}</p>`});
+    return miss(q,card,msg);
+  }
+  const r=gradeFields(q,card);
+  if(r.empty)return fbBox(card,'','Answer at least one part before checking.');
+  card.querySelectorAll('.field').forEach((el,i)=>{
+    const v=readField(card,q,i);
+    if(r.marks[i])el.classList.add('is-ok');else if(!isEmpty(v))el.classList.add('is-bad');
+    if(r.msgs[i]&&!isEmpty(v))el.querySelector('.fmsg').textContent=r.msgs[i];
+  });
+  if(r.ok){setStatus(q,'correct');return fbBox(card,'ok','Correct! Every part is right.',why(q));}
+  return miss(q,card,`<p>${r.nRight} of ${q.fields.length} parts are correct. Fix the ones marked ✗ and check again.</p>`);
+}
+function miss(q,card,msg){
+  tries[q.id]++;
+  const hint=q.hint?`<p class="hint"><b>Hint:</b> ${q.hint}</p>`:'';
+  fbBox(card,'bad','Not yet.',msg+hint+(tries[q.id]>=2?'<p class="hint">Still stuck? You can show the answer now.</p>':''));
+  if(tries[q.id]>=2)card.querySelector('[data-act="reveal"]').hidden=false;
+}
+function checkExplain(q,card){
+  const txt=card.querySelector('textarea').value.trim(),words=txt.split(/\s+/).filter(Boolean).length;
+  if(words<15)return fbBox(card,'','Keep writing.',`<p>You have ${words} word${words===1?'':'s'}. Write at least a few complete sentences (15+ words) before checking.</p>`);
+  const items=q.rubric.map(([label,rx])=>[label,rx.test(txt)]),hit=items.filter(x=>x[1]).length;
+  const list=`<ul class="rubric">${items.map(([l,y])=>`<li><span class="${y?'yes':'no'}">${y?'✓':'○'}</span><span>${l}</span></li>`).join('')}</ul>`;
+  const strong=hit>=items.length-1;
+  setStatus(q,'done');
+  fbBox(card,strong?'ok':'',strong?`Strong explanation: ${hit} of ${items.length} key ideas found.`:`${hit} of ${items.length} key ideas found.`,
+    `<p>${strong?'Compare with the model answer below to polish it.':'Add the ideas marked ○, then check again. The checker looks for key words, so also compare with the model answer.'}</p>${list}<details><summary>Model answer</summary><p class="model">${q.model}</p></details>`);
+}
+function reveal(q,card){
+  clearMarks(card);
+  if(q.type==='mc'){
+    card.querySelectorAll(`input[name="${q.id}"]`).forEach(x=>{x.checked=!!q.choices[+x.value].ok});
+    q.choices.forEach((c,j)=>{if(c.ok)card.querySelector(`.choice[data-j="${j}"]`).classList.add('is-answer')});
+  }else{
+    q.fields.forEach((fd,i)=>{const id=`${q.id}-f${i}`;
+      if(fd.k==='checks')fd.opts.forEach((o,j)=>{card.querySelector('#'+CSS.escape(`${id}-${j}`)).checked=!!o.ok});
+      else{const el=card.querySelector('#'+CSS.escape(id));el.value=fd.k==='formula'?[].concat(fd.a)[0]:fd.a;el.dispatchEvent(new Event('input'))}
+      card.querySelector(`.field[data-i="${i}"]`).classList.add('is-ok');});
+  }
+  if(store.status[q.id]!=='correct')setStatus(q,'revealed');
+  fbBox(card,'','Here is the answer.',why(q)+'<p class="hint">Try a similar question again later without looking.</p>');
+}
+function clearQ(q,card){
+  clearMarks(card);
+  card.querySelectorAll('input[type=text],textarea').forEach(x=>{x.value='';x.dispatchEvent(new Event('input'))});
+  card.querySelectorAll('select').forEach(x=>x.value='');
+  card.querySelectorAll('input[type=radio],input[type=checkbox]').forEach(x=>x.checked=false);
+  const fb=card.querySelector('.fb');fb.hidden=true;fb.innerHTML='';
+}
+
+/* ---------- events ---------- */
+build();
+document.getElementById('tiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(b)showTab(b.dataset.t)});
+document.getElementById('tiles').addEventListener('keydown',e=>{
+  if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const ids=TARGETS.map(t=>t.id),i=ids.indexOf(store.tab);
+  const n=ids[(i+(e.key==='ArrowRight'?1:ids.length-1))%ids.length];showTab(n);document.getElementById('tab-'+n).focus();});
+document.getElementById('panels').addEventListener('click',e=>{
+  const lv=e.target.closest('.seg button');if(lv){setLevel(lv.closest('.panel').dataset.t,lv.dataset.level);return}
+  const btn=e.target.closest('[data-act]');if(!btn)return;
+  const card=btn.closest('.q'),q=ALLQ[card.dataset.q];
+  ({check,reveal,clear:clearQ})[btn.dataset.act](q,card);
+});
+document.getElementById('panels').addEventListener('input',e=>{
+  if(e.target.classList.contains('formula')){const v=e.target.value.trim();e.target.nextElementSibling.innerHTML=v?'Reads as: '+f(esc(normF(v))):''}
+});
+document.getElementById('panels').addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target.matches('input[type=text]')){e.preventDefault();const card=e.target.closest('.q');check(ALLQ[card.dataset.q],card)}
+});
+const resetArea=document.getElementById('resetArea');
+resetArea.addEventListener('click',e=>{
+  const id=e.target.id;
+  if(id==='resetBtn')resetArea.innerHTML='<span>Clear all saved progress?</span><button class="btn primary" id="resetYes" type="button">Yes, reset</button><button class="btn" id="resetNo" type="button">Cancel</button>';
+  if(id==='resetYes'){store.status={};save();Object.values(ALLQ).forEach(q=>{paintBadge(q);clearQ(q,document.getElementById('card-'+q.id));tries[q.id]=0;document.querySelector(`#card-${q.id} [data-act="reveal"]`).hidden=true});progress();}
+  if(id==='resetYes'||id==='resetNo')resetArea.innerHTML='<button class="btn" id="resetBtn" type="button">Reset all progress</button>';
+});
+showTab(TARGETS.some(t=>t.id===store.tab)?store.tab:'21');
+</script>

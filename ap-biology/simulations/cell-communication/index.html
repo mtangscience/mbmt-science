@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cell Communication</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+.site-nav{--sn-ink:var(--ink,var(--text-main,var(--head,#17202A)));--sn-muted:var(--muted,var(--text-muted,var(--mute,#566271)));--sn-line:var(--line,var(--border-color,#D5DBE2));--sn-accent:var(--accent,var(--primary,var(--a,#2550C0)));
+  display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;width:100%;box-sizing:border-box;margin:0 auto 14px;padding:0 0 10px;border-bottom:1px solid var(--sn-line);font-family:"JetBrains Mono",Consolas,monospace;font-size:.8rem;letter-spacing:.04em;text-align:left}
+.site-nav a{color:var(--sn-muted);text-decoration:none;padding:4px 2px;border-bottom:2px solid transparent}
+.site-nav a:hover{color:var(--sn-ink)}
+.site-nav a[aria-current="page"]{color:var(--sn-ink);border-bottom-color:var(--sn-accent)}
+.site-nav .site-brand{font-weight:600;color:var(--sn-ink);text-transform:uppercase;letter-spacing:.08em}
+.site-nav .site-links,.site-nav .site-sub{display:flex;gap:16px;flex-wrap:wrap}
+.site-nav .site-sub{flex-basis:100%;font-size:.76rem}
+.site-nav a:focus-visible{outline:3px solid var(--sn-accent);outline-offset:2px}
+</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cpath d=%27M12 3h8M13 3v9L6 26a2 2 0 0 0 2 3h16a2 2 0 0 0 2-3l-7-14V3%27 fill=%27none%27 stroke=%27%232550C0%27 stroke-width=%272.5%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27M9 21h14l3 5a2 2 0 0 1-2 3H8a2 2 0 0 1-2-3z%27 fill=%27%232550C0%27/%3E%3C/svg%3E">
+<style>
+/* Layout: lab bench, matching the ETC and protein structure sims. A whole cell on the stage (membrane,
+   cytoplasm, nucleus); the side column holds playback, view tabs that zoom to each phase, conditions and data. */
+:root{
+  --bg:#F2F4F6; --surface:#FFFFFF; --field:#FBFCFD; --ink:#17202A; --muted:#566271; --line:#D5DBE2;
+  --accent:#2550C0; --accent-soft:#E8EEFC; --info-bg:#EEF1F5;
+  --ok:#1C7347; --bad:#AE3427;
+  /* scene */
+  --ext:#EAF1F7; --cyto:#FFF8EA; --nuc:#F1ECFA; --env:#8E7CC3; --nucleolus:#B7A6DE;
+  --lip-head:#E58A5F; --lip-tail:#EBC98A; --mito:#E8A07A;
+  --rec:#3F6FD1; --recb:#7C8DA6; --relay:#22968C; --ir:#B0652B;
+  --k1:#6B5BD6; --k2:#8A4FC4; --k3:#A84BA8; --pp:#D2551E; --tf:#2E9E5B; --enz:#2F86B8;
+  --lig-w:#D6407A; --lig-l:#E3902F; --lig-x:#7C8DA6;
+  --p:#F5C518; --p-ink:#3A2C00; --atp:#1C7347; --adp:#6E7883;
+  --dna-a:#4E86BF; --dna-b:#8457CF; --mrna:#E2694B; --prot:#2F86B8; --ribo:#8A6E5A;
+  --sub:#8E98A5; --prod:#34985A; --glow:#F5C518; --gray:#A3ACB7;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10151B; --surface:#18202A; --field:#121920; --ink:#E5EAF0; --muted:#9AA6B3; --line:#2B3644;
+  --accent:#8AA8FF; --accent-soft:#1E2A47; --info-bg:#1D2631; --ok:#62C792; --bad:#F2897C;
+  --ext:#121A22; --cyto:#1E1B15; --nuc:#211C2E; --env:#9C8AD6; --nucleolus:#4A3F66;
+  --lip-head:#D9805A; --lip-tail:#8E7A52; --mito:#B9714F;
+  --rec:#5C8BEA; --recb:#8A9AB3; --relay:#33B5AA; --ir:#D08446;
+  --k1:#8577EA; --k2:#A46DDB; --k3:#C26BC2; --pp:#F07A45; --tf:#4CB571; --enz:#4FA3D6;
+  --lig-w:#EC5E95; --lig-l:#EFA445; --lig-x:#8A9AB3;
+  --p:#F5C518; --p-ink:#2A2000; --atp:#3FA06C; --adp:#7F8A97;
+  --dna-a:#679FD6; --dna-b:#9C74E6; --mrna:#EC7D61; --prot:#4FA3D6; --ribo:#A88A74;
+  --sub:#7F8A97; --prod:#4CB571; --glow:#F5C518; --gray:#56616E;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10151B; --surface:#18202A; --field:#121920; --ink:#E5EAF0; --muted:#9AA6B3; --line:#2B3644;
+  --accent:#8AA8FF; --accent-soft:#1E2A47; --info-bg:#1D2631; --ok:#62C792; --bad:#F2897C;
+  --ext:#121A22; --cyto:#1E1B15; --nuc:#211C2E; --env:#9C8AD6; --nucleolus:#4A3F66;
+  --lip-head:#D9805A; --lip-tail:#8E7A52; --mito:#B9714F;
+  --rec:#5C8BEA; --recb:#8A9AB3; --relay:#33B5AA; --ir:#D08446;
+  --k1:#8577EA; --k2:#A46DDB; --k3:#C26BC2; --pp:#F07A45; --tf:#4CB571; --enz:#4FA3D6;
+  --lig-w:#EC5E95; --lig-l:#EFA445; --lig-x:#8A9AB3;
+  --p:#F5C518; --p-ink:#2A2000; --atp:#3FA06C; --adp:#7F8A97;
+  --dna-a:#679FD6; --dna-b:#9C74E6; --mrna:#EC7D61; --prot:#4FA3D6; --ribo:#A88A74;
+  --sub:#7F8A97; --prod:#4CB571; --glow:#F5C518; --gray:#56616E;
+  color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 32px}
+sub,sup{font-size:.72em;line-height:0}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.eyebrow{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(1.7rem,4vw,2.3rem);margin:0;letter-spacing:-.01em;line-height:1.05;text-wrap:balance}
+.sub{color:var(--muted);margin:4px 0 0;max-width:62ch}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:start}
+@media (max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.board{background:var(--surface);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.stage{position:relative;width:100%;aspect-ratio:1000/640;max-width:100%;background:var(--ext)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+.tip{position:absolute;pointer-events:none;max-width:280px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:.86rem;line-height:1.35;box-shadow:0 6px 18px rgba(0,0,0,.14)}
+.board-foot{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);font-size:.86rem;color:var(--muted)}
+.key{display:inline-flex;align-items:center;gap:6px}
+.sw{display:inline-grid;place-items:center;min-width:22px;height:20px;padding:0 5px;border-radius:10px;font-family:var(--f-mono);font-size:.68rem;font-weight:600;color:#fff}
+.sw.round{min-width:20px;width:20px;padding:0;border-radius:50%}
+.sw.tri{width:0;min-width:0;height:0;padding:0;border-radius:0;border-left:9px solid transparent;border-right:9px solid transparent;border-top:15px solid var(--lig-w);background:none}
+
+aside{display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+.card h2{font-family:var(--f-display);font-weight:600;font-size:.82rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px}
+.btn{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:8px 12px;cursor:pointer;font:inherit;font-weight:700;font-size:.92rem}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--ink);color:var(--surface);border-color:var(--ink);min-width:96px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.next{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.btn.next:disabled{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.transport{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center}
+.speed{display:flex;flex-direction:column;align-items:center;font-variant-numeric:tabular-nums}
+.speed b{font-family:var(--f-display);font-size:1.5rem;line-height:1}
+.speed span{font-size:.74rem;color:var(--muted)}
+.trow{display:flex;gap:8px;margin-top:8px}
+.trow .btn{flex:1}
+
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg button{border:1.5px solid var(--line);background:var(--field);color:var(--ink);border-radius:8px;padding:7px 8px;cursor:pointer;font:inherit;font-weight:700;font-size:.88rem;position:relative}
+.seg button:hover{border-color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.seg button.wide{grid-column:1/-1}
+.seg button.live::after{content:"";position:absolute;top:6px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--glow);box-shadow:0 0 0 2px var(--surface)}
+.seg button.skip{opacity:.5;text-decoration:line-through}
+.mini{font-size:.78rem;color:var(--muted);margin:8px 0 0}
+.lbl{font-size:.74rem;font-family:var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:10px 0 6px;display:block}
+.lbl:first-child{margin-top:0}
+
+.cond{display:flex;flex-direction:column;gap:8px}
+.cond label{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:start;cursor:pointer;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--field)}
+.cond label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.cond label:has(input:disabled){opacity:.45;cursor:not-allowed}
+.cond input{margin-top:3px;accent-color:var(--accent);width:16px;height:16px;grid-row:span 2}
+.cond b{font-size:.95rem}
+.cond small{color:var(--muted);font-size:.82rem;line-height:1.3}
+.follow{margin-top:8px}
+
+.fields{display:flex;flex-direction:column;gap:12px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:.74rem;font-family:var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.field select{font:inherit;font-weight:700;font-size:.95rem;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer;width:100%}
+.field select:hover{border-color:var(--ink)}
+.field small{color:var(--muted);font-size:.82rem;line-height:1.3}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <nav class="site-nav" aria-label="Site"><a class="site-brand" href="/">Science Classes</a><span class="site-links"><a href="/ap-biology">AP Biology</a><a href="/chemistry">Chemistry</a></span><span class="site-sub"><a href="/ap-biology/simulations" aria-current="page">Simulations</a><a href="/ap-biology/study-hub">Study Hub</a><a href="/ap-biology#review">Review stations</a></span></nav>
+<header>
+    <p class="eyebrow">Unit 4 · Cell Communication</p>
+    <h1>Cell Communication</h1>
+    <p class="sub">Send a signal to a cell and follow it through reception, transduction and response.</p>
+  </header>
+
+  <div class="main">
+    <section class="board" aria-label="Cell signaling simulation">
+      <div class="stage"><canvas id="cv" role="img" aria-label="A whole cell with receptors in the plasma membrane, a relay protein, protein kinases, phosphatases, an intracellular receptor and a nucleus with DNA. Hover a part to see its name."></canvas><div class="tip" id="tip" hidden></div></div>
+      <div class="board-foot">
+        <span class="key"><span class="sw tri"></span>water-soluble signal</span>
+        <span class="key"><span class="sw" style="background:var(--lig-l)">⬡⬡</span>lipid-soluble signal</span>
+        <span class="key"><span class="sw round" style="background:var(--p);color:var(--p-ink)">P</span>phosphate</span>
+        <span class="key"><span class="sw" style="background:var(--atp)">ATP</span></span>
+        <span class="key"><span class="sw" style="background:var(--adp)">ADP</span></span>
+        <span class="key"><span class="sw" style="background:var(--mrna)">mRNA</span></span>
+        <span style="margin-left:auto">Hover any part to name it</span>
+      </div>
+    </section>
+
+    <aside>
+      <div class="card">
+        <h2>Playback</h2>
+        <div class="transport">
+          <button class="btn" id="slower" type="button" aria-label="Slow down">◀◀ Slower</button>
+          <div class="speed"><b id="speedOut">1×</b><span>speed</span></div>
+          <button class="btn" id="faster" type="button" aria-label="Speed up">Faster ▶▶</button>
+        </div>
+        <div class="trow"><button class="btn primary" id="play" type="button" aria-pressed="true">❚❚ Pause</button><button class="btn" id="reset" type="button">Restart</button></div>
+        <span class="lbl">Run</span>
+        <div class="seg" role="group" aria-label="Run mode">
+          <button type="button" id="modeCont" aria-pressed="true">Continuous</button>
+          <button type="button" id="modeStep" aria-pressed="false">Step by step</button>
+        </div>
+        <div class="trow"><button class="btn next" id="next" type="button" disabled>Next step ▶</button></div>
+      </div>
+
+      <div class="card">
+        <h2>View</h2>
+        <div class="seg" role="group" aria-label="Zoom to a phase">
+          <button type="button" class="wide" data-view="whole" aria-pressed="true">Whole cell</button>
+          <button type="button" data-view="signal" aria-pressed="false">1 Signal</button>
+          <button type="button" data-view="reception" aria-pressed="false">2 Reception</button>
+          <button type="button" data-view="transduction" aria-pressed="false">3 Transduction</button>
+          <button type="button" data-view="response" aria-pressed="false">4 Response</button>
+        </div>
+        <div class="cond follow"><label><input type="checkbox" id="follow"><b>Zoom follows the signal</b><small>The view moves to each phase as it happens.</small></label></div>
+      </div>
+
+      <div class="card">
+        <h2>Change the conditions</h2>
+        <div class="fields">
+          <div class="field"><label for="sigSel">Signal (ligand)</label>
+            <select id="sigSel"><option value="water">Water-soluble</option><option value="lipid">Lipid-soluble</option></select>
+            <small id="sigNote">Can’t cross the membrane. Binds a receptor on the cell surface.</small></div>
+          <div class="field"><label for="resSel">Response</label>
+            <select id="resSel"><option value="gene">Gene expression</option><option value="enzyme">Enzyme activity</option></select></div>
+          <div class="field"><label for="probSel">Problem in the pathway</label>
+            <select id="probSel">
+              <option value="none">None (normal cell)</option>
+              <option value="wrong">Wrong-shape ligand</option>
+              <option value="receptor">Receptor malfunction</option>
+              <option value="kon">Kinase 2 mutation: always active</option>
+              <option value="kdead">Kinase 2 mutation: denatured</option>
+              <option value="block">Phosphatase blocked</option>
+            </select>
+            <small id="probNote">Every part of the pathway works.</small></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $=id=>document.getElementById(id);
+const LW=1000, LH=640;
+const CELL={cx:520,cy:360,rx:430,ry:255};
+const NUC={cx:690,cy:455,rx:150,ry:118};
+const PH=['signal','reception','transduction','response'];
+const PHNAME={signal:'1 · Signal',reception:'2 · Reception',transduction:'3 · Transduction',response:'4 · Response'};
+const memY=x=>CELL.cy-CELL.ry*Math.sqrt(Math.max(0,1-((x-CELL.cx)/CELL.rx)**2));
+const nucPt=deg=>{ const a=deg*Math.PI/180; return [NUC.cx+NUC.rx*Math.cos(a), NUC.cy+NUC.ry*Math.sin(a)]; };
+const PORE_A=nucPt(235), PORE_L=nucPt(180), PORE_R=nucPt(305);
+const PROM=[628,461];
+const DNA={x0:575,x1:805,y:480};
+const MPATH=[[652,468],[760,468],[772,430],PORE_R,[818,330],[858,306]];
+const RIBO=[868,298];
+
+// ---------- colors ----------
+const C={};
+const KEYS=['ext','cyto','nuc','env','nucleolus','lip-head','lip-tail','mito','rec','recb','relay','ir','k1','k2','k3','pp','tf','enz','lig-w','lig-l','lig-x','p','p-ink','atp','adp','dna-a','dna-b','mrna','prot','ribo','sub','prod','glow','gray','ink','muted','surface','accent','line','bad'];
+function readColors(){ const cs=getComputedStyle(document.documentElement); for(const k of KEYS) C[k]=cs.getPropertyValue('--'+k).trim(); sprites.clear(); }
+function hexRGB(h){ const n=parseInt(h.slice(1),16); return [n>>16,n>>8&255,n&255]; }
+function mixHex(a,b,t){ const A=hexRGB(a),B=hexRGB(b); return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join(''); }
+const light=(h,t)=>mixHex(h,'#ffffff',t), dark=(h,t)=>mixHex(h,'#000000',t);
+const dim=h=>mixHex(h,C.gray,.6);
+
+// ---------- canvas ----------
+const cv=$('cv'), ctx=cv.getContext('2d');
+let K=1;   // device px per logical unit at full view
+function resize(){ const r=cv.getBoundingClientRect(), d=window.devicePixelRatio||1; cv.width=Math.max(1,Math.round(r.width*d)); cv.height=Math.max(1,Math.round(r.height*d)); K=cv.width/LW; }
+const sprites=new Map();
+function sprite(col){ let s=sprites.get(col); if(s) return s; s=document.createElement('canvas'); s.width=s.height=128; const g=s.getContext('2d');
+  const gr=g.createRadialGradient(46,40,6,64,64,63); gr.addColorStop(0,light(col,.5)); gr.addColorStop(.55,col); gr.addColorStop(1,dark(col,.32));
+  g.fillStyle=gr; g.beginPath(); g.arc(64,64,63,0,Math.PI*2); g.fill(); sprites.set(col,s); return s; }
+function ball(x,y,r,col,ry){ ctx.drawImage(sprite(col),x-r,y-(ry??r),2*r,2*(ry??r)); }
+function halo(x,y,r,col,a=.55){ const g=ctx.createRadialGradient(x,y,r*.2,x,y,r); const [R,G,B]=hexRGB(col); g.addColorStop(0,`rgba(${R},${G},${B},${a})`); g.addColorStop(1,`rgba(${R},${G},${B},0)`); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill(); }
+function txt(t,x,y,o={}){ ctx.font=`${o.w||700} ${o.size||13}px ${o.f||'"Atkinson Hyperlegible", "Segoe UI", sans-serif'}`; ctx.textAlign=o.align||'center'; ctx.textBaseline='middle';
+  if(o.halo){ ctx.lineWidth=4; ctx.strokeStyle=o.halo; ctx.lineJoin='round'; ctx.strokeText(t,x,y); } ctx.fillStyle=o.color||C.ink; ctx.fillText(t,x,y); }
+const MONO='"JetBrains Mono", Consolas, monospace';
+function rr(x,y,w,h,r){ ctx.beginPath(); ctx.roundRect(x,y,w,h,r); }
+function pill(label,x,y,col,a=1){ ctx.save(); ctx.globalAlpha*=a; ctx.font=`700 10px ${MONO}`; const w=ctx.measureText(label).width+12; rr(x-w/2,y-9,w,18,9); ctx.fillStyle=col; ctx.fill(); txt(label,x,y+.5,{size:10,f:MONO,color:'#fff'}); ctx.restore(); }
+function pBall(x,y,a=1,lbl='P'){ ctx.save(); ctx.globalAlpha*=a; ball(x,y,8,C.p); txt(lbl,x,y+.5,{size:9,f:MONO,color:C['p-ink']}); ctx.restore(); }
+
+// ---------- membrane geometry (sampled once) ----------
+function ellipsePts(rx,ry,step){ const out=[]; let acc=0, px=null, py=null;
+  for(let i=0;i<=4000;i++){ const a=i/4000*Math.PI*2, x=CELL.cx+rx*Math.cos(a), y=CELL.cy+ry*Math.sin(a);
+    if(px!==null){ acc+=Math.hypot(x-px,y-py); } if(px===null||acc>=step){ out.push({x,y,nx:Math.cos(a)*ry,ny:Math.sin(a)*rx}); acc=0; } px=x; py=y; }
+  for(const p of out){ const d=Math.hypot(p.nx,p.ny); p.nx/=d; p.ny/=d; } return out; }
+const OUTER=ellipsePts(CELL.rx+11,CELL.ry+11,10.5), INNER=ellipsePts(CELL.rx-11,CELL.ry-11,10.5);
+
+// ---------- state ----------
+let S;
+const cond={sig:'water',resp:'gene',prob:'none',mode:'cont',view:'whole',follow:false};
+const PROB_NOTE={none:'Every part of the pathway works.',
+  wrong:'The ligand’s shape doesn’t match the receptor’s binding site.',
+  receptor:'The receptor is damaged. It can bind the signal but can’t change shape.',
+  kon:'A mutation keeps kinase 2 switched on, even with no signal.',
+  kdead:'Kinase 2 has lost its shape, so it can’t be activated.',
+  block:'Nothing removes phosphates, so kinases can’t turn off.'};
+const LIPID_OK=['none','receptor'];
+let playing=true, speedIdx=2; const SPEEDS=[0.25,0.5,1,2,4];
+function ent(name,x,y,o){ const e=Object.assign({name,x,y,hx:x,hy:y,on:false,p:false},o); e.sh=e.on?1:0; return e; }
+// sh = how far a protein has changed into its active shape (0 = inactive shape, 1 = active shape); it eases over ~0.5 s
+const isActive=e=>e.on||e.p||e.mut==='on';
+function stepShapes(dt){ const s=S; for(const e of [s.RA,s.relay,s.K1,s.K2,s.K3,s.TF,s.EN,s.IR]){ e.sh+=((isActive(e)?1:0)-e.sh)*Math.min(1,dt*3.5); } }
+function fresh(){
+  const RA=ent('receptor',380,memY(380),{broken:cond.prob==='receptor'&&cond.sig==='water'}), RB=ent('receptor B',610,memY(610));
+  return { t:0, q:[], cur:null, phase:null, waiting:null, allow:false, cap:'', bits:[], fx:[], mrna:[], prots:[], mols:[],
+    RA, RB, relay:ent('relay protein',452,142), K1:ent('kinase 1',430,215,{col:'k1',lab:'K1'}), K2:ent('kinase 2',510,262,{col:'k2',lab:'K2',mut:cond.prob==='kon'?'on':cond.prob==='kdead'?'dead':null,on:cond.prob==='kon'}),
+    K3:ent('kinase 3',590,308,{col:'k3',lab:'K3'}), broken:cond.prob==='receptor', PPA:ent('phosphatase',330,292), PPB:ent('phosphatase',492,368), PPN:ent('phosphatase',782,418),
+    TF:ent('transcription factor',640,412,{bound:false}), IR:ent('intracellular receptor',250,420,{bound:false}), EN:ent('enzyme',790,215),
+    bound:0, atpUsed:0, made:0, txT:0, enT:0, hist:[], histT:0, cam:{x:0,y:0,w:1000} };
+}
+
+// ---------- actions (the scripted pathway) ----------
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+function pathPos(pts,f){
+  if(f<=0) return {x:pts[0][0],y:pts[0][1]}; let tot=0; const seg=[]; for(let i=1;i<pts.length;i++){ const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]); seg.push(d); tot+=d; }
+  let want=Math.min(1,f)*tot; for(let i=0;i<seg.length;i++){ if(want<=seg[i]){ const u=seg[i]?want/seg[i]:0; return {x:pts[i][0]+(pts[i+1][0]-pts[i][0])*u,y:pts[i][1]+(pts[i+1][1]-pts[i][1])*u}; } want-=seg[i]; }
+  const l=pts[pts.length-1]; return {x:l[0],y:l[1]}; }
+function pathLen(pts){ let t=0; for(let i=1;i<pts.length;i++) t+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]); return t; }
+function A(o){ return Object.assign({dur:0,enter(){},tick(){},exit(){}},o); }
+const wait=(dur,cap,ph)=>A({dur,cap,ph});
+const call=(fn,cap,ph)=>A({enter:fn,cap,ph});
+const until=(fn,cap,ph)=>A({cap,ph,enter(){ this.ok=fn(); },until:true});
+function move(e,to,dur,cap,ph){ return A({dur,cap,ph,enter(){ const pts=typeof to==='function'?to():to; this.pts=[[e.x,e.y],...pts]; }, tick(f){ const p=pathPos(this.pts,ease(f)); e.x=p.x; e.y=p.y; }}); }
+function contact(a,b,d=40){ const dx=a.x-b.x, dy=a.y-b.y, l=Math.hypot(dx,dy)||1; return [b.x+dx/l*d, b.y+dy/l*d]; }
+function bit(kind,x,y,o){ const b=Object.assign({kind,x,y,a:1},o); S.bits.push(b); return b; }
+function drift(o,pts,dur,opt={}){ S.fx.push({o,pts:[[o.x,o.y],...pts],dur,t:0,...opt}); }
+const attachPt=e=>[e.x+19,e.y-17];
+
+function phos(from,target,cap,ph,already){
+  return A({cap,ph,expand(){
+    if(target.p) return [A({dur:1.1,enter(){ target.on=true; },cap:`${cap0(target.name)} still has its phosphate, so it is already active.`})];
+    const seq=[];
+    if(from&&!already) seq.push(move(from,()=>[contact(from,target)],0.8));
+    let atp, pb;
+    seq.push(A({dur:0.7,enter(){ atp=bit('ATP',target.x-70,target.y+64); this.p0=[atp.x,atp.y]; },
+      tick(f){ const e=ease(f); atp.x=this.p0[0]+(target.x-30-this.p0[0])*e; atp.y=this.p0[1]+(target.y+30-this.p0[1])*e; }}));
+    seq.push(A({dur:0.6,enter(){ atp.kind='ADP'; pb=bit('P',atp.x+18,atp.y); this.p0=[pb.x,pb.y]; },
+      tick(f){ const [tx,ty]=attachPt(target), e=ease(f); pb.x=this.p0[0]+(tx-this.p0[0])*e; pb.y=this.p0[1]+(ty-this.p0[1])*e; },
+      exit(){ S.bits=S.bits.filter(b=>b!==pb); target.p=true; target.on=true; S.atpUsed++; drift(atp,[[atp.x-30,atp.y+40],[atp.x-50,atp.y+70]],1.8,{fade:true}); }}));
+    if(from&&!already) seq.push(move(from,()=>[[from.hx,from.hy]],0.7));
+    return seq; }});
+}
+function dephos(pp,target,cap,ph,after){
+  return A({cap,ph,expand(){
+    if(!target.p) return [];
+    if(cond.prob==='block') return [A({dur:1.4,cap:`The phosphatase is blocked, so ${target.name} keeps its phosphate and stays ON.`})];
+    return [ move(pp,()=>[contact(pp,target,36)],0.9),
+      A({dur:0.5,enter(){ target.p=false; target.on=false; const [x,y]=attachPt(target); const b=bit('Pi',x,y); drift(b,[[x+30,y-30],[x+50,y-60]],1.8,{fade:true}); after&&after(); }}),
+      move(pp,()=>[[pp.hx,pp.hy]],0.8) ]; }});
+}
+const cap0=s=>s[0].toUpperCase()+s.slice(1);
+
+function ligandLeaves(L,cap,ph){
+  return call(()=>{ const R=S.RA; R.on=false; S.relay.on=false; L.att=null;
+    drift(L,[[R.x+50,R.y-110],[R.x+200,-30]],2.4,{fade:true}); },
+    cap||'The signal comes off the receptor. The receptor and relay protein turn off.',ph||'response');
+}
+// the response half of the pathway (from active kinase 3 on); L is the ligand, or null when there is no signal
+function responseSeq(L){
+  const s=S, q=[];
+  if(cond.resp==='enzyme'){
+    q.push(move(s.K3,()=>[contact(s.K3,s.EN)],1.4,'Active kinase 3 reaches its target: an enzyme in the cytoplasm.','response'));
+    q.push(phos(s.K3,s.EN,'Kinase 3 phosphorylates the enzyme, switching it on.','response',true));
+    q.push(move(s.K3,()=>[[s.K3.hx,s.K3.hy]],1.2));
+    q.push(until(()=>{ const m0=s.made; return ()=>s.made>=m0+4; },'The active enzyme converts substrate into product.'));
+    if(L) q.push(ligandLeaves(L));
+    q.push(dephos(s.PPB,s.K3,'A phosphatase turns kinase 3 off.'));
+    q.push(dephos(s.PPB,s.EN,'A phosphatase turns the enzyme off, so the response stops.'));
+  } else {
+    q.push(move(s.K3,()=>[[600,334],PORE_A,contact({x:PORE_A[0],y:PORE_A[1]},s.TF)],1.9,'Active kinase 3 moves into the nucleus through a nuclear pore.','response'));
+    q.push(phos(s.K3,s.TF,'Kinase 3 phosphorylates a transcription factor, activating it.','response',true));
+    q.push(move(s.K3,()=>[PORE_A,[600,334],[s.K3.hx,s.K3.hy]],1.5));
+    q.push(move(s.TF,()=>[PROM],1.0,'The active transcription factor binds the gene’s promoter on the DNA.'));
+    q.push(call(()=>{ s.TF.bound=true; spawnMRNA(); },'The gene is turned on: it is transcribed into mRNA.'));
+    q.push(until(()=>{ const m0=s.made; return ()=>s.made>m0; },'The mRNA leaves the nucleus. A ribosome uses it to make a new protein.'));
+    q.push(wait(1.0));
+    if(L) q.push(ligandLeaves(L));
+    q.push(dephos(s.PPB,s.K3,'A phosphatase turns kinase 3 off.'));
+    q.push(dephos(s.PPN,s.TF,'A phosphatase turns the transcription factor off. It lets go of the DNA, and the gene turns off.',null,
+      ()=>{ s.TF.bound=false; drift(s.TF,[[s.TF.hx,s.TF.hy]],1.2,{ease:true}); }));
+  }
+  return q;
+}
+
+function buildCycle(){
+  const s=S, q=[];
+  if(cond.sig==='lipid'){
+    const L=bit('ll',6,250);
+    q.push(move(L,[[46,300],[90,350],[140,382],[205,404]],3.2,'A lipid-soluble signal (like a steroid hormone) passes straight through the lipid bilayer.','signal'));
+    q.push(move(L,[[s.IR.x-24,s.IR.y-8]],0.8,'Inside the cell, it binds a receptor protein in the cytoplasm.','reception'));
+    if(cond.prob==='receptor'){
+      q.push(call(()=>{ L.att=s.IR; L.ox=-24; L.oy=-8; s.bound++; }));
+      q.push(wait(2.4,'But the receptor is damaged. It doesn’t change shape, so it can’t enter the nucleus.'));
+      q.push(wait(1.6,'No gene is turned on. There is no response.'));
+      q.push(call(()=>{ L.att=null; drift(L,[[L.x-40,L.y+50],[L.x-70,L.y+60]],1.8,{fade:true}); },'The signal comes off the receptor.'));
+      q.push(wait(1.2));
+      if(cond.mode==='cont') q.push(wait(1.4));
+      return q;
+    }
+    q.push(call(()=>{ s.IR.on=true; L.att=s.IR; L.ox=-24; L.oy=-8; s.bound++; }));
+    q.push(wait(1.0,'The receptor changes shape and becomes active.'));
+    const toNuc=[[400,446],[PORE_L[0]-22,PORE_L[1]],PORE_L,[590,462],PROM];
+    q.push(move(s.IR,toNuc,3.0,'The signal–receptor complex moves into the nucleus through a nuclear pore.'));
+    q.push(call(()=>{ s.IR.bound=true; spawnMRNA(); },'The complex acts as a transcription factor: it binds DNA and turns on a gene.','response'));
+    q.push(until(()=>{ const m0=s.made; return ()=>s.made>m0; },'The mRNA leaves the nucleus. A ribosome uses it to make a new protein.'));
+    q.push(wait(1.4));
+    q.push(call(()=>{ s.IR.bound=false; },'The signal comes off. The receptor leaves the DNA, and the gene turns off.'));
+    q.push(move(s.IR,[...toNuc].reverse().slice(1).concat([[s.IR.hx,s.IR.hy]]),3.0));
+    q.push(call(()=>{ L.att=null; s.IR.on=false; drift(L,[[L.x-40,L.y+50],[L.x-70,L.y+60]],1.8,{fade:true}); }));
+  } else if(cond.prob==='kon'){
+    // no signal at all: the mutant kinase 2 drives the pathway by itself
+    q.push(wait(2.4,'No signal is present, and the receptor is not active.','signal'));
+    q.push(wait(2.0,'But kinase 2 has a mutation that keeps it switched ON, even without a signal.','transduction'));
+    q.push(phos(s.K2,s.K3,'The mutant kinase 2 phosphorylates kinase 3 anyway.'));
+    q.push(A({cap:'A phosphatase can’t switch off the mutant kinase 2. It stays ON.',expand(){ return [move(s.PPB,()=>[contact(s.PPB,s.K2,36)],0.9), wait(1.2), move(s.PPB,()=>[[s.PPB.hx,s.PPB.hy]],0.8)]; }}));
+    q.push(...responseSeq(null));
+  } else {
+    const R=s.RA, wrong=cond.prob==='wrong', L=bit(wrong?'lx':'lw',100,6);
+    q.push(move(L,[[220,18],[320,40],[R.x,R.y-86]],2.8,'A water-soluble signal (ligand) can’t cross the lipid bilayer. It must bind a receptor on the cell surface.','signal'));
+    if(cond.prob==='receptor'){
+      q.push(move(L,[[R.x,R.y-56]],0.6,'The ligand’s shape matches the receptor’s binding site, so it binds.','reception'));
+      q.push(call(()=>{ L.att=R; L.ox=0; L.oy=-56; s.bound++; }));
+      q.push(wait(2.4,'But the receptor is damaged. It doesn’t change shape, so it can’t activate the relay protein.'));
+      q.push(wait(1.6,'No signal reaches the inside of the cell. There is no response.'));
+      q.push(ligandLeaves(L,'The signal comes off the receptor.','reception'));
+      q.push(wait(1.2));
+    } else if(wrong){
+      q.push(move(L,[[R.x+2,R.y-74]],0.35,'Wrong shape: this ligand doesn’t fit the receptor’s binding site, so it can’t bind.','reception'));
+      q.push(move(L,[[R.x+60,R.y-110],[R.x+230,-20]],2.0));
+      q.push(call(()=>{ S.bits=S.bits.filter(b=>b!==L); }));
+      q.push(wait(1.6,'No receptor is activated, so nothing happens inside the cell.'));
+    } else {
+      q.push(move(L,[[R.x,R.y-56]],0.6,'The ligand’s shape matches the receptor’s binding site, so it binds.','reception'));
+      q.push(call(()=>{ R.on=true; L.att=R; L.ox=0; L.oy=-56; s.bound++; }));
+      q.push(wait(0.9,'Binding changes the receptor’s shape. The receptor is now active.'));
+      q.push(move(s.relay,[[R.x+30,R.y+34]],0.8,'The active receptor activates a relay protein (G protein). It swaps GDP for GTP and changes shape.'));
+      q.push(call(()=>{ s.relay.on=true; }));
+      q.push(wait(0.7));
+      q.push(phos(s.relay,s.K1,'The relay protein activates kinase 1. Kinase 1 is phosphorylated (ATP → ADP) and changes shape.','transduction'));
+      if(cond.prob==='kdead'){
+        q.push(A({cap:'Kinase 1 tries to phosphorylate kinase 2. But kinase 2 is denatured: it has lost its shape, so it can’t be activated.',
+          expand(){ return [move(s.K1,()=>[contact(s.K1,s.K2)],0.8), wait(2.2), move(s.K1,()=>[[s.K1.hx,s.K1.hy]],0.7)]; }}));
+        q.push(wait(1.6,'The signal stops at kinase 2. Kinase 3 and the rest of the pathway are never activated, so there is no response.'));
+        q.push(ligandLeaves(L,null,'transduction'));
+        q.push(dephos(s.PPA,s.K1,'A phosphatase turns kinase 1 off.'));
+      } else {
+        q.push(phos(s.K1,s.K2,'Kinase 1 phosphorylates kinase 2. The phosphate changes kinase 2’s shape, turning it on.'));
+        q.push(dephos(s.PPA,s.K1,'A phosphatase removes the phosphate from kinase 1. It returns to its inactive shape.'));
+        q.push(phos(s.K2,s.K3,'Kinase 2 phosphorylates kinase 3.'));
+        q.push(dephos(s.PPB,s.K2,'A phosphatase turns kinase 2 off.'));
+        q.push(...responseSeq(L));
+      }
+    }
+  }
+  if(cond.mode==='cont') q.push(wait(1.4));
+  return q;
+}
+
+function nextAction(){
+  while(S.q.length){
+    const a=S.q.shift();
+    if(a.expand){ const kids=a.expand(); kids.forEach((k,i)=>{ if(!k.ph) k.ph=a.ph; if(i===0&&!k.cap) k.cap=a.cap; }); S.q.unshift(...kids); continue; }
+    if(a.ph&&a.ph!==S.phase){
+      if(cond.mode==='step'&&S.phase&&!S.allow){ S.q.unshift(a); S.waiting=a.ph; return null; }
+      S.allow=false; S.phase=a.ph;
+    }
+    if(a.cap) S.cap=a.cap;
+    a.t=0; a.enter();
+    if(a.until){ a.check=a.ok; return a; }
+    if(a.dur<=0){ a.tick(1); a.exit(); continue; }
+    return a;
+  }
+  return null;
+}
+function runScript(dt){
+  for(let guard=0;guard<40;guard++){
+    if(!S.cur){
+      if(S.waiting) return;
+      S.cur=nextAction();
+      if(!S.cur){
+        if(S.waiting) return;
+        if(cond.mode==='step'&&!S.allow){ S.waiting='again'; return; }
+        S.allow=false; S.phase=null; S.q=buildCycle(); continue;
+      }
+    }
+    const a=S.cur;
+    if(a.until){ if(a.check()){ a.exit(); S.cur=null; continue; } return; }
+    a.t+=dt; const f=Math.min(1,a.t/a.dur); a.tick(f);
+    if(f<1) return;
+    dt=a.t-a.dur; a.exit(); S.cur=null;
+    if(dt<=0) dt=0;
+  }
+}
+
+// ---------- ambient: transcription, translation, enzyme ----------
+function spawnMRNA(){ S.mrna.push({s:0,state:'grow',a:1,t:0}); S.txT=3.6; }
+const MLEN=pathLen(MPATH), GENE=108;
+function arcPt(s){ return pathPos(MPATH,s/MLEN); }
+function stepAmbient(dt){
+  const s=S;
+  // fx tweens
+  for(const f of s.fx){ f.t+=dt; const u=Math.min(1,f.t/f.dur), p=pathPos(f.pts,f.ease?ease(u):u); f.o.x=p.x; f.o.y=p.y; if(f.fade) f.o.a=Math.min(1,(1-u)*2.5); if(u>=1) f.done=true; }
+  for(const f of s.fx) if(f.done&&f.fade) s.bits=s.bits.filter(b=>b!==f.o);
+  s.fx=s.fx.filter(f=>!f.done);
+  // ligands riding on a receptor
+  for(const b of s.bits) if(b.att){ b.x=b.att.x+b.ox; b.y=b.att.y+b.oy; }
+  // gene stays on while an active transcription factor is bound
+  const geneOn=(s.TF.bound&&s.TF.p)||s.IR.bound;
+  if(geneOn){ s.txT-=dt; if(s.txT<=0){ s.txT=3.6; if(!s.mrna.some(m=>m.state==='grow')) spawnMRNA(); } }
+  for(const m of s.mrna){
+    if(m.state==='grow'){ m.s+=34*dt; if(m.s>=GENE){ m.s=GENE; m.state='move'; } }
+    else if(m.state==='move'){ m.s+=70*dt; if(m.s>=MLEN){ m.s=MLEN; m.state='xl'; m.t=0; s.prots.push({x:RIBO[0],y:RIBO[1]-6,n:0,a:1,m}); } }
+    else if(m.state==='xl'){ m.t+=dt; if(m.t>2.4){ m.a-=dt*1.2; if(m.a<=0) m.dead=true; } }
+  }
+  s.mrna=s.mrna.filter(m=>!m.dead);
+  for(const p of s.prots){
+    if(!p.free){ p.n=Math.min(7,(p.m.t/2.4)*7); if(p.m.t>=2.4){ p.free=true; s.made++; drift(p,[[835,236],[800,200]],2.6,{fade:true}); } }
+  }
+  s.prots=s.prots.filter(p=>!(p.free&&p.a<=0.01&&!s.fx.some(f=>f.o===p)));
+  // enzyme turns substrate into product while it is phosphorylated
+  if(s.EN.p){ s.enT-=dt; if(s.enT<=0){ s.enT=0.75; const a=Math.random()*Math.PI*2, m={kind:'sub',x:s.EN.x+Math.cos(a)*75,y:s.EN.y+Math.sin(a)*55,a:1};
+      s.mols.push(m); drift(m,[[s.EN.x+Math.cos(a)*16,s.EN.y+Math.sin(a)*12]],0.7,{done2:()=>{}}); m.life=0; } }
+  for(const m of s.mols){ m.life+=dt;
+    if(m.kind==='sub'&&m.life>=0.7){ m.kind='prod'; s.made++; const a=Math.random()*Math.PI*2; drift(m,[[m.x+Math.cos(a)*70,m.y+Math.sin(a)*50]],1.6,{fade:true}); m.gone=1.7; m.life=0; }
+    if(m.gone&&m.life>=m.gone) m.dead=true; }
+  s.mols=s.mols.filter(m=>!m.dead);
+}
+
+// ---------- camera ----------
+function region(v){
+  const lip=cond.sig==='lipid';
+  switch(v){
+    case 'signal': return lip?[0,210,440]:[60,0,480];
+    case 'reception': return lip?[170,290,540]:[250,10,420];
+    case 'transduction': return [300,130,440];
+    case 'response': return (cond.resp==='enzyme'&&!lip)?[540,90,460]:[440,230,560];
+    default: return [0,0,1000];
+  }
+}
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function stepCamera(dt){
+  const v=cond.follow?(S.phase||'whole'):cond.view; let [x,y,w]=region(v); const h=w*LH/LW;
+  x=Math.max(0,Math.min(LW-w,x)); y=Math.max(0,Math.min(LH-h,y));
+  const c=S.cam, k=reduceMotion?1:Math.min(1,dt*3.2);
+  c.x+=(x-c.x)*k; c.y+=(y-c.y)*k; c.w+=(w-c.w)*k;
+}
+
+// ---------- drawing ----------
+function drawCell(view){
+  const s=S;
+  ctx.fillStyle=C.ext; ctx.fillRect(-10,-10,LW+20,LH+20);
+  ctx.beginPath(); ctx.ellipse(CELL.cx,CELL.cy,CELL.rx,CELL.ry,0,0,Math.PI*2); ctx.fillStyle=C.cyto; ctx.fill();
+  // lipid bilayer: tails then shaded heads (only what's in view)
+  const inV=p=>p.x>view.x-20&&p.x<view.x+view.w+20&&p.y>view.y-20&&p.y<view.y+view.h+20;
+  ctx.strokeStyle=C['lip-tail']; ctx.lineWidth=1.6; ctx.beginPath();
+  for(const p of OUTER) if(inV(p)){ ctx.moveTo(p.x-p.nx*4,p.y-p.ny*4); ctx.lineTo(p.x-p.nx*10,p.y-p.ny*10); }
+  for(const p of INNER) if(inV(p)){ ctx.moveTo(p.x+p.nx*4,p.y+p.ny*4); ctx.lineTo(p.x+p.nx*10,p.y+p.ny*10); }
+  ctx.stroke();
+  for(const p of OUTER) if(inV(p)) ball(p.x,p.y,5.4,C['lip-head']);
+  for(const p of INNER) if(inV(p)) ball(p.x,p.y,5.4,C['lip-head']);
+  // mitochondria (scenery)
+  for(const [x,y,r] of [[330,540,-.2],[470,592,.15]]){ ctx.save(); ctx.translate(x,y); ctx.rotate(r); rr(-30,-14,60,28,14); ctx.fillStyle=C.mito; ctx.fill();
+    ctx.strokeStyle=dark(C.mito,.25); ctx.lineWidth=1.5; ctx.beginPath(); for(let i=-20;i<=20;i+=10){ ctx.moveTo(i,-9); ctx.lineTo(i+4,9); } ctx.stroke(); ctx.restore(); }
+  // nucleus
+  ctx.beginPath(); ctx.ellipse(NUC.cx,NUC.cy,NUC.rx,NUC.ry,0,0,Math.PI*2); ctx.fillStyle=C.nuc; ctx.fill();
+  ball(735,530,26,C.nucleolus,18);
+  // DNA with promoter and gene
+  const geneOn=(s.TF.bound&&s.TF.p)||s.IR.bound;
+  ctx.fillStyle=mixHex(C.nuc,C.tf,.18); rr(606,467,42,26,6); ctx.fill();
+  if(geneOn){ ctx.save(); ctx.globalAlpha=.35; halo(706,480,70,C.glow,.6); ctx.restore(); }
+  ctx.fillStyle=mixHex(C.nuc,C.mrna,geneOn?.3:.12); rr(650,467,112,26,6); ctx.fill();
+  ctx.lineWidth=1.4; ctx.strokeStyle=C.muted; ctx.globalAlpha=.6; ctx.beginPath();
+  for(let x=DNA.x0;x<=DNA.x1;x+=7){ const ph=(x-DNA.x0)/28*Math.PI*2; ctx.moveTo(x,DNA.y+Math.sin(ph)*8); ctx.lineTo(x,DNA.y-Math.sin(ph)*8); } ctx.stroke(); ctx.globalAlpha=1;
+  for(const [col,sg] of [[C['dna-a'],1],[C['dna-b'],-1]]){ ctx.strokeStyle=col; ctx.lineWidth=3; ctx.beginPath();
+    for(let x=DNA.x0;x<=DNA.x1;x+=2){ const y=DNA.y+sg*Math.sin((x-DNA.x0)/28*Math.PI*2)*8; x===DNA.x0?ctx.moveTo(x,y):ctx.lineTo(x,y); } ctx.stroke(); }
+  // nuclear envelope (double membrane) with pores
+  const pores=[235,180,305].map(d=>d*Math.PI/180), gap=0.075;
+  for(const dr of [4,-4]){ ctx.strokeStyle=C.env; ctx.lineWidth=3;
+    const sorted=[...pores].sort((a,b)=>a-b);
+    for(let i=0;i<sorted.length;i++){ const a0=sorted[i]+gap, a1=(i+1<sorted.length?sorted[i+1]:sorted[0]+Math.PI*2)-gap;
+      ctx.beginPath(); ctx.ellipse(NUC.cx,NUC.cy,NUC.rx+dr,NUC.ry+dr,0,a0,a1); ctx.stroke(); } }
+  for(const a of pores) for(const sg of [-1,1]){ const b=a+sg*gap; ball(NUC.cx+NUC.rx*Math.cos(b),NUC.cy+NUC.ry*Math.sin(b),4.5,dark(C.env,.1)); }
+  // ribosome
+  ball(RIBO[0]+3,RIBO[1]-6,14,C.ribo,11); ball(RIBO[0],RIBO[1]+9,11,dark(C.ribo,.12),8);
+  // labels
+  const lc=C.muted;
+  txt('Outside the cell',890,36,{size:15,color:lc});
+  txt('Plasma membrane',150,160,{size:14,color:lc,halo:C.ext});
+  txt('Cytoplasm',215,310,{size:15,color:lc});
+  txt('Nucleus',612,535,{size:14,color:lc});
+  txt('DNA',812,500,{size:12,color:lc,f:MONO});
+}
+function receptor(r,kind,col){
+  // shape change on binding: the two lobes rise and close around the ligand, and the tail inside the cell shifts over
+  const k=r.sh||0, x=r.x, y=r.y, top=y-64-6*k, base=y-22, w=30-4*k, tip=24-6*k, tx=x+9*k;
+  if(k>0.02) halo(x,y-20,70,C.glow,.5*k);
+  let g=ctx.createLinearGradient(x-14,0,x+14,0); g.addColorStop(0,light(col,.25)); g.addColorStop(.5,col); g.addColorStop(1,dark(col,.3));
+  rr(x-13,y-26,26,42,9); ctx.fillStyle=g; ctx.fill();
+  g=ctx.createLinearGradient(tx-14,0,tx+14,0); g.addColorStop(0,light(col,.25)); g.addColorStop(.5,col); g.addColorStop(1,dark(col,.3));
+  ctx.beginPath(); ctx.moveTo(x-13,y+8); ctx.lineTo(x+13,y+8); ctx.lineTo(tx+12,y+40); ctx.quadraticCurveTo(tx+12,y+48,tx+4,y+48); ctx.lineTo(tx-4,y+48); ctx.quadraticCurveTo(tx-12,y+48,tx-12,y+40); ctx.closePath(); ctx.fillStyle=g; ctx.fill();
+  g=ctx.createLinearGradient(x-30,0,x+30,0); g.addColorStop(0,light(col,.3)); g.addColorStop(.5,col); g.addColorStop(1,dark(col,.28));
+  ctx.beginPath(); ctx.moveTo(x-w,base); ctx.lineTo(x-w,top+8); ctx.quadraticCurveTo(x-w,top,x-tip,top); ctx.lineTo(x-13,top);
+  if(kind==='V'){ ctx.lineTo(x,top+21+6*k); ctx.lineTo(x+13,top); } else { ctx.lineTo(x-12,top+18); ctx.lineTo(x+12,top+18); ctx.lineTo(x+13,top); }
+  ctx.lineTo(x+tip,top); ctx.quadraticCurveTo(x+w,top,x+w,top+8); ctx.lineTo(x+w,base); ctx.quadraticCurveTo(x+w,base+6,x+w-8,base+6); ctx.lineTo(x-w+8,base+6); ctx.quadraticCurveTo(x-w,base+6,x-w,base); ctx.closePath();
+  ctx.fillStyle=g; ctx.fill(); ctx.lineJoin='round'; ctx.lineWidth=1.2; ctx.strokeStyle=dark(col,.35); ctx.stroke();
+  if(k>0.02){ ctx.save(); ctx.globalAlpha=k; ball(tx,y+46,7,C.glow); ctx.restore(); }
+  if(r.broken) brokenMark(x,y+22);
+}
+// red X marking a damaged (malfunctioning) receptor
+function brokenMark(x,y){ ctx.save(); ctx.lineCap='round'; ctx.lineWidth=5; ctx.strokeStyle=C.surface; for(let k=0;k<2;k++){ ctx.beginPath(); ctx.moveTo(x-8,y-8); ctx.lineTo(x+8,y+8); ctx.moveTo(x+8,y-8); ctx.lineTo(x-8,y+8); ctx.stroke(); ctx.lineWidth=3; ctx.strokeStyle=C.bad; } ctx.restore(); }
+// a globular protein that morphs from its inactive shape (rx, ry) to its active shape (o.rx1, o.ry1, tilted by o.rot)
+function blob(e,col,rx,ry,label,lsize=11,o={}){
+  const k=e.sh||0, c=mixHex(dim(col),col,Math.round(k*10)/10);
+  if(k>0.02) halo(e.x,e.y,rx*1.9,C.glow,.45*k);
+  const RX=rx+((o.rx1??rx)-rx)*k, RY=ry+((o.ry1??ry)-ry)*k;
+  if(o.arm&&k>0.05) ball(e.x-3,e.y+RY,1+7*k,dark(c,.08),1+5*k);   // DNA-binding arm swings out
+  ctx.save(); ctx.translate(e.x,e.y); ctx.rotate((o.rot||0)*k); ball(0,0,RX,c,RY);
+  if(o.mouth){ const a=0.16+0.5*k; ctx.beginPath(); ctx.moveTo(RX*0.1,0); ctx.arc(0,0,RX+2,-a,a); ctx.closePath(); ctx.fillStyle=C.cyto; ctx.fill(); }   // active site opens
+  ctx.restore();
+  if(label) txt(label,e.x-(o.mouth?3:0),e.y+1,{size:lsize,f:MONO,color:'#fff'});
+}
+function kinase(k){
+  const col=C[k.col];
+  if(k.mut==='dead'){ // denatured: the folded shape is lost, leaving a limp, unfolded chain
+    for(let i=0;i<9;i++){ const x=k.x-30+i*7.5, y=k.y+Math.sin(i*1.4)*7+(i%3)*2; ball(x,y,5.5,dim(col)); }
+    txt('K2',k.x,k.y+22,{size:11,f:MONO,color:C.muted}); return; }
+  // shape change on phosphorylation: the small upper lobe swings open and the lower lobe flattens
+  const s=k.sh, c=mixHex(dim(col),col,Math.round(s*10)/10);
+  if(s>0.02) halo(k.x,k.y,44,C.glow,.5*s);
+  ball(k.x+2,k.y+6+s,20+2*s,c,17-2*s);
+  ctx.save(); ctx.translate(k.x-3-8*s,k.y-10-4*s); ctx.rotate(-0.65*s); ball(0,0,14+s,light(c,.08),11-2*s); ctx.restore();
+  txt(k.lab,k.x+3,k.y+8,{size:11,f:MONO,color:'#fff'});
+  if(k.p){ const [px,py]=attachPt(k); pBall(px,py); }
+  if(k.mut==='on'){ ctx.save(); ctx.font=`700 9px ${MONO}`; rr(k.x-26,k.y-38,52,15,7.5); ctx.fillStyle=C.bad; ctx.fill(); txt('MUTANT',k.x,k.y-30,{size:9,f:MONO,color:'#fff'}); ctx.restore(); }
+}
+function phosphatase(e){ ball(e.x,e.y,17,C.pp,14); ctx.beginPath(); ctx.arc(e.x+10,e.y-6,6,0,Math.PI*2); ctx.fillStyle=C.cyto; ctx.globalAlpha=.85; ctx.fill(); ctx.globalAlpha=1; txt('PP',e.x-2,e.y+2,{size:10,f:MONO,color:'#fff'}); }
+function steroid(x,y,a=1){ ctx.save(); ctx.globalAlpha*=a; ctx.fillStyle=C['lig-l']; ctx.strokeStyle=dark(C['lig-l'],.35); ctx.lineWidth=1.3;
+  const hex=(cx,cy,r)=>{ ctx.beginPath(); for(let i=0;i<6;i++){ const t=Math.PI/6+i*Math.PI/3; ctx.lineTo(cx+r*Math.cos(t),cy+r*Math.sin(t)); } ctx.closePath(); ctx.fill(); ctx.stroke(); };
+  hex(x-10,y+3,6.5); hex(x+1,y-3,6.5); hex(x+12,y+3,6.5); ctx.restore(); }
+function ligand(b){
+  if(b.kind==='ll') return steroid(b.x,b.y,b.a);
+  ctx.save(); ctx.globalAlpha*=b.a;
+  if(b.kind==='lx'){ ball(b.x,b.y,12,C['lig-x']); }
+  else { const col=C['lig-w']; const g=ctx.createLinearGradient(b.x-13,0,b.x+13,0); g.addColorStop(0,light(col,.3)); g.addColorStop(1,dark(col,.25));
+    ctx.beginPath(); ctx.moveTo(b.x-13,b.y-8); ctx.lineTo(b.x+13,b.y-8); ctx.lineTo(b.x,b.y+13); ctx.closePath(); ctx.fillStyle=g; ctx.fill(); ctx.lineJoin='round'; ctx.lineWidth=1.2; ctx.strokeStyle=dark(col,.35); ctx.stroke(); }
+  ctx.restore();
+}
+function drawMRNA(m){
+  const a=Math.max(0,m.s-(m.state==='grow'?m.s:GENE)), b=m.s; if(b-a<2) return;
+  ctx.save(); ctx.globalAlpha=Math.max(0,m.a); ctx.strokeStyle=C.mrna; ctx.lineWidth=3.5; ctx.lineCap='round'; ctx.beginPath();
+  const pts=[]; for(let s=a;s<=b;s+=3){ const p=arcPt(s); pts.push(p); }
+  pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)); ctx.stroke();
+  ctx.lineWidth=1.5; ctx.beginPath(); for(let i=1;i<pts.length;i+=2){ const p=pts[i], q=pts[i-1], dx=p.x-q.x, dy=p.y-q.y, l=Math.hypot(dx,dy)||1; ctx.moveTo(p.x,p.y); ctx.lineTo(p.x-dy/l*6,p.y+dx/l*6); } ctx.stroke();
+  ctx.restore();
+}
+function drawProtein(p){ ctx.save(); ctx.globalAlpha=Math.max(0,p.a); const n=Math.floor(p.n);
+  for(let i=0;i<n;i++){ ball(p.x-i*6,p.y-i*5+Math.sin(i*1.3)*3,4.6,i%2?C.prot:light(C.prot,.2)); } ctx.restore(); }
+
+function drawWorld(){
+  const s=S, v={x:s.cam.x,y:s.cam.y,w:s.cam.w,h:s.cam.w*LH/LW};
+  drawCell(v);
+  receptor(s.RB,'S',C.recb); receptor(s.RA,'V',C.rec);
+  // relay protein with its GDP/GTP
+  blob(s.relay,C.relay,20,13,'',11,{rx1:16,ry1:16,rot:.5});
+  pill(s.relay.on?'GTP':'GDP',s.relay.x+4,s.relay.y+21,s.relay.on?dark(C.relay,.3):C.adp);
+  phosphatase(s.PPA); phosphatase(s.PPB); phosphatase(s.PPN);
+  // intracellular receptor (pocket for the steroid)
+  blob(s.IR,C.ir,22,17,'R',12,{rx1:18,ry1:21,rot:-.55}); if(s.broken&&cond.sig==='lipid') brokenMark(s.IR.x+18,s.IR.y+14);
+  // transcription factor and enzyme
+  blob(s.TF,C.tf,22,16,'TF',11,{rx1:26,ry1:13,arm:true}); if(s.TF.p){ const [x,y]=attachPt(s.TF); pBall(x,y); }
+  blob(s.EN,C.enz,22,17,'E',12,{mouth:true}); if(s.EN.p){ const [x,y]=attachPt(s.EN); pBall(x,y); }
+  for(const m of s.mols){ ctx.save(); ctx.globalAlpha=m.a; if(m.kind==='sub'){ ctx.fillStyle=C.sub; rr(m.x-5,m.y-5,10,10,2); ctx.fill(); } else ball(m.x,m.y,5.5,C.prod); ctx.restore(); }
+  kinase(s.K1); kinase(s.K2); kinase(s.K3);
+  for(const m of s.mrna) drawMRNA(m);
+  for(const p of s.prots) drawProtein(p);
+  for(const b of s.bits){
+    if(b.kind==='ATP'||b.kind==='ADP') pill(b.kind,b.x,b.y,b.kind==='ATP'?C.atp:C.adp,b.a);
+    else if(b.kind==='P') pBall(b.x,b.y,b.a);
+    else if(b.kind==='Pi') pBall(b.x,b.y,b.a,'Pᵢ');
+    else ligand(b);
+  }
+}
+function wrapLines(t,maxW,size){ ctx.font=`700 ${size}px "Atkinson Hyperlegible", sans-serif`; const words=t.split(' '), lines=[]; let cur='';
+  for(const w of words){ const tt=cur?cur+' '+w:w; if(ctx.measureText(tt).width>maxW&&cur){ lines.push(cur); cur=w; } else cur=tt; } if(cur) lines.push(cur); return lines; }
+function drawOverlay(){
+  const s=S;
+  // phase badge
+  const ph=s.phase;
+  if(ph){ ctx.font=`600 13px ${MONO}`; const t=PHNAME[ph].toUpperCase(), w=ctx.measureText(t).width+22; rr(12,12,w,28,14); ctx.fillStyle=C.surface; ctx.globalAlpha=.92; ctx.fill(); ctx.globalAlpha=1; ctx.lineWidth=1.5; ctx.strokeStyle=C.accent; ctx.stroke(); txt(t,12+w/2,26.5,{size:13,f:MONO,w:600,color:C.accent}); }
+  // lipid signals skip transduction
+  const viewNow=cond.follow?(s.phase||'whole'):cond.view;
+  if(cond.sig==='lipid'&&viewNow==='transduction'){ const t='Lipid-soluble signals skip this step: their receptor acts as a transcription factor itself.'; const L=wrapLines(t,560,15); rr(500-300,56,600,22+L.length*20,10); ctx.fillStyle=C.surface; ctx.fill(); ctx.strokeStyle=C.line; ctx.lineWidth=1.5; ctx.stroke(); L.forEach((l,i)=>txt(l,500,77+i*20,{size:15,color:C.ink})); }
+  // caption
+  let cap=s.cap, prompt=null;
+  if(s.waiting==='again'){ prompt='Pathway complete. Press Next step to send another signal.'; }
+  else if(s.waiting){ prompt=`Next: ${PHNAME[s.waiting]}. Press Next step.`; }
+  // on small screens the canvas shrinks, so scale the caption text up to stay readable
+  const sc=Math.max(1,Math.min(2,620/(cv.clientWidth||1000)));
+  if(cap){ const fs=16*sc, lh=21*sc, L=wrapLines(cap,900,fs), h=12*sc+L.length*lh, y=LH-8-h; rr(30,y,940,h,10); ctx.fillStyle=C.surface; ctx.globalAlpha=.94; ctx.fill(); ctx.globalAlpha=1; ctx.lineWidth=1.5; ctx.strokeStyle=C.line; ctx.stroke();
+    L.forEach((l,i)=>txt(l,500,y+6*sc+lh/2+i*lh,{size:fs,color:C.ink}));
+    if(prompt){ const ps=13*sc; ctx.font=`700 ${ps}px ${MONO}`; const w=Math.min(960,ctx.measureText(prompt).width+24); rr(500-w/2,y-ps*2.4,w,ps*2.1,ps*1.05); ctx.fillStyle=C.accent; ctx.fill(); txt(prompt,500,y-ps*1.35,{size:ps,f:MONO,color:C.surface}); } }
+}
+function draw(){
+  const s=S, z=LW/s.cam.w;
+  ctx.setTransform(K*z,0,0,K*z,-s.cam.x*K*z,-s.cam.y*K*z);
+  drawWorld();
+  ctx.setTransform(K,0,0,K,0,0);
+  drawOverlay();
+}
+
+// ---------- hover names ----------
+const tip=$('tip');
+function hits(){ const s=S; return [
+  [s.RA.x,s.RA.y-30,34,'Receptor protein in the plasma membrane. Its binding site only fits a ligand with the matching shape.'],
+  [s.RB.x,s.RB.y-30,34,'A receptor for a different signal. Its binding site has a different shape.'],
+  [s.relay.x,s.relay.y,22,'Relay protein (G protein). The active receptor makes it swap GDP for GTP, which turns it on.'],
+  [s.K1.x,s.K1.y,24,'Protein kinase 1. Kinases move a phosphate from ATP onto another protein. Phosphorylated = ON.'],
+  [s.K2.x,s.K2.y,24,s.K2.mut==='on'?'Mutant kinase 2: a mutation keeps it switched ON all the time, even with no signal.':s.K2.mut==='dead'?'Denatured kinase 2: it has lost its 3-D shape, so it can’t be activated.':'Protein kinase 2. Kinases move a phosphate from ATP onto another protein. Phosphorylated = ON.'],
+  [s.K3.x,s.K3.y,24,'Protein kinase 3. Kinases move a phosphate from ATP onto another protein. Phosphorylated = ON.'],
+  [s.PPA.x,s.PPA.y,18,'Phosphatase: removes phosphates from proteins, turning them OFF.'],[s.PPB.x,s.PPB.y,18,'Phosphatase: removes phosphates from proteins, turning them OFF.'],[s.PPN.x,s.PPN.y,18,'Phosphatase in the nucleus: turns the transcription factor OFF.'],
+  [s.TF.x,s.TF.y,22,'Transcription factor. When it is active, it binds DNA and turns on a gene.'],
+  [s.IR.x,s.IR.y,22,'Intracellular receptor in the cytoplasm. Lipid-soluble signals bind here.'],
+  [s.EN.x,s.EN.y,22,'Enzyme. Phosphorylation switches it on, so it turns substrate into product.'],
+  [RIBO[0],RIBO[1],18,'Ribosome: translates mRNA into protein.'],
+  [628,478,18,'Promoter: where the transcription factor binds to turn on the gene.'],[706,480,50,'Gene on the DNA. When it is on, it is transcribed into mRNA.'],
+  [735,530,24,'Nucleolus'],[330,540,30,'Mitochondrion'],[470,592,30,'Mitochondrion'],
+  [PORE_A[0],PORE_A[1],12,'Nuclear pore'],[PORE_L[0],PORE_L[1],12,'Nuclear pore'],[PORE_R[0],PORE_R[1],12,'Nuclear pore'],
+]; }
+cv.addEventListener('pointermove',e=>{
+  const r=cv.getBoundingClientRect(), z=LW/S.cam.w, lx=(e.clientX-r.left)/r.width*LW/z+S.cam.x, ly=(e.clientY-r.top)/r.height*LH/z+S.cam.y;
+  let best=null; for(const h of hits()){ const d=Math.hypot(lx-h[0],ly-h[1]); if(d<h[2]&&(!best||d<best.d)) best={d,t:h[3]}; }
+  if(!best){ const ex=((lx-CELL.cx)/CELL.rx)**2+((ly-CELL.cy)/CELL.ry)**2; if(Math.abs(Math.sqrt(ex)-1)<0.035) best={t:'Plasma membrane: a phospholipid bilayer. Water-soluble signals can’t cross it.'};
+    else { const en=Math.sqrt(((lx-NUC.cx)/NUC.rx)**2+((ly-NUC.cy)/NUC.ry)**2); if(Math.abs(en-1)<0.04) best={t:'Nuclear envelope (two membranes) with nuclear pores.'}; } }
+  if(!best){ tip.hidden=true; return; }
+  tip.textContent=best.t; tip.hidden=false;
+  const x=e.clientX-r.left, y=e.clientY-r.top; tip.style.left=Math.min(r.width-290,Math.max(4,x+14))+'px'; tip.style.top=Math.max(4,y-50)+'px';
+});
+cv.addEventListener('pointerleave',()=>tip.hidden=true);
+
+// ---------- controls ----------
+function setPressed(btns,on){ btns.forEach(b=>b.setAttribute('aria-pressed',b===on?'true':'false')); }
+function updateUI(){
+  $('speedOut').textContent=SPEEDS[speedIdx]+'×';
+  $('play').textContent=playing?'❚❚ Pause':'▶ Play'; $('play').setAttribute('aria-pressed',playing?'true':'false');
+  $('next').disabled=!S.waiting;
+  const lip=cond.sig==='lipid';
+  $('resSel').disabled=lip;
+  for(const o of $('probSel').options) o.disabled=lip&&!LIPID_OK.includes(o.value);
+  $('sigNote').textContent=lip?'Passes through the lipid bilayer. Binds a receptor inside the cell.':'Can’t cross the membrane. Binds a receptor on the cell surface.';
+  $('probNote').textContent=PROB_NOTE[cond.prob];
+  document.querySelectorAll('[data-view]').forEach(b=>{ b.setAttribute('aria-pressed',(!cond.follow&&b.dataset.view===cond.view)?'true':'false');
+    b.classList.toggle('live',b.dataset.view===S.phase); b.classList.toggle('skip',lip&&b.dataset.view==='transduction'); });
+}
+function reset(){ S=fresh(); S.q=buildCycle(); const [x,y,w]=region(cond.follow?'signal':cond.view); S.cam={x,y,w}; stepCamera(10); }
+$('play').onclick=()=>{ playing=!playing; updateUI(); };
+$('reset').onclick=()=>{ reset(); playing=true; updateUI(); };
+$('slower').onclick=()=>{ speedIdx=Math.max(0,speedIdx-1); updateUI(); };
+$('faster').onclick=()=>{ speedIdx=Math.min(SPEEDS.length-1,speedIdx+1); updateUI(); };
+$('next').onclick=()=>{ if(!S.waiting) return; S.waiting=null; S.allow=true; playing=true; updateUI(); };
+$('modeCont').onclick=()=>{ cond.mode='cont'; setPressed([$('modeCont'),$('modeStep')],$('modeCont')); if(S.waiting){ S.waiting=null; S.allow=true; } updateUI(); };
+$('modeStep').onclick=()=>{ cond.mode='step'; setPressed([$('modeCont'),$('modeStep')],$('modeStep')); updateUI(); };
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{ cond.view=b.dataset.view; cond.follow=false; $('follow').checked=false; updateUI(); });
+$('follow').onchange=e=>{ cond.follow=e.target.checked; updateUI(); };
+$('sigSel').onchange=e=>{ cond.sig=e.target.value;
+  if(cond.sig==='lipid'&&!LIPID_OK.includes(cond.prob)){ cond.prob='none'; $('probSel').value='none'; }
+  reset(); updateUI(); };
+$('resSel').onchange=e=>{ cond.resp=e.target.value; reset(); updateUI(); };
+// a blocked phosphatase takes effect live (so you can watch kinases stay on); other problems restart the pathway
+$('probSel').onchange=e=>{ const was=cond.prob; cond.prob=e.target.value; if(!(was==='none'&&cond.prob==='block'||was==='block'&&cond.prob==='none')) reset(); updateUI(); };
+
+// ---------- loop ----------
+function step(dt){ S.t+=dt; runScript(dt); stepAmbient(dt); stepShapes(dt); }
+let last=performance.now(), uiT=0;
+function frame(now){
+  const raw=Math.min(0.05,(now-last)/1000); last=now;
+  if(playing) step(raw*SPEEDS[speedIdx]);
+  stepCamera(raw); draw();
+  uiT+=raw; if(uiT>0.2){ uiT=0; updateUI(); }
+  requestAnimationFrame(frame);
+}
+function themeChanged(){ readColors(); }
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',themeChanged);
+new MutationObserver(themeChanged).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+new ResizeObserver(resize).observe(cv);
+readColors(); resize(); reset(); updateUI();
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ sprites.clear(); });
+requestAnimationFrame(frame);
+window.__cc={get S(){return S;}, cond, step(sec){ for(let t=0;t<sec;t+=0.05){ step(0.05); stepCamera(0.05); } draw(); updateUI(); }, setMode:m=>$(m==='step'?'modeStep':'modeCont').click()};
+})();
+</script>
