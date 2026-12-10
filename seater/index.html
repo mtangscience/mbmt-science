@@ -9,8 +9,10 @@
 <title>SEATER</title>
 <style>
 :root{
-  --bg:#f6f7f9; --panel:#fff; --ink:#1d2330; --muted:#667085; --line:#d9dde4;
-  --accent:#2f6fde; --accent-soft:#e7efff; --bad:#d92d20; --bad-soft:#fdecea;
+  --bg:#f3f3f1; --panel:#fff; --ink:#23262b; --muted:#6c6f75; --line:#e2e1dd;
+  --accent:#3d5a80; --accent-soft:#e9eef5; --bad:#c2413a; --bad-soft:#fbeceb;
+  --chrome:#23262b; --wood:#b5a993; --wood-soft:#f3f0ea; --wood-ink:#6b6253;
+  --sage:#7f9c90; --sage-soft:#eef3f0; --sage-ink:#4a6a5e; --seat-line:#d8d6d1;
   --warn:#b54708; --warn-soft:#fff4e5; --ok:#067647; --ok-soft:#e7f7ee;
 }
 *{box-sizing:border-box}
@@ -198,6 +200,68 @@ th{font-size:12px;color:var(--muted);font-weight:600}
 .wall-empty{border:2px dashed #b8bfcc;border-radius:10px;color:#98a2b3;font-size:11px;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;min-width:90px;min-height:60px}
 .stnrow{display:flex;gap:6px;align-items:center;font-size:12px}
 .stnrow input{width:110px}.stnrow select{padding:3px 4px}
+
+/* ===== Neutral, modern theme (overrides the older colors above) ===== */
+body{background:var(--bg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+input[type=text],input[type=number],input[type=date],select,textarea{border-color:var(--line);border-radius:8px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button{border-radius:8px;border-color:var(--line)}
+button:hover{background:#f4f4f2}
+button.primary{background:var(--ink);border-color:var(--ink)}
+button.primary:hover{background:var(--accent);border-color:var(--accent);filter:none}
+/* header: a dark bar so the class controls stand out */
+header{background:var(--chrome);color:#fff;border-bottom:none;padding:12px 20px;gap:16px}
+header h1{font-size:17px;margin:0 6px 0 0;letter-spacing:.2em;font-weight:800;color:#fff}
+.classbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:6px 8px 6px 12px}
+.classlbl{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#c9ccd2}
+#classSel{font-size:15px;font-weight:700;padding:7px 10px;min-width:170px;border:none;border-radius:8px;background:#fff;color:var(--ink)}
+.hb{border:none;font-weight:700;padding:8px 14px;border-radius:8px;color:#fff;transition:filter .12s,transform .12s}
+.hb:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.hb-new{background:#4f7fd9}.hb-new:hover{background:#4f7fd9}
+.hb-rename{background:#d9a441;color:#2b2209}.hb-rename:hover{background:#d9a441}
+.hb-del{background:#d4574e}.hb-del:hover{background:#d4574e}
+.savestat{margin-left:auto;font-size:12.5px;color:#aeb2b9}
+/* tabs: quiet, with a clear active tab */
+nav{padding:14px 20px 0;gap:4px;border-bottom:1px solid var(--line);margin:0 0 16px;background:var(--bg)}
+nav button,nav button:hover{border:none;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--muted);font-weight:600;padding:10px 14px 9px}
+nav button:hover{color:var(--ink)}
+nav button.active{background:none;color:var(--ink);border-bottom-color:var(--ink)}
+main{border:1px solid var(--line);border-top:1px solid var(--line);border-radius:14px;margin:0 20px 20px;padding:20px;box-shadow:0 1px 3px rgba(20,20,20,.04)}
+.card,.acc,.grp,.tile{border-color:var(--line);border-radius:12px}
+.acc>summary:hover{background:#f7f7f5}
+.acc>summary::after{color:var(--accent)}
+.note{background:var(--accent-soft)}
+.editbar{background:var(--accent-soft);border-color:#cdd8e8;color:#2c4464}
+.tile{border-top-color:var(--accent)}
+.pill{background:#efefec}
+.chip{border-color:var(--line)}
+/* room map */
+.roomwrap{border:2px solid #cfcdc7;border-radius:16px;background:#fbfbfa}
+.whiteboard{border:2px solid #bdbab3;border-bottom-width:5px;color:var(--muted)}
+.teacherdesk,.tbl{border-color:var(--wood);background:var(--wood-soft);color:var(--wood-ink)}
+.tbl h4{color:var(--wood-ink)}
+.station{border-color:var(--sage);background:var(--sage-soft)}
+.station h4{color:var(--sage-ink)}
+.seat{border:1.5px solid var(--seat-line);border-radius:10px}
+.seat .lbl{color:#a3a29d}
+.seat.empty{background:#fafaf9;color:#b0afaa}
+.seat.disabled{background:repeating-linear-gradient(45deg,#f2f2f0,#f2f2f0 6px,#e8e7e3 6px,#e8e7e3 12px)}
+.ufloor,.wall-empty{border-color:#cfcdc7;color:#a3a29d}
+.rowlbl{color:#a3a29d}
+.typebar{background:#fafaf9;border-radius:12px}
+.tb-btn{border-width:1.5px;border-radius:10px}
+.tb-btn.current{border-color:var(--ink);background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.type-tile{border-width:1.5px;border-radius:14px}
+.type-tile:hover,.type-tile:focus-visible{border-color:var(--ink);background:#fafaf9}
+.heat1{background:#e9eef5}.heat2{background:#c8d4e6}.heat3{background:#98aecf}.heat4{background:#3d5a80;color:#fff}
+/* group header in Room Layout: the name (click to rename stations) and an on/off switch */
+.ghead{display:flex;align-items:center;justify-content:center;gap:4px;margin:0 0 4px}
+.ghead h4{margin:0}
+.station .ghead h4.rename{cursor:text;border-bottom:1px dashed currentColor;padding:0 2px}
+.station .ghead h4.rename:hover{background:#fff;border-radius:4px}
+.gtoggle{font-size:10.5px;padding:0 6px;line-height:16px;border-radius:999px;color:var(--muted);background:#fff}
+.gname-input{font-size:11.5px!important;padding:1px 4px!important;width:96px;text-align:center}
+@media print{header{background:none}}
 </style>
 <style>
 html{padding-top:44px!important;--hub-offset:44px}
@@ -222,22 +286,23 @@ html[data-theme="dark"] .site-nav{--sn-bg:#18202A;--sn-ink:#E5EAF0;--sn-muted:#9
 <nav class="site-nav" aria-label="Site"><div class="site-in"><a class="site-brand" href="/">The Hub</a><span class="site-links"><a href="/ap-biology">AP Biology</a><a href="/chemistry">Chemistry</a><a href="/small-to-big">Small to Big</a><a href="/seater" aria-current="page">Seater</a><a href="/systematic-theology">Theology</a></span></div></nav>
 
 <header>
-  <h1 style="letter-spacing:.12em;font-weight:800">SEATER</h1>
-  <label>Class:
-    <select id="classSel"></select>
-  </label>
-  <button id="addClass">+ New class</button>
-  <button id="renameClass">Rename</button>
-  <button id="delClass" class="danger">Delete</button>
-  <span class="muted" id="saveStatus" style="margin-left:auto"></span>
+  <h1>SEATER</h1>
+  <div class="classbar">
+    <label for="classSel" class="classlbl">Class</label>
+    <select id="classSel" aria-label="Choose a class"></select>
+    <button id="addClass" class="hb hb-new">+ New class</button>
+    <button id="renameClass" class="hb hb-rename">Rename</button>
+    <button id="delClass" class="hb hb-del">Delete</button>
+  </div>
+  <span id="saveStatus" class="savestat"></span>
 </header>
 <nav id="tabs">
-  <button data-tab="roster" class="active" style="--tc:#2f6fde">Roster &amp; Import</button>
-  <button data-tab="layout" style="--tc:#2f6fde">Room Layout</button>
-  <button data-tab="apart" style="--tc:#2f6fde">Keep Apart</button>
-  <button data-tab="chart" style="--tc:#e8590c">Seating Chart</button>
-  <button data-tab="history" style="--tc:#2f6fde">Seat History</button>
-  <button data-tab="data" style="--tc:#2f6fde">Backup</button>
+  <button data-tab="roster" class="active">Roster &amp; Import</button>
+  <button data-tab="layout">Room Layout</button>
+  <button data-tab="apart">Keep Apart</button>
+  <button data-tab="chart">Seating Chart</button>
+  <button data-tab="history">Seat History</button>
+  <button data-tab="data">Backup</button>
 </nav>
 <main>
   <div class="warnbox" id="storageWarn">This browser is blocking local storage, so your data won't be kept after you close the page. Use <b>Backup → Export</b> to save it.</div>
@@ -397,7 +462,7 @@ html[data-theme="dark"] .site-nav{--sn-bg:#18202A;--sn-ink:#E5EAF0;--sn-muted:#9
     </div>
     <div class="split settings" id="layoutMain">
       <div>
-        <p class="muted" style="margin-top:0">Click any seat to turn it off (for example, a missing desk or a broken station), and click again to turn it back on. Click a table's or station's name to turn the whole thing on or off. Click the board, teacher desk or demo table to rename it. <b>Drag a wall station</b> to move it to another spot or wall.</p>
+        <p class="muted" style="margin-top:0">Click any seat to turn it off (for example, a missing desk or a broken station), and click again to turn it back on. Use <b>Turn off</b> on a table or station to turn the whole thing off. <b>Click a station's name</b> to rename it, and click the board, teacher desk or demo table to rename those. <b>Drag a wall station</b> to move it to another spot or wall.</p>
         <div class="row muted" id="layoutSummary"></div>
         <div id="layoutRoom" class="room"></div>
       </div>
@@ -903,9 +968,17 @@ function renderRoom(el,mode,opts={}){
     });
     stack.appendChild(chairs);
   }
-  const group=(cls,title,ids,toggle)=>{const box=document.createElement('div');box.className=cls;
-    const h=document.createElement('h4');h.textContent=title;if(mode==='layout'){h.className='toggle';h.title='Turn this whole group on/off';h.onclick=()=>toggleGroup(ids)}
-    box.appendChild(h);const sp=document.createElement('div');sp.className='spots';ids.forEach(id=>sp.appendChild(makeSeat(id,mode,opts,ctx)));box.appendChild(sp);return box};
+  // stn: the station number when this group is a wall station (its name can be renamed by clicking it)
+  const group=(cls,title,ids,stn)=>{const box=document.createElement('div');box.className=cls;
+    const h=document.createElement('h4');h.textContent=title;
+    if(mode==='layout'){const hd=document.createElement('div');hd.className='ghead';hd.appendChild(h);
+      const allOff=ids.every(id=>L.disabled.includes(id));
+      const tg=document.createElement('button');tg.type='button';tg.className='gtoggle';tg.textContent=allOff?'Turn on':'Turn off';
+      tg.title=allOff?'Turn every seat here back on':'Turn off every seat here';tg.onclick=e=>{e.stopPropagation();toggleGroup(ids)};
+      if(stn!=null){h.className='rename';h.title='Click to rename';h.tabIndex=0;h.setAttribute('role','button');h.setAttribute('aria-label',`Rename ${title}`);
+        h.onclick=e=>{e.stopPropagation();renameStationInline(h,box,stn)};h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();renameStationInline(h,box,stn)}}}
+      hd.appendChild(tg);box.appendChild(hd)}
+    else box.appendChild(h);const sp=document.createElement('div');sp.className='spots';ids.forEach(id=>sp.appendChild(makeSeat(id,mode,opts,ctx)));box.appendChild(sp);return box};
   if(F.tables){const T=L.tables,g=document.createElement('div');g.className='tables';g.style.gridTemplateColumns=`repeat(${Math.min(T.perRow,T.count)},auto)`;
     for(let t=0;t<T.count;t++)g.appendChild(group('tbl'+(T.shape==='round'?' round':''),tableName(L,t),[...Array(T.seats).keys()].map(k=>`T${t}-${k}`)));
     stack.appendChild(g)}
@@ -919,7 +992,7 @@ function renderRoom(el,mode,opts={}){
   center.appendChild(stack);wrap.appendChild(center);
   if(F.walls){
     const PL=labPlace(L),edit=mode==='layout';
-    const station=n=>{const box=group('station',stationName(L,n),[...Array(B.spots).keys()].map(k=>`L${n}-${k}`));box.dataset.st=n;
+    const station=n=>{const box=group('station',stationName(L,n),[...Array(B.spots).keys()].map(k=>`L${n}-${k}`),n);box.dataset.st=n;
       if(edit){box.classList.add('movable');box.draggable=true;box.title='Drag to move this station';
         box.ondragstart=e=>{dragStation=n;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','station:'+n);setTimeout(()=>box.classList.add('dragging'),0)};
         box.ondragend=()=>{dragStation=null;box.classList.remove('dragging');clearDropMarks()}}
@@ -938,6 +1011,17 @@ function renderRoom(el,mode,opts={}){
 function fitRoom(el){const w=el.querySelector('.roomwrap');if(!w||!el.offsetParent)return;w.style.zoom='';
   const avail=el.clientWidth-24,need=w.offsetWidth;if(need>avail&&avail>250)w.style.zoom=(avail/need).toFixed(3)}
 let fitT;window.addEventListener('resize',()=>{clearTimeout(fitT);fitT=setTimeout(()=>document.querySelectorAll('.tab.active .room').forEach(fitRoom),120)});
+// ---- renaming a wall station by clicking its name (Room Layout) ----
+function renameStationInline(h,box,n){const L=C().layout,B=labCfg(L);
+  const inp=document.createElement('input');inp.type='text';inp.className='gname-input';inp.value=stationName(L,n);inp.setAttribute('aria-label','Station name');
+  box.draggable=false;h.replaceWith(inp);inp.focus();inp.select();
+  let done=false;
+  const finish=keep=>{if(done)return;done=true;
+    if(keep){const v=inp.value.trim();if(v!==stationName(L,n)||!v){B.names[n]=v;save();setStatus(v?'Station renamed':'Station name reset')}}
+    renderLayout()};
+  inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')finish(true);if(e.key==='Escape')finish(false)};
+  inp.onblur=()=>finish(true);
+  inp.onclick=inp.onmousedown=e=>e.stopPropagation()}
 // ---- dragging wall stations (Room Layout) ----
 let dragStation=null;
 function clearDropMarks(){document.querySelectorAll('.dropwall,.ins-before').forEach(e=>e.classList.remove('dropwall','ins-before'))}
