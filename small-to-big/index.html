@@ -24,7 +24,9 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:20px}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+body>header{order:1}body>main{order:2}.mapband{order:3;background:var(--card)}.routine{order:4}.supplies{order:5}body>footer{order:6}
+header.band{padding-bottom:8px}main.band{padding-top:8px}
 h1,h2,h3{font-family:Fredoka,"Trebuchet MS",sans-serif;font-weight:600;line-height:1.08;letter-spacing:-.01em;margin:0}
 h1{font-size:clamp(34px,5vw,52px);text-wrap:balance}
 h2{font-size:clamp(26px,3.2vw,34px);margin-bottom:14px}
@@ -43,7 +45,7 @@ a{color:var(--chem)}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 svg text{font-family:"Atkinson Hyperlegible",sans-serif;font-size:14px;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
 .cap{font-size:15px;color:var(--mute);margin-top:10px}
-.routine{background:var(--card)}
+.routine{background:var(--bg)}
 .steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-bottom:26px}
 .step{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px}
 .step b{font:600 20px Fredoka,sans-serif;display:block}
@@ -58,11 +60,19 @@ th{font-family:Fredoka,sans-serif;font-weight:500;font-size:17px}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .prog{font-size:15px;color:var(--mute)}
-.unit{padding:28px 0;border-top:1px solid var(--line)}
-.head{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:8px}
+.unit{border:1px solid var(--line);border-radius:14px;margin-bottom:10px;background:var(--bg)}
+.unit[open]{box-shadow:0 0 0 2px var(--line)}
+.head{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:14px 18px;cursor:pointer;list-style:none;min-height:44px}
+.head::-webkit-details-marker{display:none}
+.head:focus-visible{outline:3px solid var(--sun);outline-offset:2px;border-radius:14px}
+.ht p{margin:2px 0 0;font-size:16px;color:var(--mute)}
+.hr{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:flex-end}
+.chev{width:12px;height:12px;border-right:3px solid var(--mute);border-bottom:3px solid var(--mute);transform:rotate(45deg);margin:0 4px 4px 6px;flex:none}
+.unit[open] .chev{transform:rotate(-135deg);margin-bottom:-4px}
+.body{padding:4px 18px 22px 74px}
 .num{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:600 18px Fredoka,sans-serif;flex:none}
 .chem .num{background:var(--chem);color:var(--bg)}.bio .num{background:var(--bio);color:var(--bg)}.cap2 .num{background:var(--sun);color:#1b1500}
-.ucount{font-size:15px;color:var(--mute);margin-left:auto;white-space:nowrap}
+.ucount{font-size:15px;color:var(--mute);white-space:nowrap}
 .now{display:none;background:var(--sun);color:#1b1500;font:600 14px Fredoka,sans-serif;padding:3px 10px;border-radius:999px}
 .unit.next .now{display:inline-block}
 .unit.isdone h3{text-decoration:line-through;text-decoration-thickness:2px;opacity:.7}
@@ -100,7 +110,7 @@ h4{font:600 16px Fredoka,sans-serif;margin:0 0 6px}
 .res span{font-size:15px;color:var(--mute)}
 footer{font-size:14px;color:var(--mute)}
 @media(max-width:900px){.top{grid-template-columns:1fr}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.res{grid-template-columns:1fr}.vids{grid-template-columns:1fr}}
-@media(max-width:600px){.grid{grid-template-columns:1fr}.steps{grid-template-columns:1fr}table{font-size:13px}th,td{padding:6px 6px}.stat b{font-size:28px}.ucount{margin-left:0}}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.steps{grid-template-columns:1fr}table{font-size:13px}th,td{padding:6px 6px}.stat b{font-size:28px}.head{grid-template-columns:40px minmax(0,1fr);padding:12px 14px}.hr{grid-column:2;justify-content:flex-start}.body{padding:4px 14px 18px}}
 @media(prefers-reduced-motion:no-preference){#path{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw 1.6s ease-out forwards}@keyframes draw{to{stroke-dashoffset:0}}}
 </style>
 <style>
@@ -131,10 +141,16 @@ footer{font-size:14px;color:var(--mute)}
 <div class="stat"><b id="sDone">0</b><span>topics checked off</span></div>
 </div>
 </div>
-<div class="fig" role="img" aria-label="Chart of the size of the thing studied in each unit, in order. Chemistry starts with everyday matter, dives down to atoms, builds up through molecules and forces between them to everyday stuff and reactions. Biology starts small with molecules of life and climbs to cells, plants, the human body, families and ecosystems. Finished units fill in."><svg id="ladder"></svg></div>
-<p class="cap">How big is the thing we're studying? Each dot is a unit, spaced by how many topics it has. Dots turn hollow when every topic is checked, and the yellow line marks the next topic. The size axis jumps by ×10 at each step.</p>
 </div>
 </header>
+
+<section class="band mapband">
+<div class="wrap">
+<h2>Progress map</h2>
+<div class="fig" role="img" aria-label="Chart of the size of the thing studied in each unit, in order. Chemistry starts with everyday matter, dives down to atoms, builds up through molecules and forces between them to everyday stuff and reactions. Biology starts small with molecules of life and climbs to cells, plants, the human body, families and ecosystems. Finished units fill in."><svg id="ladder"></svg></div>
+<p class="cap">How big is the thing we're studying? Each dot is a unit, spaced by how many topics it has. Dots turn hollow when every topic is checked, and the yellow line marks the next topic. The size axis jumps by ×10 at each step. Click a dot to open that unit.</p>
+</div>
+</section>
 
 <section class="band routine">
 <div class="wrap">
@@ -163,6 +179,8 @@ footer{font-size:14px;color:var(--mute)}
 <button class="chip" data-f="all" aria-pressed="true">All units</button>
 <button class="chip" data-f="chem" aria-pressed="false">Chemistry</button>
 <button class="chip" data-f="bio" aria-pressed="false">Biology</button>
+<button class="chip" id="openAll" type="button">Open all</button>
+<button class="chip" id="closeAll" type="button">Close all</button>
 </div>
 <span class="prog" id="prog" aria-live="polite"></span>
 </div>
@@ -423,15 +441,15 @@ let filt="all";
 
 const vid=v=>`<div class="vid"><div class="vbox"><iframe src="https://www.youtube.com/embed/${v.id}?rel=0" title="${v.t}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
 <p><b>${v.t}</b><a href="https://www.youtube.com/watch?v=${v.id}">Open on YouTube</a></p></div>`;
-const card=u=>`<article class="unit ${u.s}" id="unit-${u.k}">
-<div class="head"><span class="num" aria-hidden="true">${u.n}</span><h3>${u.t}</h3><span class="now">Up next</span><span class="ucount"></span></div>
-<p class="q">“${u.q}”</p><p class="big">${u.big}</p>
+const card=u=>`<details class="unit ${u.s}" id="unit-${u.k}">
+<summary class="head"><span class="num" aria-hidden="true">${u.n}</span><div class="ht"><h3>${u.t}</h3><p>${u.q}</p></div><div class="hr"><span class="now">Up next</span><span class="ucount"></span><span class="chev" aria-hidden="true"></span></div></summary>
+<div class="body"><p class="big">${u.big}</p>
 <h4>Topics</h4><ol class="path">${u.path.map((p,i)=>`<li data-t="${id(u,i)}"><input type="checkbox" id="t-${id(u,i)}" data-t="${id(u,i)}"><div><label for="t-${id(u,i)}">${i+1}. ${p[0]}</label><div class="dt">${p[1]}</div>${p[2]?`<div class="vids">${p[2].map(vid).join("")}</div>`:""}</div></li>`).join("")}</ol>
 <div class="grid">
 <div><h4>Math</h4><p>${u.math}</p><h4>Show what you know</h4><p>${u.task}</p></div>
 <div class="watch"><h4>Watch out for</h4><ul>${u.watch.map(a=>`<li>${a}</li>`).join("")}</ul></div>
 <div><h4>Supplies</h4><p class="sup">${u.sup}</p>${u.doc?`<p><a href="${u.doc}">${u.dl}</a></p>`:""}</div>
-</div></article>`;
+</div></div></details>`;
 
 const host=document.getElementById("units");
 const sync=()=>{
@@ -446,13 +464,20 @@ document.getElementById("sDone").textContent=d;
 document.getElementById("prog").textContent=U.filter(uDone).length+" of "+U.length+" units done · "+d+" of "+TOTAL+" topics";
 drawL();
 };
+const openUnit=k=>{const d=document.getElementById("unit-"+k);if(!d)return false;d.open=true;d.scrollIntoView({block:"start"});return true};
+const fromHash=()=>{const h=location.hash.slice(1);if(h.startsWith("unit-"))openUnit(h.slice(5))};
 const render=()=>{
+const wasOpen=[...host.querySelectorAll("details[open]")].map(d=>d.id);
 const sec=(k,title,sub)=>{const L=U.filter(u=>u.s===k);return L.length&&(filt==="all"||filt===k)?`<div class="part"><h2>${title}</h2><span>${sub}</span></div>${L.map(card).join("")}`:""};
 host.innerHTML=sec("chem","Chemistry","Zoom in to the atom, then build up")+sec("bio","Biology","Start small, grow bigger")+(filt==="all"?sec("cap2","Wrap-up","Put it all together"):"");
+wasOpen.forEach(i=>{const d=document.getElementById(i);if(d)d.open=true});
 sync();
 };
+document.getElementById("openAll").addEventListener("click",()=>host.querySelectorAll("details").forEach(d=>d.open=true));
+document.getElementById("closeAll").addEventListener("click",()=>host.querySelectorAll("details").forEach(d=>d.open=false));
+window.addEventListener("hashchange",fromHash);
 host.addEventListener("change",e=>{const t=e.target.dataset.t;if(!t)return;T[t]=e.target.checked;if(!T[t])delete T[t];save();sync()});
-document.querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{filt=b.dataset.f;document.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===b));render()}));
+document.querySelectorAll(".chip[data-f]").forEach(b=>b.addEventListener("click",()=>{filt=b.dataset.f;document.querySelectorAll(".chip[data-f]").forEach(x=>x.setAttribute("aria-pressed",x===b));render()}));
 document.getElementById("sUnits").textContent=U.length-1;
 document.getElementById("sTopics").textContent=TOTAL;
 
@@ -486,6 +511,8 @@ s.innerHTML=o;
 const pe=s.querySelector("#path");if(pe)pe.style.setProperty("--len",Math.ceil(pe.getTotalLength()));
 }
 render();
+fromHash();
+s.addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();const k=a.getAttribute("href").slice(6);if(filt!=="all"){filt="all";document.querySelectorAll(".chip[data-f]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f==="all"));render()}openUnit(k);try{history.replaceState(null,"","#unit-"+k)}catch(err){}});
 const ro=new ResizeObserver(drawL);ro.observe(s);
 }
 </script>
