@@ -1220,7 +1220,7 @@ async function readFile(file){
     if(ext==='rtf'||head.startsWith('{\\rtf')){
       handleRows(rtfToRows(new TextDecoder('latin1').decode(new Uint8Array(buf))),file.name);
     } else {
-      if(!window.XLSX){try{await loadScript('/seater/xlsx-reader.js')}catch(e){throw new Error('Could not find xlsx-reader.js. Keep it in the same folder as this page.')}}
+      if(!window.XLSX){try{await loadScript('xlsx-reader.js').catch(()=>loadScript('/seater/xlsx-reader.js'))}catch(e){throw new Error('Could not find xlsx-reader.js. Keep it in the same folder as this page.')}}
       workbook=XLSX.read(new Uint8Array(buf),{type:'array'});
       const names=workbook.SheetNames.filter(n=>{const ws=workbook.Sheets[n];return ws&&ws['!ref']});
       if(!names.length)throw new Error('That spreadsheet looks empty.');
