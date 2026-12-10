@@ -254,13 +254,23 @@ main{border:1px solid var(--line);border-top:1px solid var(--line);border-radius
 .type-tile{border-width:1.5px;border-radius:14px}
 .type-tile:hover,.type-tile:focus-visible{border-color:var(--ink);background:#fafaf9}
 .heat1{background:#e9eef5}.heat2{background:#c8d4e6}.heat3{background:#98aecf}.heat4{background:#3d5a80;color:#fff}
-/* group header in Room Layout: the name (click to rename stations) and an on/off switch */
+/* group header in Room Settings: the name (click to rename stations) and an on/off switch */
 .ghead{display:flex;align-items:center;justify-content:center;gap:4px;margin:0 0 4px}
 .ghead h4{margin:0}
 .station .ghead h4.rename{cursor:text;border-bottom:1px dashed currentColor;padding:0 2px}
 .station .ghead h4.rename:hover{background:#fff;border-radius:4px}
 .gtoggle{font-size:10.5px;padding:0 6px;line-height:16px;border-radius:999px;color:var(--muted);background:#fff}
 .gname-input{font-size:11.5px!important;padding:1px 4px!important;width:96px;text-align:center}
+/* copy room settings */
+.tb-copy{margin-left:auto;font-weight:700;background:var(--ink);border-color:var(--ink);color:#fff;padding:8px 14px}
+.tb-copy:hover{background:var(--accent);border-color:var(--accent)}
+.dlg{border:none;border-radius:16px;padding:22px;width:min(440px,calc(100% - 32px));color:var(--ink);box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.dlg::backdrop{background:rgba(20,22,26,.45)}
+.dlg h3{margin:0 0 6px;font-size:18px}
+.copylist{display:grid;gap:2px;max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px}
+.copylist label,.copyall{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:8px;cursor:pointer}
+.copylist label:hover{background:#f4f4f2}
+.copyall{font-weight:600;padding-left:9px;margin-bottom:4px}
 @media print{header{background:none}}
 </style>
 <style>
@@ -298,7 +308,7 @@ html[data-theme="dark"] .site-nav{--sn-bg:#18202A;--sn-ink:#E5EAF0;--sn-muted:#9
 </header>
 <nav id="tabs">
   <button data-tab="roster" class="active">Roster &amp; Import</button>
-  <button data-tab="layout">Room Layout</button>
+  <button data-tab="layout">Room Settings</button>
   <button data-tab="apart">Keep Apart</button>
   <button data-tab="chart">Seating Chart</button>
   <button data-tab="history">Seat History</button>
@@ -391,7 +401,7 @@ html[data-theme="dark"] .site-nav{--sn-bg:#18202A;--sn-ink:#E5EAF0;--sn-muted:#9
               <label>In the file, the front of the room is at the
                 <select id="imgFront"><option value="top">top</option><option value="bottom">bottom</option></select></label>
             </div>
-            <div class="row" id="matchLayoutRow" style="display:none"><label><input type="checkbox" id="matchLayout" checked> Set the rows of seats in Room Layout to match this file (rows and seats per row)</label></div>
+            <div class="row" id="matchLayoutRow" style="display:none"><label><input type="checkbox" id="matchLayout" checked> Set the rows of seats in Room Settings to match this file (rows and seats per row)</label></div>
             <button id="addPastBtn">Add to roster + record as past chart</button>
           </div>
         </div>
@@ -459,7 +469,18 @@ html[data-theme="dark"] .site-nav{--sn-bg:#18202A;--sn-ink:#E5EAF0;--sn-muted:#9
     <div id="typeBar" class="typebar">
       <b class="tb-label">Type of room</b>
       <div id="typeBarBtns" class="tb-btns"></div>
+      <button id="copyRoomBtn" class="tb-copy" title="Copy this room to other classes">⧉ Copy room settings…</button>
     </div>
+    <dialog id="copyDlg" class="dlg" aria-labelledby="copyTitle">
+      <form method="dialog">
+        <h3 id="copyTitle">Copy room settings</h3>
+        <p style="margin:0 0 10px">Copy the room from <b id="copyFrom"></b> to:</p>
+        <label class="copyall"><input type="checkbox" id="copyAll"> Select all</label>
+        <div id="copyList" class="copylist"></div>
+        <p class="muted" style="font-size:12.5px;margin:10px 0 14px">This replaces the room in the classes you pick: the type of room, seats, stations, desk sizes and names. Their rosters, keep-apart groups and saved charts don't change.</p>
+        <div class="row" style="justify-content:flex-end;margin:0"><button value="cancel">Cancel</button><button id="copyGo" class="primary" value="ok">Copy</button></div>
+      </form>
+    </dialog>
     <div class="split settings" id="layoutMain">
       <div>
         <p class="muted" style="margin-top:0">Click any seat to turn it off (for example, a missing desk or a broken station), and click again to turn it back on. Use <b>Turn off</b> on a table or station to turn the whole thing off. <b>Click a station's name</b> to rename it, and click the board, teacher desk or demo table to rename those. <b>Drag a wall station</b> to move it to another spot or wall.</p>
@@ -838,7 +859,7 @@ function generate(){
   const toPlace=c.students.filter(s=>!lockedStu.has(s.id)).map(s=>s.id);
   const freeIdx=seatIds.map((id,i)=>i).filter(i=>!lockedSeats.has(seatIds[i]));
   if(toPlace.length>freeIdx.length){
-    alert(`There are ${toPlace.length} students to place but only ${freeIdx.length} open seats. Add seats in Room Layout. Students who don't fit will stay in the "without a seat" list.`);
+    alert(`There are ${toPlace.length} students to place but only ${freeIdx.length} open seats. Add seats in Room Settings. Students who don't fit will stay in the "without a seat" list.`);
   }
   // neighbor pairs (wide = for keep-apart, side = for recent neighbors)
   const RI=rowInfo(L);const geo=seatIds.map(id=>seatGeo(id,RI));
@@ -938,7 +959,7 @@ function makeSeat(id,mode,opts,ctx){
 }
 function renderRoom(el,mode,opts={}){
   const c=C(),L=c.layout,B=labCfg(L),F=L.feat;
-  if(!L.type){el.innerHTML=`<div class="note" style="margin:30px auto;max-width:480px;text-align:center">This class doesn't have a room set up yet.<br>Go to <b>Room Layout</b> and choose a classroom type.<div style="margin-top:8px"><button class="small primary" onclick="showTab('layout')">Set up the room</button></div></div>`;return}
+  if(!L.type){el.innerHTML=`<div class="note" style="margin:30px auto;max-width:480px;text-align:center">This class doesn't have a room set up yet.<br>Go to <b>Room Settings</b> and choose a classroom type.<div style="margin-top:8px"><button class="small primary" onclick="showTab('layout')">Set up the room</button></div></div>`;return}
   const ctx={st:(mode==='chart'||mode==='heat')?stats(c,mode==='chart'?editingChart(c)?.id:null):null,conflicts:mode==='chart'?findConflicts(c).seats:new Set(),nums:L.showNums?seatNumbers(L):null,RI:rowInfo(L)};
   el.innerHTML='';
   const wrap=document.createElement('div');wrap.className='roomwrap'+((mode==='chart'||mode==='view')&&L.flip?' flipped':'');
@@ -1011,7 +1032,7 @@ function renderRoom(el,mode,opts={}){
 function fitRoom(el){const w=el.querySelector('.roomwrap');if(!w||!el.offsetParent)return;w.style.zoom='';
   const avail=el.clientWidth-24,need=w.offsetWidth;if(need>avail&&avail>250)w.style.zoom=(avail/need).toFixed(3)}
 let fitT;window.addEventListener('resize',()=>{clearTimeout(fitT);fitT=setTimeout(()=>document.querySelectorAll('.tab.active .room').forEach(fitRoom),120)});
-// ---- renaming a wall station by clicking its name (Room Layout) ----
+// ---- renaming a wall station by clicking its name (Room Settings) ----
 function renameStationInline(h,box,n){const L=C().layout,B=labCfg(L);
   const inp=document.createElement('input');inp.type='text';inp.className='gname-input';inp.value=stationName(L,n);inp.setAttribute('aria-label','Station name');
   box.draggable=false;h.replaceWith(inp);inp.focus();inp.select();
@@ -1022,7 +1043,7 @@ function renameStationInline(h,box,n){const L=C().layout,B=labCfg(L);
   inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')finish(true);if(e.key==='Escape')finish(false)};
   inp.onblur=()=>finish(true);
   inp.onclick=inp.onmousedown=e=>e.stopPropagation()}
-// ---- dragging wall stations (Room Layout) ----
+// ---- dragging wall stations (Room Settings) ----
 let dragStation=null;
 function clearDropMarks(){document.querySelectorAll('.dropwall,.ins-before').forEach(e=>e.classList.remove('dropwall','ins-before'))}
 function dropIndex(w,name,e){const vert=name!=='back',p=vert?e.clientY:e.clientX;
@@ -1243,7 +1264,7 @@ $('addPastBtn').onclick=()=>{
   }
   c.charts.push({id:uid(),date,label:'Imported from file',seats,created:Date.now()});
   save();renderRoster();
-  alert(`Recorded a past chart for ${date} with ${count} students.`+(skipped?` ${skipped} name(s) didn't fit in the Room Layout.`:'')+`\n\nCheck the Seat History tab to make sure the seats match the file.`);
+  alert(`Recorded a past chart for ${date} with ${count} students.`+(skipped?` ${skipped} name(s) didn't fit in the Room Settings.`:'')+`\n\nCheck the Seat History tab to make sure the seats match the file.`);
 };
 
 // ---- readers ----
@@ -1451,6 +1472,24 @@ function renderTypeBar(){const L=C().layout;
     (TYPES.some(t=>t.k===L.type)?'':`<button class="tb-btn current" disabled aria-pressed="true">Custom room</button>`);
   $('typeBarBtns').querySelectorAll('.tb-btn[data-k]').forEach(b=>b.onclick=()=>{if(b.dataset.k!==L.type)applyType(b.dataset.k)})}
 $('pickerCancel').onclick=()=>{pickerOpen=false;renderLayout()};
+// ---- copy this class's room to other classes ----
+const copyBoxes=()=>[...$('copyList').querySelectorAll('input')];
+function syncCopyDlg(){const b=copyBoxes(),n=b.filter(x=>x.checked).length;$('copyGo').disabled=!n;
+  $('copyGo').textContent=n?`Copy to ${n} class${n===1?'':'es'}`:'Copy';$('copyAll').checked=n===b.length}
+$('copyRoomBtn').onclick=()=>{const others=db.classes.filter(c=>c.id!==db.activeId);
+  if(!others.length)return alert('This is your only class. Add another class first with "+ New class" at the top.');
+  $('copyFrom').textContent=C().name;
+  $('copyList').innerHTML=others.map(c=>`<label><input type="checkbox" value="${c.id}"> ${esc(c.name)}${c.layout.type?'':' <span class="muted">(no room yet)</span>'}</label>`).join('');
+  copyBoxes().forEach(b=>b.onchange=syncCopyDlg);syncCopyDlg();$('copyDlg').showModal()};
+$('copyAll').onchange=e=>{copyBoxes().forEach(b=>b.checked=e.target.checked);syncCopyDlg()};
+$('copyGo').onclick=e=>{e.preventDefault();const ids=copyBoxes().filter(b=>b.checked).map(b=>b.value);if(!ids.length)return;
+  const src=C().layout;
+  ids.forEach(id=>{const c=db.classes.find(x=>x.id===id);if(!c)return;c.layout=JSON.parse(JSON.stringify(src));
+    const valid=new Set(activeSeats(c.layout).map(s=>s.id)); // seats that don't exist in the new room are cleared from the current arrangement
+    for(const k in c.current)if(!valid.has(k))delete c.current[k];for(const k in c.locks)if(!valid.has(k))delete c.locks[k]});
+  save();$('copyDlg').close();
+  const names=ids.map(id=>db.classes.find(x=>x.id===id).name);setStatus(`Room copied to ${names.length} class${names.length===1?'':'es'}`);
+  alert(`Copied the room from ${C().name} to: ${names.join(', ')}.`)};
 function renderDeskSizes(){const L=C().layout,F=L.feat,SZ=L.front.size||(L.front.size=defaultDeskSizes());
   $('deskSizeLeft').style.display=F.desk1?'':'none';$('deskSizeRight').style.display=F.desk2?'':'none';
   $('noDesksNote').style.display=(F.desk1||F.desk2)?'none':'';$('resetDeskSizes').style.display=(F.desk1||F.desk2)?'':'none';
@@ -1582,14 +1621,14 @@ function renderLabHistory(c,st){
     if(per[P.st])per[P.st][sid]=(per[P.st][sid]||0)+1}));
   $('labHistBody').innerHTML=n?order.map(i=>{const m=per[i],list=Object.entries(m).sort((a,b)=>b[1]-a[1]||nameOf(a[0]).localeCompare(nameOf(b[0])));
     return `<tr><td><b>${esc(stationName(L,i))}</b></td><td>${list.map(([sid,k])=>`<span class="pill">${esc(nameOf(sid))}${k>1?' ×'+k:''}</span>`).join('')||'<span class="muted">No one yet</span>'}</td></tr>`}).join('')
-    :'<tr><td colspan="2" class="muted">This room has no stations along the walls (see Room Layout).</td></tr>';
+    :'<tr><td colspan="2" class="muted">This room has no stations along the walls (see Room Settings).</td></tr>';
   const never=c.students.filter(s=>!been.has(s.id));
   $('neverLabCount').textContent=`(${never.length})`;
   $('neverLab').innerHTML=never.map(s=>`<span class="pill">${esc(fmtName(s))}</span>`).join('')||'<span class="muted">Everyone has been at a station.</span>';
 }
 
 /* ============ Chart buttons ============ */
-$('genBtn').onclick=()=>{if(!C().layout.type){alert('Set up the room first: choose a classroom type in Room Layout.');return showTab('layout')}
+$('genBtn').onclick=()=>{if(!C().layout.type){alert('Set up the room first: choose a classroom type in Room Settings.');return showTab('layout')}
   if(!C().students.length)return alert('Add students first (Roster & Import tab).');generate()};
 function saveNew(){const c=C();if(!Object.keys(c.current).length)return alert('Nothing to save yet. Generate or arrange a chart first.');
   const name=$('saveName').value.trim()||$('saveName').placeholder,date=$('saveDate').value||new Date().toISOString().slice(0,10);
