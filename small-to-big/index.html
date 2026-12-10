@@ -114,7 +114,7 @@ footer{font-size:14px;color:var(--mute)}
 @media(prefers-reduced-motion:no-preference){#path{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw 1.6s ease-out forwards}@keyframes draw{to{stroke-dashoffset:0}}}
 </style>
 <style>
-html{padding-top:44px!important}
+html{padding-top:44px!important;--hub-offset:44px}
 .site-nav{--sn-bg:#FFFFFF;--sn-ink:#17202A;--sn-muted:#566271;--sn-line:#D5DBE2;--sn-accent:#2550C0;
   position:absolute;top:0;left:0;right:0;z-index:2147482000;height:44px;box-sizing:border-box;margin:0;padding:0;background:var(--sn-bg);border-bottom:1px solid var(--sn-line);
   font-family:"JetBrains Mono",Consolas,monospace;font-size:.8rem;font-weight:400;letter-spacing:.04em;line-height:1;text-align:left}
@@ -133,7 +133,7 @@ html[data-theme="dark"] .site-nav{--sn-bg:#18202A;--sn-ink:#E5EAF0;--sn-muted:#9
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cpath d=%27M12 3h8M13 3v9L6 26a2 2 0 0 0 2 3h16a2 2 0 0 0 2-3l-7-14V3%27 fill=%27none%27 stroke=%27%232550C0%27 stroke-width=%272.5%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27M9 21h14l3 5a2 2 0 0 1-2 3H8a2 2 0 0 1-2-3z%27 fill=%27%232550C0%27/%3E%3C/svg%3E">
 </head>
 <body>
-<nav class="site-nav" aria-label="Site"><div class="site-in"><a class="site-brand" href="/">The Hub</a><span class="site-links"><a href="/ap-biology">AP Biology</a><a href="/chemistry">Chemistry</a><a href="/small-to-big" aria-current="page">Small to Big</a><a href="/systematic-theology">Theology</a></span></div></nav>
+<nav class="site-nav" aria-label="Site"><div class="site-in"><a class="site-brand" href="/">The Hub</a><span class="site-links"><a href="/ap-biology">AP Biology</a><a href="/chemistry">Chemistry</a><a href="/small-to-big" aria-current="page">Small to Big</a><a href="/seater">Seater</a><a href="/systematic-theology">Theology</a></span></div></nav>
 
 <header class="band">
 <div class="wrap">
@@ -228,7 +228,7 @@ html[data-theme="dark"] .site-nav{--sn-bg:#18202A;--sn-ink:#E5EAF0;--sn-muted:#9
 <div class="res">
 <div><b><a href="https://phet.colorado.edu/en/simulations/build-an-atom">PhET: Build an Atom</a></b><span>Protons, neutrons, electrons, charge and mass. Atoms.</span></div>
 <div><b><a href="https://phet.colorado.edu/en/simulations/isotopes-and-atomic-mass">PhET: Isotopes and Atomic Mass</a></b><span>Mix isotopes and watch the average atomic mass change. Atoms.</span></div>
-<div><b><a href="https://ptable.com/">Ptable</a></b><span>Periodic table with configurations, radii, ionization energy and electronegativity. Atoms.</span></div>
+<div><b><a href="/chemistry/simulations/periodic-table-poster">Periodic Table Poster</a></b><span>The whole periodic table on one screen. Tap an element to expand it. Atoms.</span></div><div><b><a href="/chemistry/simulations/periodic-table-explorer">Periodic Table Explorer</a></b><span>Magnify an element, then answer questions about its atoms and where it belongs on the table. Atoms.</span></div><div><b><a href="https://ptable.com/">Ptable</a></b><span>Periodic table with configurations, radii, ionization energy and electronegativity. Atoms.</span></div>
 <div><b><a href="https://phet.colorado.edu/en/simulations/molecule-polarity">PhET: Molecule Polarity</a></b><span>See how electronegativity and shape make a molecule polar. Intermolecular forces.</span></div>
 <div><b><a href="https://phet.colorado.edu/en/simulations/balancing-chemical-equations">PhET: Balancing Chemical Equations</a></b><span>Balance equations with pictures of the atoms. Chemical reactions.</span></div>
 <div><b><a href="https://phet.colorado.edu/en/simulations/reactants-products-and-leftovers">PhET: Reactants, Products and Leftovers</a></b><span>Sandwiches and molecules for limiting and excess reactants. Chemical reactions.</span></div>
@@ -258,7 +258,7 @@ q:"What is everything made of, and how do we know what's inside something too sm
 big:"All matter is made of atoms. An atom has a tiny nucleus of protons and neutrons, with electrons around it in energy levels. The number of protons decides the element, and the electrons, especially the outer ones, decide how the atom behaves.",
 path:[
 ["Atomic theory","From Dalton's solid balls to Thomson, Rutherford, Bohr and the electron cloud: each model fixed what the last one got wrong. Watch the three videos and draw a timeline of the models.",[{id:"xazQRcSCRaY",t:"Atomic Theory"},{id:"FMlZq9NG_lo",t:"Electron Cloud Model"},{id:"8ROHpZ0A70I",t:"Uncertain Location of Electrons"}]],
-["Reading the periodic table","Atomic number, symbol, atomic mass. Protons = atomic number, electrons = protons, neutrons = mass number − protons. Element hunt around the house. <a href='https://claude.ai/artifact/CRbVQhKRRrpPk19SSc4V9M'>Worksheet: protons, neutrons, electrons</a>"],
+["Reading the periodic table","Atomic number, symbol, atomic mass. Protons = atomic number, electrons = protons, neutrons = mass number − protons. Element hunt around the house. <a href='https://claude.ai/artifact/CRbVQhKRRrpPk19SSc4V9M'>Worksheet: protons, neutrons, electrons</a> Explore the table: <a href='/chemistry/simulations/periodic-table-poster'>Periodic Table Poster</a> (the whole table on one screen) and <a href='/chemistry/simulations/periodic-table-explorer'>Periodic Table Explorer</a> (answer questions about an element)."],
 ["Isotopes","Same element, different numbers of neutrons: carbon-12 and carbon-14. Build isotopes in PhET Build an Atom. Why the atomic mass on the table is a decimal."],
 ["Atomic mass and mass spectrometry","Weighted averages: chlorine is about 75% Cl-35 and 25% Cl-37, so 0.75 × 35 + 0.25 × 37 = 35.5. Read mass spectrometry graphs (peak position = mass, peak height = how common) and calculate the atomic mass. <a href='https://claude.ai/artifact/9gHbxyXMvk6LUfLuD7b9ca'>Worksheet: atomic mass from mass spectrometry</a>"],
 ["Bohr models","Draw electrons in shells (2, then 8, then 8) for elements 1–20. Build models with paper plates and pom-poms."],

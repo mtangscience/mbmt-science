@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Periodic Table Poster</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600;700&display=swap">
+<style>
+/* Layout: the whole screen is the periodic table (a "poster"). The title and controls sit in the empty space above
+   the transition metals. Tap an element and it expands into a large card. Nothing needs scrolling on a tablet.
+   Cell text is sized from the cell itself (container query units), so it grows and shrinks with the screen. */
+:root{
+  --bg:#F2F4F6; --surface:#FFFFFF; --ink:#17202A; --muted:#4F5B68; --line:#C9D1DA;
+  --accent:#2550C0; --accent-ink:#FFFFFF; --accent-soft:#E8EEFC;
+  --cell:#FFFFFF; --cellborder:#8B97A5;
+  --metal:#F4E2C4; --nonmetal:#D3E4F7; --metalloid:#D6EDD2; --pattern:rgba(23,32,42,.22);
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --f-body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",Consolas,"Courier New",monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10151B; --surface:#18202A; --ink:#E5EAF0; --muted:#A3AFBC; --line:#2B3644;
+  --accent:#8AA8FF; --accent-ink:#0D1A33; --accent-soft:#1E2A47;
+  --cell:#18202A; --cellborder:#5B6878;
+  --metal:#4A3A22; --nonmetal:#1F3550; --metalloid:#24402A; --pattern:rgba(229,234,240,.25);
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10151B; --surface:#18202A; --ink:#E5EAF0; --muted:#A3AFBC; --line:#2B3644;
+  --accent:#8AA8FF; --accent-ink:#0D1A33; --accent-soft:#1E2A47;
+  --cell:#18202A; --cellborder:#5B6878;
+  --metal:#4A3A22; --nonmetal:#1F3550; --metalloid:#24402A; --pattern:rgba(229,234,240,.25);
+  color-scheme:dark}
+/* High contrast: black, white and yellow only. Listed last so it wins over light and dark. */
+:root[data-contrast="high"]{
+  --bg:#000; --surface:#000; --ink:#FFF; --muted:#FFF; --line:#FFF;
+  --accent:#FFD400; --accent-ink:#000; --accent-soft:#000;
+  --cell:#000; --cellborder:#FFF;
+  --metal:#000; --nonmetal:#000; --metalloid:#000; --pattern:rgba(255,255,255,.55);
+  color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.4;overflow-x:hidden}
+sub,sup{font-size:.72em;line-height:0}
+:focus-visible{outline:4px solid var(--accent);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* The poster: 1 label column + 18 group columns; 1 label row + 7 periods + a small gap + 2 f-block rows.
+   --hub-offset is the height of the website's top bar when this page is shown inside the site (0 on its own). */
+.poster{display:grid;gap:3px;
+  grid-template-columns:clamp(.9rem,2.2vmin,1.5rem) repeat(18,minmax(0,1fr));
+  grid-template-rows:clamp(.9rem,2.2vmin,1.3rem) repeat(7,minmax(0,1fr)) clamp(.25rem,1vmin,.6rem) repeat(2,minmax(0,1fr));
+  height:calc(100vh - var(--hub-offset,0px));height:calc(100dvh - var(--hub-offset,0px));
+  padding:6px max(10px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px))}
+.gnum,.pnum,.frow-label{font-family:var(--f-mono);font-size:clamp(.55rem,1.5vmin,.8rem);color:var(--muted);display:flex;justify-content:center;align-items:center;min-width:0;line-height:1}
+.gnum{align-items:flex-end;padding-bottom:1px}
+.frow-label{justify-content:flex-end;padding-right:6px;text-align:right}
+
+/* Title block, in the empty space of periods 1–3 */
+.intro{grid-row:2/5;grid-column:4/14;container-type:size;min-width:0;min-height:0;overflow:hidden}
+.intro .inner{display:flex;flex-direction:column;justify-content:center;gap:2.2cqmin;height:100%;padding-left:2cqmin}
+.eyebrow{font-family:var(--f-mono);font-size:clamp(.6rem,4.4cqmin,.9rem);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(1.3rem,12cqmin,3rem);line-height:1.02;margin:0;letter-spacing:-.01em}
+.hint{margin:0;color:var(--muted);font-size:clamp(.75rem,6cqmin,1.15rem)}
+.tools{display:flex;flex-wrap:wrap;gap:2cqmin 2.4cqmin}
+.btn{font:inherit;font-weight:700;font-size:clamp(.72rem,5.6cqmin,1.05rem);border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;min-height:max(2.4rem,9cqmin);padding:0 .9em;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:1cqmin 3cqmin;font-size:clamp(.7rem,5cqmin,1rem)}
+.legend span{display:inline-flex;align-items:center;gap:.4em}
+.sw{display:inline-block;width:1.15em;height:1.15em;border:2px solid var(--cellborder);border-radius:3px}
+.sw.t-metal,.t-metal.typedfill{background:var(--metal)}
+
+/* Element cells. Each button holds a size container so its text can scale with the cell. */
+.cell{all:unset;box-sizing:border-box;position:relative;display:block;min-width:0;min-height:0;border:1.5px solid var(--cellborder);border-radius:6px;background:var(--cell);color:var(--ink);cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.cell:hover{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.cell:focus-visible{outline:4px solid var(--accent);outline-offset:1px;z-index:2}
+.cell[aria-pressed="true"]{border-width:3px;border-color:var(--accent)}
+.cell .in{container-type:size;position:absolute;inset:0}
+.cell .z{position:absolute;left:7cqw;top:5cqh;font-family:var(--f-mono);font-weight:700;font-size:min(22cqw,13cqh);line-height:1}
+.cell .sym{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--f-display);font-weight:800;font-size:min(46cqw,33cqh);line-height:1}
+.cell .am{position:absolute;left:0;right:0;bottom:5cqh;text-align:center;font-family:var(--f-mono);font-weight:600;font-size:min(23cqw,13cqh);line-height:1;white-space:nowrap}
+/* Color by type: color plus a pattern, so type never depends on color alone */
+.typed .cell.t-metal{background:var(--metal)}
+.typed .cell.t-nonmetal{background-color:var(--nonmetal);background-image:radial-gradient(var(--pattern) 1.3px,transparent 1.6px);background-size:7px 7px}
+.typed .cell.t-metalloid{background-color:var(--metalloid);background-image:repeating-linear-gradient(135deg,var(--pattern) 0 2px,transparent 2px 7px)}
+.sw.t-nonmetal{background-color:var(--nonmetal);background-image:radial-gradient(var(--pattern) 1.3px,transparent 1.6px);background-size:6px 6px}
+.sw.t-metalloid{background-color:var(--metalloid);background-image:repeating-linear-gradient(135deg,var(--pattern) 0 2px,transparent 2px 6px)}
+
+/* Expanded element card */
+.scrim{position:fixed;inset:0;z-index:2147483100;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(10,16,24,.55)}
+.exp{position:relative;width:min(100%,44rem);max-height:100%;overflow:auto;display:grid;grid-template-columns:minmax(0,15rem) minmax(0,1fr);gap:18px 24px;align-items:start;
+  background:var(--surface);color:var(--ink);border:4px solid var(--accent);border-radius:16px;padding:22px 24px 18px;box-shadow:0 18px 48px rgba(0,0,0,.4)}
+@media (max-width:600px){.exp{grid-template-columns:minmax(0,1fr);padding:18px 16px 14px}}
+.x{position:absolute;top:8px;right:8px;width:2.8rem;height:2.8rem;display:grid;place-items:center;font:inherit;font-size:1.4rem;font-weight:700;border:2px solid var(--line);border-radius:50%;background:var(--surface);color:var(--ink);cursor:pointer}
+.x:hover{border-color:var(--ink)}
+.tile{position:relative;aspect-ratio:7/8;width:100%;max-width:15rem;justify-self:center;border:4px solid var(--ink);border-radius:12px;background:var(--cell);container-type:size}
+.tile .ez{position:absolute;left:8cqw;top:6cqh;font-family:var(--f-mono);font-weight:700;font-size:15cqw;line-height:1}
+.tile .esym{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--f-display);font-weight:800;font-size:min(50cqw,44cqh);line-height:1}
+.tile .eam{position:absolute;left:0;right:0;bottom:6cqh;text-align:center;font-family:var(--f-mono);font-weight:700;font-size:13cqw;line-height:1}
+.exp.typed .tile.t-metal{background:var(--metal)}
+.exp.typed .tile.t-nonmetal{background-color:var(--nonmetal);background-image:radial-gradient(var(--pattern) 1.5px,transparent 1.8px);background-size:9px 9px}
+.exp.typed .tile.t-metalloid{background-color:var(--metalloid);background-image:repeating-linear-gradient(135deg,var(--pattern) 0 2px,transparent 2px 9px)}
+.info{min-width:0;padding-right:2.6rem}
+.ename{font-family:var(--f-display);font-weight:800;font-size:clamp(1.8rem,6vw,2.6rem);line-height:1.05;margin:0 0 2px}
+.esub{margin:0 0 12px;color:var(--muted);font-size:1.05rem}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin:0}
+.facts div{border-top:2px solid var(--line);padding-top:5px}
+.facts dt{font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.facts dd{margin:1px 0 0;font-weight:700;font-size:1.1rem}
+.enote{margin:12px 0 0;padding:8px 10px;border-left:5px solid var(--accent);background:var(--accent-soft);border-radius:6px;font-size:.95rem}
+.pager{grid-column:1/-1;display:flex;justify-content:space-between;gap:10px;border-top:2px solid var(--line);padding-top:12px}
+.pager .btn{font-size:1rem;min-height:2.8rem;max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pager .btn[disabled]{opacity:.4;cursor:default}
+:root[data-contrast="high"] .exp{border-color:#FFD400}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<style>
+html{padding-top:44px!important;--hub-offset:44px}
+.site-nav{--sn-bg:#FFFFFF;--sn-ink:#17202A;--sn-muted:#566271;--sn-line:#D5DBE2;--sn-accent:#2550C0;
+  position:absolute;top:0;left:0;right:0;z-index:2147482000;height:44px;box-sizing:border-box;margin:0;padding:0;background:var(--sn-bg);border-bottom:1px solid var(--sn-line);
+  font-family:"JetBrains Mono",Consolas,monospace;font-size:.8rem;font-weight:400;letter-spacing:.04em;line-height:1;text-align:left}
+@media (prefers-color-scheme: dark){html:not([data-theme="light"]) .site-nav{--sn-bg:#18202A;--sn-ink:#E5EAF0;--sn-muted:#9AA6B3;--sn-line:#2B3644;--sn-accent:#8AA8FF}}
+html[data-theme="dark"] .site-nav{--sn-bg:#18202A;--sn-ink:#E5EAF0;--sn-muted:#9AA6B3;--sn-line:#2B3644;--sn-accent:#8AA8FF}
+.site-nav .site-in{display:flex;align-items:center;gap:20px;width:100%;max-width:1240px;height:100%;box-sizing:border-box;margin:0 auto;padding:0 16px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none}
+.site-nav .site-in::-webkit-scrollbar{display:none}
+.site-nav a{flex:none;color:var(--sn-muted);text-decoration:none;padding:6px 2px;border-bottom:2px solid transparent}
+.site-nav a:hover{color:var(--sn-ink)}
+.site-nav a[aria-current="page"]{color:var(--sn-ink);border-bottom-color:var(--sn-accent)}
+.site-nav .site-brand{font-weight:600;color:var(--sn-ink);text-transform:uppercase;letter-spacing:.08em}
+.site-nav .site-links{display:flex;gap:18px;margin-left:auto}
+.site-nav a:focus-visible{outline:3px solid var(--sn-accent);outline-offset:-3px}
+@media print{.site-nav{display:none}html{padding-top:0!important}}
+</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cpath d=%27M12 3h8M13 3v9L6 26a2 2 0 0 0 2 3h16a2 2 0 0 0 2-3l-7-14V3%27 fill=%27none%27 stroke=%27%232550C0%27 stroke-width=%272.5%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27M9 21h14l3 5a2 2 0 0 1-2 3H8a2 2 0 0 1-2-3z%27 fill=%27%232550C0%27/%3E%3C/svg%3E">
+</head>
+<body>
+<nav class="site-nav" aria-label="Site"><div class="site-in"><a class="site-brand" href="/">The Hub</a><span class="site-links"><a href="/ap-biology">AP Biology</a><a href="/chemistry" aria-current="page">Chemistry</a><a href="/small-to-big">Small to Big</a><a href="/seater">Seater</a><a href="/systematic-theology">Theology</a></span></div></nav>
+
+<main class="poster" id="poster" aria-label="Periodic table of the elements">
+  <section class="intro" aria-labelledby="ptTitle">
+    <div class="inner">
+      <p class="eyebrow">Unit 3 · Atoms &amp; Elements</p>
+      <h1 id="ptTitle">Periodic Table Poster</h1>
+      <p class="hint">Tap any element to expand it.</p>
+      <div class="tools" role="toolbar" aria-label="Display settings">
+        <button type="button" class="btn" id="typeBtn" aria-pressed="false">Color by type</button>
+        <button type="button" class="btn" id="contrastBtn" aria-pressed="false">High contrast</button>
+      </div>
+      <div class="legend" id="legend" hidden aria-label="Key for element types">
+        <span><i class="sw t-metal"></i>Metal (plain)</span>
+        <span><i class="sw t-nonmetal"></i>Nonmetal (dots)</span>
+        <span><i class="sw t-metalloid"></i>Metalloid (stripes)</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="scrim" id="scrim" hidden>
+  <div class="exp" id="exp" role="dialog" aria-modal="true" aria-labelledby="eName">
+    <button type="button" class="x" id="xBtn" aria-label="Close">&times;</button>
+    <div class="tile" id="eTile" aria-hidden="true"><span class="ez" id="eZ"></span><span class="esym" id="eSym"></span><span class="eam" id="eAm"></span></div>
+    <div class="info">
+      <h2 class="ename" id="eName"></h2>
+      <p class="esub" id="eSub"></p>
+      <dl class="facts" id="eFacts"></dl>
+      <p class="enote" id="eNote" hidden></p>
+    </div>
+    <div class="pager">
+      <button type="button" class="btn" id="prevBtn"></button>
+      <button type="button" class="btn" id="nextBtn"></button>
+    </div>
+  </div>
+</div>
+<div class="sr-only" id="announce" aria-live="polite"></div>
+
+<script>
+(function(){
+// [atomic number, symbol, name, atomic mass]. Atomic masses are IUPAC standard values rounded to 2 decimal places.
+// Elements with no stable isotope show the mass number of their longest-lived isotope in parentheses.
+const RAW=`1 H Hydrogen 1.01|2 He Helium 4.00|3 Li Lithium 6.94|4 Be Beryllium 9.01|5 B Boron 10.81|6 C Carbon 12.01|7 N Nitrogen 14.01|8 O Oxygen 16.00|9 F Fluorine 19.00|10 Ne Neon 20.18|
+11 Na Sodium 22.99|12 Mg Magnesium 24.31|13 Al Aluminum 26.98|14 Si Silicon 28.09|15 P Phosphorus 30.97|16 S Sulfur 32.06|17 Cl Chlorine 35.45|18 Ar Argon 39.95|19 K Potassium 39.10|20 Ca Calcium 40.08|
+21 Sc Scandium 44.96|22 Ti Titanium 47.87|23 V Vanadium 50.94|24 Cr Chromium 52.00|25 Mn Manganese 54.94|26 Fe Iron 55.85|27 Co Cobalt 58.93|28 Ni Nickel 58.69|29 Cu Copper 63.55|30 Zn Zinc 65.38|
+31 Ga Gallium 69.72|32 Ge Germanium 72.63|33 As Arsenic 74.92|34 Se Selenium 78.97|35 Br Bromine 79.90|36 Kr Krypton 83.80|37 Rb Rubidium 85.47|38 Sr Strontium 87.62|39 Y Yttrium 88.91|40 Zr Zirconium 91.22|
+41 Nb Niobium 92.91|42 Mo Molybdenum 95.95|43 Tc Technetium (98)|44 Ru Ruthenium 101.07|45 Rh Rhodium 102.91|46 Pd Palladium 106.42|47 Ag Silver 107.87|48 Cd Cadmium 112.41|49 In Indium 114.82|50 Sn Tin 118.71|
+51 Sb Antimony 121.76|52 Te Tellurium 127.60|53 I Iodine 126.90|54 Xe Xenon 131.29|55 Cs Cesium 132.91|56 Ba Barium 137.33|57 La Lanthanum 138.91|58 Ce Cerium 140.12|59 Pr Praseodymium 140.91|60 Nd Neodymium 144.24|
+61 Pm Promethium (145)|62 Sm Samarium 150.36|63 Eu Europium 151.96|64 Gd Gadolinium 157.25|65 Tb Terbium 158.93|66 Dy Dysprosium 162.50|67 Ho Holmium 164.93|68 Er Erbium 167.26|69 Tm Thulium 168.93|70 Yb Ytterbium 173.05|
+71 Lu Lutetium 174.97|72 Hf Hafnium 178.49|73 Ta Tantalum 180.95|74 W Tungsten 183.84|75 Re Rhenium 186.21|76 Os Osmium 190.23|77 Ir Iridium 192.22|78 Pt Platinum 195.08|79 Au Gold 196.97|80 Hg Mercury 200.59|
+81 Tl Thallium 204.38|82 Pb Lead 207.20|83 Bi Bismuth 208.98|84 Po Polonium (209)|85 At Astatine (210)|86 Rn Radon (222)|87 Fr Francium (223)|88 Ra Radium (226)|89 Ac Actinium (227)|90 Th Thorium 232.04|
+91 Pa Protactinium 231.04|92 U Uranium 238.03|93 Np Neptunium (237)|94 Pu Plutonium (244)|95 Am Americium (243)|96 Cm Curium (247)|97 Bk Berkelium (247)|98 Cf Californium (251)|99 Es Einsteinium (252)|100 Fm Fermium (257)|
+101 Md Mendelevium (258)|102 No Nobelium (259)|103 Lr Lawrencium (266)|104 Rf Rutherfordium (267)|105 Db Dubnium (268)|106 Sg Seaborgium (269)|107 Bh Bohrium (270)|108 Hs Hassium (277)|109 Mt Meitnerium (278)|110 Ds Darmstadtium (281)|
+111 Rg Roentgenium (282)|112 Cn Copernicium (285)|113 Nh Nihonium (286)|114 Fl Flerovium (289)|115 Mc Moscovium (290)|116 Lv Livermorium (293)|117 Ts Tennessine (294)|118 Og Oganesson (294)`;
+
+// Same classification rules as the Periodic Table Explorer, so the two pages always agree.
+const METALLOIDS=new Set(['B','Si','Ge','As','Sb','Te']);
+const NONMETALS=new Set(['H','He','C','N','O','F','Ne','P','S','Cl','Ar','Se','Br','Kr','I','Xe','Rn','Og']);
+const TYPE_ACCEPT={Po:['metal','metalloid'],At:['metalloid','nonmetal'],Ts:['metalloid','nonmetal']};
+const TYPE_SHOW={Po:'metal',At:'metalloid',Ts:'metalloid'};
+
+// Grid position: r = table row (1–7 periods, 9–10 for the lanthanide and actinide rows), c = column (group 1–18)
+function place(z){
+  if(z===1)return [1,1];if(z===2)return [1,18];
+  if(z<=10)return [2,z<=4?z-2:z+8];
+  if(z<=18)return [3,z<=12?z-10:z];
+  if(z<=36)return [4,z-18];
+  if(z<=54)return [5,z-36];
+  if(z<=86){if(z<=56)return [6,z-54];if(z===57)return [6,3];if(z<=71)return [9,z-54];return [6,z-68]}
+  if(z<=88)return [7,z-86];if(z===89)return [7,3];if(z<=103)return [10,z-86];return [7,z-100];
+}
+const EL=RAW.replace(/\n/g,'').split('|').map(s=>{
+  const [z,sym,name,a]=s.trim().split(' ');const Z=+z,[r,c]=place(Z);
+  const synth=a.startsWith('('),A=synth?+a.slice(1,-1):Math.round(+a);
+  const period=r<=7?r:r-3;
+  let type=METALLOIDS.has(sym)?'metalloid':NONMETALS.has(sym)?'nonmetal':'metal';
+  if(TYPE_SHOW[sym])type=TYPE_SHOW[sym];
+  const fblock=r>=9;
+  const fam=fblock?'inner':c===1&&Z!==1?'alkali':c===2?'alkaline':c>=3&&c<=12?'transition':c===17?'halogen':c===18?'noble':'none';
+  return {Z,sym,name,A,mass:a,synth,r,c,period,group:fblock?null:c,fblock,type,fam,typeOk:TYPE_ACCEPT[sym]||[type]};
+});
+const byZ=z=>EL[z-1];
+const $=id=>document.getElementById(id);
+const root=document.documentElement,poster=$('poster');
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let focusZ=6,openZ=null,lastCell=null;
+
+// ---------- build the poster ----------
+function label(e){return `${e.name}, ${e.sym}, atomic number ${e.Z}, ${e.synth?'no stable isotope, longest-lived mass number '+e.A:'atomic mass '+e.mass}`+(root.classList.contains('typed-on')?`, ${e.type}`:'')}
+function buildTable(){
+  let h='';
+  for(let g=1;g<=18;g++)h+=`<div class="gnum" style="grid-row:1;grid-column:${g+1}" aria-hidden="true">${g}</div>`;
+  for(let p=1;p<=7;p++)h+=`<div class="pnum" style="grid-row:${p+1};grid-column:1" aria-hidden="true">${p}</div>`;
+  h+=`<div class="frow-label" style="grid-row:10;grid-column:1/5" aria-hidden="true">Lanthanides</div>`;
+  h+=`<div class="frow-label" style="grid-row:11;grid-column:1/5" aria-hidden="true">Actinides</div>`;
+  EL.forEach(e=>{
+    h+=`<button type="button" class="cell t-${e.type}" data-z="${e.Z}" style="grid-row:${e.r+1};grid-column:${e.c+1}" tabindex="${e.Z===focusZ?0:-1}" aria-pressed="false" aria-label="${label(e)}">`+
+      `<span class="in" aria-hidden="true"><span class="z">${e.Z}</span><span class="sym">${e.sym}</span><span class="am">${e.mass}</span></span></button>`;
+  });
+  poster.insertAdjacentHTML('beforeend',h);
+}
+const cellOf=z=>poster.querySelector(`.cell[data-z="${z}"]`);
+function setFocusZ(z,move){const old=cellOf(focusZ);if(old)old.tabIndex=-1;focusZ=z;const c=cellOf(z);c.tabIndex=0;if(move)c.focus()}
+
+// ---------- the expanded card ----------
+const FAMNAME={alkali:'Alkali metal',alkaline:'Alkaline earth metal',transition:'Transition metal',halogen:'Halogen',noble:'Noble gas',none:'None of the named families'};
+function famText(e){return e.fam==='inner'?(e.r===9?'Lanthanide (inner transition metal)':'Actinide (inner transition metal)'):FAMNAME[e.fam]}
+function fill(z){
+  const e=byZ(z);openZ=z;
+  poster.querySelectorAll('.cell[aria-pressed="true"]').forEach(c=>c.setAttribute('aria-pressed','false'));
+  const c=cellOf(z);c.setAttribute('aria-pressed','true');setFocusZ(z,false);lastCell=c;
+  $('eZ').textContent=e.Z;$('eSym').textContent=e.sym;$('eAm').textContent=e.mass;
+  $('eTile').className='tile t-'+e.type;
+  $('eName').textContent=e.name;
+  $('eSub').textContent=e.fblock?`Period ${e.period}, ${e.r===9?'lanthanide':'actinide'} row`:`Period ${e.period}, group ${e.group}`;
+  const facts=[
+    [e.synth?'Mass number (longest-lived isotope)':'Atomic mass (u)',e.synth?e.A:e.mass],
+    ['Atomic number',e.Z],
+    ['Type',cap(e.type)],
+    ['Family',famText(e)],
+    ['Protons',e.Z],
+    ['Electrons (neutral atom)',e.Z]
+  ];
+  $('eFacts').innerHTML=facts.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+  const notes=[];
+  if(e.Z===1)notes.push('Hydrogen is in group 1, but it is a nonmetal, so it is not an alkali metal.');
+  if(e.typeOk.length>1)notes.push(`${e.name} sits on the border between metals and nonmetals, and textbooks classify it differently (${e.typeOk.join(' or ')}).`);
+  if(e.sym==='La'||e.sym==='Ac')notes.push(`${e.name} starts its row of the f-block, so some textbooks count it as a transition metal and others as an inner transition metal.`);
+  if(e.synth)notes.push('No stable isotope: the number in parentheses is the mass number of its longest-lived isotope.');
+  if(e.Z>=104)notes.push(`${e.name} is made in a lab and only a few atoms have ever existed, so its properties are predicted from its place on the table.`);
+  const n=$('eNote');n.hidden=!notes.length;n.innerHTML=notes.map(t=>`<span>${t}</span>`).join('<br>');
+  const pb=$('prevBtn'),nb=$('nextBtn');
+  pb.disabled=z<=1;nb.disabled=z>=118;
+  pb.textContent=z>1?`◀ ${byZ(z-1).name}`:'◀';nb.textContent=z<118?`${byZ(z+1).name} ▶`:'▶';
+  pb.setAttribute('aria-label',z>1?`Previous element: ${byZ(z-1).name}`:'No previous element');
+  nb.setAttribute('aria-label',z<118?`Next element: ${byZ(z+1).name}`:'No next element');
+  say(`${e.name}. Symbol ${e.sym}. Atomic number ${e.Z}.`);
+}
+function openCard(z){
+  const first=$('scrim').hidden;
+  fill(z);
+  const scrim=$('scrim'),exp=$('exp');
+  scrim.hidden=false;
+  if(first){
+    if(!reduce()&&exp.animate&&lastCell){
+      const r=lastCell.getBoundingClientRect(),c=exp.getBoundingClientRect();
+      const dx=r.left+r.width/2-(c.left+c.width/2),dy=r.top+r.height/2-(c.top+c.height/2),s=Math.max(.08,Math.min(r.width/c.width,r.height/c.height));
+      exp.animate([{transform:`translate(${dx}px,${dy}px) scale(${s})`,opacity:.3},{transform:'none',opacity:1}],{duration:200,easing:'cubic-bezier(.2,.8,.2,1)'});
+    }
+    $('xBtn').focus();
+  }
+}
+function closeCard(){
+  if($('scrim').hidden)return;
+  $('scrim').hidden=true;
+  poster.querySelectorAll('.cell[aria-pressed="true"]').forEach(c=>c.setAttribute('aria-pressed','false'));
+  const c=cellOf(openZ||focusZ);if(c)c.focus();
+  openZ=null;
+}
+function step(d){const z=openZ+d;if(z>=1&&z<=118){fill(z);const b=d<0?$('prevBtn'):$('nextBtn');if(b.disabled)$('xBtn').focus()}}
+
+poster.addEventListener('click',e=>{const c=e.target.closest('.cell');if(!c)return;setFocusZ(+c.dataset.z,false);openCard(+c.dataset.z)});
+$('scrim').addEventListener('click',e=>{if(e.target===$('scrim'))closeCard()});
+$('xBtn').onclick=closeCard;
+$('prevBtn').onclick=()=>step(-1);
+$('nextBtn').onclick=()=>step(1);
+document.addEventListener('keydown',e=>{
+  if($('scrim').hidden)return;
+  if(e.key==='Escape'){e.preventDefault();closeCard();return}
+  if(e.key==='ArrowLeft'){e.preventDefault();step(-1);return}
+  if(e.key==='ArrowRight'){e.preventDefault();step(1);return}
+  if(e.key==='Tab'){ // keep keyboard focus inside the open card
+    const f=[...$('exp').querySelectorAll('button:not([disabled])')];if(!f.length)return;
+    const i=f.indexOf(document.activeElement);
+    if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}
+    else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}
+  }
+});
+
+// Arrow keys move between elements on the poster; Enter or Space expands (buttons do that by default)
+poster.addEventListener('keydown',e=>{
+  const c=e.target.closest('.cell');if(!c)return;
+  const d={ArrowRight:[0,1],ArrowLeft:[0,-1],ArrowUp:[-1,0],ArrowDown:[1,0]}[e.key];
+  if(e.key==='Home'||e.key==='End'){e.preventDefault();const cur=byZ(+c.dataset.z);const row=EL.filter(x=>x.r===cur.r).sort((a,b)=>a.c-b.c);setFocusZ((e.key==='Home'?row[0]:row[row.length-1]).Z,true);return}
+  if(!d)return;e.preventDefault();
+  const cur=byZ(+c.dataset.z);let best=null,score=1e9;
+  EL.forEach(x=>{
+    if(x===cur)return;
+    if(d[1]){if(x.r!==cur.r||(x.c-cur.c)*d[1]<=0)return;const s=Math.abs(x.c-cur.c);if(s<score){score=s;best=x}}
+    else{const dr=(x.r-cur.r)*d[0];if(dr<=0)return;const s=dr*100+Math.abs(x.c-cur.c);if(s<score){score=s;best=x}}
+  });
+  if(best)setFocusZ(best.Z,true);
+});
+
+// ---------- display settings ----------
+function say(t){const a=$('announce');a.textContent='';setTimeout(()=>a.textContent=t,50)}
+function setContrast(on){if(on)root.dataset.contrast='high';else delete root.dataset.contrast;$('contrastBtn').setAttribute('aria-pressed',on);save()}
+function setTyped(on){
+  root.classList.toggle('typed-on',on);poster.classList.toggle('typed',on);$('exp').classList.toggle('typed',on);
+  $('typeBtn').setAttribute('aria-pressed',on);$('legend').hidden=!on;
+  poster.querySelectorAll('.cell').forEach(c=>c.setAttribute('aria-label',label(byZ(+c.dataset.z))));save();
+}
+function save(){try{localStorage.setItem('ptp-prefs',JSON.stringify({contrast:!!root.dataset.contrast,typed:root.classList.contains('typed-on')}))}catch(e){}}
+$('contrastBtn').onclick=()=>setContrast(!root.dataset.contrast);
+$('typeBtn').onclick=()=>setTyped(!root.classList.contains('typed-on'));
+
+buildTable();
+let prefs={};try{prefs=JSON.parse(localStorage.getItem('ptp-prefs')||'{}')||{}}catch(e){}
+setContrast(!!prefs.contrast);setTyped(!!prefs.typed);
+})();
+</script>
+</body>
+</html>
