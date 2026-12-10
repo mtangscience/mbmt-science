@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <!-- Privacy lock: this page is not allowed to connect to the internet or load anything from outside this folder. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: 'unsafe-inline' 'wasm-unsafe-eval'; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; font-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; font-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Seating Chart Maker</title>
+<title>SEATER</title>
 <style>
 :root{
   --bg:#f6f7f9; --panel:#fff; --ink:#1d2330; --muted:#667085; --line:#d9dde4;
@@ -26,14 +26,16 @@ button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 button.primary:hover{filter:brightness(.95)}
 button.danger{color:var(--bad)}
 button.small{padding:2px 8px;font-size:12px}
-nav{display:flex;gap:4px;padding:8px 16px 0;flex-wrap:wrap}
-nav button{border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom:none}
-nav button.active{background:var(--panel);font-weight:600;color:var(--accent)}
-main{background:var(--panel);margin:0 16px 16px;border:1px solid var(--line);border-radius:0 8px 8px 8px;padding:16px;min-height:60vh}
+nav{display:flex;gap:6px;padding:10px 16px 0;flex-wrap:wrap}
+nav button{--tc:#475467;border:2px solid var(--tc);border-bottom:none;border-radius:8px 8px 0 0;background:color-mix(in srgb,var(--tc) 12%,#fff);color:var(--tc);font-weight:600;padding:8px 16px}
+nav button:hover{background:color-mix(in srgb,var(--tc) 22%,#fff)}
+nav button.active{background:var(--tc);color:#fff}
+main{--active-tc:#2f6fde;background:var(--panel);margin:0 16px 16px;border:1px solid var(--line);border-top:5px solid var(--active-tc);border-radius:0 8px 8px 8px;padding:16px;min-height:60vh}
 .tab{display:none}.tab.active{display:block}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
 .muted{color:var(--muted)}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.cols>*{min-width:0}
 @media (max-width:800px){.cols{grid-template-columns:1fr}}
 .card{border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
 .card h3{margin:0 0 8px;font-size:15px}
@@ -41,11 +43,48 @@ main{background:var(--panel);margin:0 16px 16px;border:1px solid var(--line);bor
 .sw{width:12px;height:12px;border-radius:3px;border:2px solid}
 
 /* Room */
-.room{display:flex;flex-direction:column;gap:10px;align-items:center;padding:10px;overflow-x:auto}
+.room{display:flex;flex-direction:column;gap:10px;align-items:safe center;padding:10px;overflow-x:auto}
 .frontbar{background:#eef0f4;border:1px dashed #b8bfcc;border-radius:6px;padding:6px 40px;font-weight:600;color:var(--muted);letter-spacing:.05em}
 .sections{display:flex;gap:28px;align-items:flex-start}
+.roomwrap{display:inline-grid;grid-template-columns:auto 1fr auto;grid-template-areas:"front front front" "left center right" "back back back";gap:18px;border:3px solid #98a2b3;border-radius:12px;padding:14px;background:#fcfcfd}
+.room-front{grid-area:front;display:flex;flex-direction:column;align-items:center;gap:10px}
+.whiteboard{width:80%;background:#fff;border:2px solid #98a2b3;border-bottom-width:6px;border-radius:4px;padding:5px;text-align:center;font-weight:700;color:#667085;letter-spacing:.12em;font-size:12px}
+.front-desks{width:80%;display:flex;gap:14px}
+.teacherdesk{flex:1;border:2px solid #b58b5a;background:#f6ead9;color:#7a5530;border-radius:6px;padding:10px;font-weight:600;font-size:12.5px;text-align:center}
+.chairs{display:flex;flex-direction:column;gap:8px}
+.chairrow{display:flex;gap:6px;align-items:center}
+.chairrow .rowseats{flex:1;display:flex;gap:6px;align-items:flex-start}
+.aisle{width:34px;flex:none}
+.center-stack{display:flex;flex-direction:column;align-items:center;gap:22px}
+.tables{display:grid;gap:16px 22px}
+.tbl{border:2px solid #b58b5a;background:#fbf5ec;border-radius:10px;padding:4px 6px 6px}
+.tbl.round{border-radius:42px;padding:10px 14px 12px}
+.tbl h4{margin:0 0 4px;font-size:11.5px;color:#7a5530;text-align:center}
+.tbl h4.toggle{cursor:pointer;text-decoration:underline dotted}
+.tbl .spots{display:grid;grid-template-columns:repeat(2,auto);gap:4px}
+.tbl .seat{width:92px;min-height:48px}
+.ushape{display:grid;grid-template-columns:auto minmax(120px,1fr) auto;gap:6px;align-items:start}
+.uarm{display:flex;flex-direction:column;gap:6px}
+.ubottom{grid-column:1/-1;display:flex;gap:6px;justify-content:center}
+.ufloor{align-self:stretch;border:1px dashed #d0d5dd;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#98a2b3;font-size:11px;min-height:80px}
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:13px;margin-top:8px}
+.feat label{display:flex;gap:6px;align-items:center}
+.rowtbl td,.rowtbl th{padding:3px 4px;border:none}
+.rowtbl input[type=text]{width:84px;padding:4px 6px}
+.rowtbl select{padding:3px 4px}
+.rowlbl{font-size:10px;color:#98a2b3;width:34px;text-align:right;flex:none}
+.wall{display:flex;gap:14px;justify-content:space-around}
+.wall-left{grid-area:left;flex-direction:column}.wall-right{grid-area:right;flex-direction:column}.wall-back{grid-area:back}
+.room-center{grid-area:center;display:flex;justify-content:center;align-items:flex-start;padding:8px 10px}
+.station{border:2px solid #0e9384;background:#f0fdf9;border-radius:10px;padding:4px 6px 6px}
+.station h4{margin:0 0 4px;font-size:11.5px;color:#0e7569;text-align:center;letter-spacing:.03em}
+.station h4.toggle{cursor:pointer;text-decoration:underline dotted}
+.station .spots{display:grid;grid-template-columns:repeat(2,auto);gap:4px}
+.station .seat{width:92px;min-height:48px}
+.roomwrap.flipped{transform:rotate(180deg)}
+.roomwrap.flipped .seat,.roomwrap.flipped .whiteboard,.roomwrap.flipped .teacherdesk,.roomwrap.flipped .station h4,.roomwrap.flipped .rowlbl,.roomwrap.flipped .tbl h4,.roomwrap.flipped .ufloor{transform:rotate(180deg)}
 .section{display:grid;gap:6px}
-.seat{width:118px;min-height:58px;border:2px solid #c9ced8;border-radius:8px;background:#fff;padding:4px 6px;font-size:12.5px;position:relative;cursor:pointer;user-select:none;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.seat{width:104px;min-height:58px;border:2px solid #c9ced8;border-radius:8px;background:#fff;padding:14px 6px 4px;font-size:12.5px;position:relative;cursor:pointer;user-select:none;display:flex;flex-direction:column;justify-content:center;text-align:center}
 .seat .nm{font-weight:600;word-break:break-word}
 .seat .lbl{position:absolute;top:1px;left:4px;font-size:9px;color:#9aa3b2}
 .seat .lock{position:absolute;top:1px;right:3px;font-size:11px;opacity:.25;border:none;background:none;padding:0;cursor:pointer}
@@ -69,11 +108,15 @@ th{font-size:12px;color:var(--muted);font-weight:600}
 .pill{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11.5px;background:#eef0f4;margin:1px}
 .pill.bad{background:var(--bad-soft);color:var(--bad)}
 .heat0{background:#fff}.heat1{background:#e7efff}.heat2{background:#bcd3ff}.heat3{background:#8db4ff}.heat4{background:#5b8ff0;color:#fff}
-#ocrPreview{max-width:100%;max-height:300px;border:1px solid var(--line);border-radius:6px;display:none;margin-top:8px}
 .drop{border:2px dashed var(--line);border-radius:8px;padding:18px;text-align:center;color:var(--muted)}
 .drop.over{border-color:var(--accent);background:var(--accent-soft)}
 .checklist{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:6px;columns:2}
 .checklist label{display:block;break-inside:avoid;padding:2px}
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;font-size:13px;margin:6px 0}
+.rules label{display:flex;gap:6px;align-items:center}
+.reason{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11.5px;font-weight:600}
+.reason.behavior{background:#fff4e5;color:#b54708}.reason.cheating{background:#f4f1ff;color:#5925dc}.reason.other{background:#eef0f4;color:#475467}
+.grp{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:8px}
 .note{background:var(--accent-soft);border-radius:6px;padding:8px 10px;font-size:13px;margin-bottom:12px}
 .warnbox{background:var(--warn-soft);color:var(--warn);border-radius:6px;padding:8px 10px;font-size:13px;margin-bottom:12px;display:none}
 
@@ -84,10 +127,77 @@ th{font-size:12px;color:var(--muted);font-weight:600}
   .tab{display:none!important}
   #tab-chart{display:block!important}
   .seat{break-inside:avoid;background:#fff!important;border-color:#888!important}
-  .seat .lock,.seat .lbl{display:none}
+  .seat .lock,.seat .tag{display:none}
+  .split{display:block}
   .print-title{display:block!important}
+  @page{size:landscape;margin:10mm}
+  .room{overflow:visible}
+  .roomwrap{zoom:.72!important}
 }
+.split{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px;align-items:start}
+.split.settings{grid-template-columns:minmax(0,1fr) 390px}
+.split.hist{grid-template-columns:minmax(0,1fr) 470px}
+.split.hist>.card{position:sticky;top:10px}
+.editbar{background:#e7efff;border:1px solid #b2ccff;color:#1d3f8f;border-radius:8px;padding:8px 12px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.dirty{color:#b54708;font-weight:600}.clean{color:#067647;font-weight:600}
+.split.lefty{grid-template-columns:390px minmax(0,1fr)}
+.split.apartx{grid-template-columns:minmax(0,1fr) 400px}
+#apartChecklist{columns:190px;max-height:460px}
+#newRules{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+#tab-apart .grp-grid{grid-template-columns:1fr}
+.split>*{min-width:0}
+@media (max-width:1000px){.split,.split.settings,.split.lefty,.split.hist,.split.apartx{grid-template-columns:1fr}}
+.acc{border:1px solid var(--line);border-radius:8px;margin-bottom:10px;background:#fff}
+.acc>summary{padding:10px 12px;font-weight:600;font-size:15px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;border-radius:8px}
+.acc>summary:hover{background:#f6f8fb}
+.acc>summary::-webkit-details-marker{display:none}
+.acc>summary::after{content:'Show ▸';font-size:12px;font-weight:500;color:var(--accent)}
+.acc[open]>summary::after{content:'Hide ▾'}
+.acc[open]>summary{border-bottom:1px solid var(--line);border-radius:8px 8px 0 0}
+.acc-body{padding:12px}
+.fld{display:flex;flex-direction:column;gap:3px;margin-bottom:10px;font-size:13px}
+.viewbar{background:#fff4e5;border:1px solid #fedf89;color:#7a2e0e;border-radius:8px;padding:8px 12px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seat .lbl .num{font-size:12px;color:#1d2330;font-weight:700}
+.grp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+.tile{border:1px solid var(--line);border-top:4px solid #2f6fde;border-radius:10px;padding:10px 12px;background:#fff;box-shadow:0 1px 2px rgba(16,24,40,.06)}
+.tile.behavior{border-top-color:#f79009}.tile.cheating{border-top-color:#7a5af8}.tile.both{border-top-color:#d92d20}.tile.other{border-top-color:#98a2b3}
+.gname{font-size:15px;font-weight:700;border:1px solid transparent!important;padding:3px 6px!important;flex:1;min-width:0;background:transparent!important}
+.gname:hover,.gname:focus{border-color:var(--line)!important;background:#fff!important}
+.reason.both{background:#fdecea;color:#b42318}
 .print-title{display:none;text-align:center;font-size:18px;font-weight:600;margin-bottom:6px}
+/* Classroom type picker */
+.picker{display:flex;justify-content:center;padding:28px 8px 36px}
+.picker-card{max-width:1000px;width:100%;text-align:center}
+.picker-card h2{margin:0 0 6px;font-size:22px}
+.type-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:20px}
+.type-tile{width:180px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 12px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;text-align:center;color:var(--ink)}
+.type-tile:hover,.type-tile:focus-visible{border-color:var(--accent);background:var(--accent-soft)}
+.type-tile.current{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.type-tile b{font-size:15px}
+.type-tile span{font-size:12.5px;color:var(--muted);line-height:1.35}
+.type-tile svg{width:150px;height:100px;margin-bottom:4px}
+.typebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;margin-bottom:14px;border:1px solid var(--line);border-radius:10px;background:#f8f9fb}
+.tb-label{font-size:14px}
+.tb-btns{display:flex;flex-wrap:wrap;gap:8px}
+.tb-btn{display:flex;align-items:center;gap:8px;padding:5px 12px 5px 6px;border:2px solid var(--line);border-radius:8px;background:#fff;font-weight:600;font-size:13px}
+.tb-btn svg{width:48px;height:32px}
+.tb-btn:hover{border-color:var(--accent)}
+.tb-btn.current{border-color:var(--accent);background:var(--accent-soft);color:#1d3f8f}
+/* Front-of-room desk sizes */
+.front-desks{justify-content:space-between;align-items:flex-start}
+.front-desks .teacherdesk{flex:0 1 auto;display:flex;align-items:center;justify-content:center}
+.front-desks .teacherdesk[data-k="right"]{margin-left:auto}
+.sizegrid{display:grid;grid-template-columns:auto 1fr 44px;gap:6px 8px;align-items:center;font-size:13px;margin-bottom:10px}
+.sizegrid input[type=range]{width:100%}
+/* Moving stations */
+.station.movable{cursor:grab}
+.station.dragging{opacity:.4}
+.wall.dropwall{outline:3px dashed var(--accent);outline-offset:4px;border-radius:10px}
+.station.ins-before{box-shadow:0 -5px 0 -1px var(--accent)}
+.wall-back .station.ins-before{box-shadow:-6px 0 0 -1px var(--accent)}
+.wall-empty{border:2px dashed #b8bfcc;border-radius:10px;color:#98a2b3;font-size:11px;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;min-width:90px;min-height:60px}
+.stnrow{display:flex;gap:6px;align-items:center;font-size:12px}
+.stnrow input{width:110px}.stnrow select{padding:3px 4px}
 </style>
 <style>
 html{padding-top:44px!important;--hub-offset:44px}
@@ -112,7 +222,7 @@ html[data-theme="dark"] .site-nav{--sn-bg:#18202A;--sn-ink:#E5EAF0;--sn-muted:#9
 <nav class="site-nav" aria-label="Site"><div class="site-in"><a class="site-brand" href="/">The Hub</a><span class="site-links"><a href="/ap-biology">AP Biology</a><a href="/chemistry">Chemistry</a><a href="/small-to-big">Small to Big</a><a href="/seater" aria-current="page">Seater</a><a href="/systematic-theology">Theology</a></span></div></nav>
 
 <header>
-  <h1>🪑 Seating Chart Maker</h1>
+  <h1 style="letter-spacing:.12em;font-weight:800">SEATER</h1>
   <label>Class:
     <select id="classSel"></select>
   </label>
@@ -122,40 +232,60 @@ html[data-theme="dark"] .site-nav{--sn-bg:#18202A;--sn-ink:#E5EAF0;--sn-muted:#9
   <span class="muted" id="saveStatus" style="margin-left:auto"></span>
 </header>
 <nav id="tabs">
-  <button data-tab="chart" class="active">Seating Chart</button>
-  <button data-tab="roster">Roster &amp; Import</button>
-  <button data-tab="apart">Keep Apart</button>
-  <button data-tab="layout">Room Layout</button>
-  <button data-tab="history">Seat History</button>
-  <button data-tab="data">Backup</button>
+  <button data-tab="roster" class="active" style="--tc:#2f6fde">Roster &amp; Import</button>
+  <button data-tab="layout" style="--tc:#2f6fde">Room Layout</button>
+  <button data-tab="apart" style="--tc:#2f6fde">Keep Apart</button>
+  <button data-tab="chart" style="--tc:#e8590c">Seating Chart</button>
+  <button data-tab="history" style="--tc:#2f6fde">Seat History</button>
+  <button data-tab="data" style="--tc:#2f6fde">Backup</button>
 </nav>
 <main>
   <div class="warnbox" id="storageWarn">This browser is blocking local storage, so your data won't be kept after you close the page. Use <b>Backup → Export</b> to save it.</div>
 
   <!-- CHART -->
-  <section class="tab active" id="tab-chart">
-    <div class="row noprint">
-      <button class="primary" id="genBtn">🔀 Generate new arrangement</button>
-      <button id="saveChartBtn">💾 Save to history</button>
-      <button id="clearChartBtn">Clear seats</button>
-      <button id="printBtn">🖨 Print</button>
-      <label class="muted"><input type="checkbox" id="flipView"> Teacher view (front at bottom)</label>
-    </div>
-    <div class="note noprint">Click a student, then click another seat to swap them (or drag and drop). Click 🔒 to keep a student in that seat when you generate again.</div>
-    <div class="legend noprint">
-      <span><i class="sw" style="border-color:var(--bad);background:var(--bad-soft)"></i>Keep-apart conflict</span>
-      <span><i class="sw" style="border-color:#f79009;background:var(--warn-soft)"></i>Sat here before</span>
-      <span><i class="sw" style="border-color:#7a5af8;background:#f4f1ff"></i>Needs front, not in front</span>
-    </div>
-    <div class="print-title" id="printTitle"></div>
-    <div id="chartRoom" class="room"></div>
-    <div class="tray-wrap noprint">
-      <h3 style="font-size:14px;margin:12px 0 6px">Students without a seat <span class="muted" id="trayCount"></span></h3>
-      <div class="tray" id="tray"></div>
-    </div>
-    <div class="issues-wrap noprint">
-      <h3 style="font-size:14px;margin:12px 0 6px">Check</h3>
-      <ul class="issues" id="issues"></ul>
+  <section class="tab" id="tab-chart">
+    <div class="split">
+      <div>
+        <div class="row noprint">
+          <button class="primary editonly" id="genBtn">🔀 Generate new arrangement</button>
+          <button class="editonly" id="clearChartBtn">Clear seats</button>
+          <button id="printBtn">🖨 Print</button>
+          <label class="muted"><input type="checkbox" id="flipView"> Teacher view (front at bottom)</label>
+        </div>
+        <div class="viewbar noprint" id="viewBar" style="display:none"></div>
+        <div class="editbar noprint" id="editBar" style="display:none"></div>
+        <div class="note noprint editonly">Click a student, then click another seat to swap them (or drag and drop). Click 🔒 to keep a student in that seat when you generate again.</div>
+        <div class="legend noprint editonly">
+          <span><i class="sw" style="border-color:var(--bad);background:var(--bad-soft)"></i>Keep-apart conflict</span>
+          <span><i class="sw" style="border-color:#f79009;background:var(--warn-soft)"></i>Sat here before</span>
+          <span><i class="sw" style="border-color:#7a5af8;background:#f4f1ff"></i>Needs front, not in front</span>
+        </div>
+        <div class="print-title" id="printTitle"></div>
+        <div id="chartRoom" class="room"></div>
+        <div class="tray-wrap noprint editonly">
+          <h3 style="font-size:14px;margin:12px 0 6px">Students without a seat <span class="muted" id="trayCount"></span></h3>
+          <div class="tray" id="tray"></div>
+        </div>
+        <div class="issues-wrap noprint editonly">
+          <h3 style="font-size:14px;margin:12px 0 6px">Check</h3>
+          <ul class="issues" id="issues"></ul>
+        </div>
+      </div>
+      <aside class="noprint">
+        <div class="card" id="saveCard">
+          <h3 id="saveTitle">Save to history</h3>
+          <label class="fld">Chart name <input type="text" id="saveName"></label>
+          <label class="fld">Date <input type="date" id="saveDate"></label>
+          <button class="primary" id="saveChartBtn" style="width:100%;margin-bottom:6px">Save chart</button>
+          <button id="saveNewBtn" style="width:100%">Save as new chart</button>
+          <p class="muted" style="font-size:12px;margin:8px 0 0" id="saveHelp">Saved charts are used to avoid putting students back in the same seats.</p>
+        </div>
+        <div class="card">
+          <h3>Saved charts <span class="muted" id="pastCount"></span></h3>
+          <select id="pastSel" style="width:100%"></select>
+          <p class="muted" style="font-size:12px;margin:8px 0 0">Pick a saved chart to look at it. Choose "Edit chart" to make changes to it.</p>
+        </div>
+      </aside>
     </div>
   </section>
 
@@ -164,115 +294,253 @@ html[data-theme="dark"] .site-nav{--sn-bg:#18202A;--sn-ink:#E5EAF0;--sn-muted:#9
     <div class="cols">
       <div>
         <div class="card">
-          <h3>1. Import from an Aeries seating chart picture</h3>
-          <div class="drop" id="dropZone">Drop a screenshot here, <label style="color:var(--accent);cursor:pointer;text-decoration:underline">choose a file<input type="file" id="imgInput" accept="image/*" hidden></label>, or press <b>Ctrl+V</b> to paste one.</div>
-          <img id="ocrPreview" alt="Uploaded seating chart">
-          <div class="row" style="margin-top:8px">
-            <button class="primary" id="ocrBtn" disabled>🔍 Read names from picture</button>
-            <span class="muted" id="ocrStatus"></span>
-          </div>
-          <p class="muted" style="font-size:12px;margin:0">🔒 Works fully offline: the picture is read on this computer and never uploaded. Each row of the picture becomes a block of names, with a blank line between rows.</p>
+          <h3>1. Import from a file</h3>
+          <div class="drop" id="dropZone">Drop an Excel (.xlsx, .xls), CSV or RTF file here, or <label style="color:var(--accent);cursor:pointer;text-decoration:underline">choose a file<input type="file" id="fileInput" accept=".xlsx,.xls,.csv,.rtf,.txt" hidden></label>.</div>
+          <div class="row" style="margin-top:8px"><span class="muted" id="importStatus"></span><select id="sheetSel" style="display:none"></select></div>
+          <p class="muted" style="font-size:12px;margin:0">🔒 The file is read on this computer and never uploaded.<br>
+          <b>Seating chart files</b> (names laid out in a grid): each cell is a seat; rows in the file become rows of seats.<br>
+          <b>Roster files</b> (a list with a "Name" or "First Name" column): names are added to the roster.<br>
+          Only first names are saved. Last names, middle names and initials are dropped.</p>
         </div>
         <div class="card">
-          <h3>2. Check the names (or paste/type them)</h3>
-          <p class="muted" style="margin-top:0;font-size:12.5px">One student per line. Fix any misread names. Blank lines separate rows of the picture.</p>
-          <textarea id="namesText" placeholder="Garcia, Maria&#10;Nguyen, Tom&#10;..."></textarea>
-          <div class="row" style="margin-top:8px">
+          <h3>2. Check the names <span class="muted" id="modeLabel"></span></h3>
+          <div id="gridEditWrap" style="display:none">
+            <p class="muted" style="margin-top:0;font-size:12.5px">This is how the file was read. Fix any names by typing in the boxes. Clear a box if it isn't a student.</p>
+            <div style="overflow-x:auto"><table id="gridEdit" style="width:auto"></table></div>
+            <p class="muted" style="font-size:12.5px" id="gridInfo"></p>
+            <button class="small" id="useListBtn">Switch to a plain list instead</button>
+          </div>
+          <div id="listEditWrap">
+            <p class="muted" style="margin-top:0;font-size:12.5px">One student per line. You can also paste names here (for example, copied from Aeries or Excel).</p>
+            <textarea id="namesText" placeholder="Maria&#10;Tom&#10;..."></textarea>
+          </div>
+          <p class="muted" style="font-size:12px;margin:8px 0 10px">Only the first name is kept. "Garcia, Maria Elena" becomes Maria, and "Maria E. Garcia" becomes Maria.</p>
+          <div class="row">
             <button class="primary" id="addNamesBtn">Add to roster</button>
           </div>
           <div class="card" style="background:#fafbfc">
             <b>Also record this as a past seating chart</b>
-            <p class="muted" style="font-size:12.5px;margin:4px 0">This tells the app where students sat before, so it can avoid putting them back there. Names fill seats in order: row by row, left to right.</p>
+            <p class="muted" style="font-size:12.5px;margin:4px 0" id="pastHelp">This tells the app where students sat before, so it can avoid putting them back there.</p>
             <div class="row">
               <label>Date <input type="date" id="pastDate"></label>
-              <label>In the picture, the front of the room is at the
+              <label>In the file, the front of the room is at the
                 <select id="imgFront"><option value="top">top</option><option value="bottom">bottom</option></select></label>
             </div>
+            <div class="row" id="matchLayoutRow" style="display:none"><label><input type="checkbox" id="matchLayout" checked> Set the rows of seats in Room Layout to match this file (rows and seats per row)</label></div>
             <button id="addPastBtn">Add to roster + record as past chart</button>
           </div>
         </div>
       </div>
       <div>
-        <div class="card">
-          <h3>Roster <span class="muted" id="rosterCount"></span></h3>
-          <div class="row">
-            <input type="text" id="oneName" placeholder="Add one student…" style="flex:1">
-            <button id="addOneBtn">Add</button>
-            <button id="sortRosterBtn">Sort A–Z</button>
+        <details class="acc" data-acc="roster" open>
+          <summary><span>Roster <span class="muted" id="rosterCount"></span></span></summary>
+          <div class="acc-body">
+            <div class="row">
+              <input type="text" id="oneFirst" placeholder="First name" style="flex:1;min-width:110px">
+              <button id="addOneBtn">Add</button>
+              <button id="sortRosterBtn">Sort A–Z</button>
+            </div>
+            <table>
+              <thead><tr><th>Name</th><th title="Must sit in the front row(s), e.g. for vision or an IEP/504 plan">Front</th><th></th></tr></thead>
+              <tbody id="rosterBody"></tbody>
+            </table>
+            <p class="muted" id="dupWarn" style="font-size:12.5px;color:#b45309;display:none"></p>
           </div>
-          <table>
-            <thead><tr><th>Name</th><th title="Must sit in the front row(s), e.g. for vision or an IEP/504 plan">Front</th><th></th></tr></thead>
-            <tbody id="rosterBody"></tbody>
-          </table>
-        </div>
+        </details>
       </div>
     </div>
   </section>
 
   <!-- APART -->
   <section class="tab" id="tab-apart">
-    <div class="cols">
+    <div class="split apartx">
       <div class="card">
-        <h3>Students who should not sit next to each other</h3>
-        <p class="muted" style="margin-top:0">Check 2 or more students and add them as a group. No two students in a group will be seated next to each other.</p>
-        <div class="row"><input type="text" id="apartFilter" placeholder="Filter names…"></div>
+        <h3>Add a keep-apart group</h3>
+        <div class="row">
+          <label class="fld" style="flex:1;min-width:180px;margin:0">Group name <input type="text" id="apartName" placeholder="Group 1"></label>
+          <label class="fld" style="flex:2;min-width:220px;margin:0">Note (optional) <input type="text" id="apartNote" placeholder="e.g. Unit 3 test"></label>
+        </div>
+        <b style="font-size:13px">Rules for this group:</b>
+        <div class="rules" id="newRules"></div>
+        <div class="row" style="margin-top:10px">
+          <b style="font-size:13px">Students</b>
+          <input type="text" id="apartFilter" placeholder="Filter names…" style="flex:1;min-width:160px">
+          <span class="muted" id="apartSelCount" style="font-size:12.5px"></span>
+          <button class="small" id="apartClearSel">Clear</button>
+        </div>
         <div class="checklist" id="apartChecklist"></div>
-        <div class="row" style="margin-top:8px">
-          <input type="text" id="apartNote" placeholder="Optional note (e.g. talk a lot)" style="flex:1">
+        <div class="row" style="margin-top:10px;margin-bottom:0">
           <button class="primary" id="addApartBtn">Add group</button>
         </div>
       </div>
-      <div class="card">
-        <h3>Keep-apart groups</h3>
-        <div id="apartList"></div>
-        <div class="row" style="margin-top:12px">
-          <label>"Next to" means:
-            <select id="adjMode">
-              <option value="side">Left/right only</option>
-              <option value="cross">Left/right + in front/behind</option>
-              <option value="all">Left/right, front/behind + diagonal</option>
-            </select>
-          </label>
-        </div>
+      <div>
+        <h3 style="margin:4px 0 10px;font-size:15px">Keep-apart groups <span class="muted" id="apartCount"></span></h3>
+        <div id="apartList" class="grp-grid"></div>
+        <p class="muted" style="font-size:12.5px;margin:12px 0 0">Students at the same table or wall station always count as next to each other. Row rules apply only to rows of seats, and students across an aisle don't count as next to each other. For "opposite sides", the left wall counts as the left side and the right wall as the right side.</p>
       </div>
     </div>
   </section>
 
   <!-- LAYOUT -->
   <section class="tab" id="tab-layout">
-    <div class="row">
-      <label>Number of sections <input type="number" id="numSections" min="1" max="8" style="width:70px"></label>
-      <label>Rows (front to back) <input type="number" id="numRows" min="1" max="15" style="width:70px"></label>
-      <label><input type="checkbox" id="fillFront"> Fill front seats first (leave empty seats at the back)</label>
-      <label title="How many rows count as the front, for students marked 'Front'">Front rows for "Front" students <input type="number" id="frontRows" min="1" max="5" style="width:70px"></label>
+    <div id="typePicker" class="picker" style="display:none">
+      <div class="picker-card">
+        <h2>What kind of classroom is this?</h2>
+        <p class="muted" style="margin:0">Pick the closest match to set up the room. You can change the number of seats, stations, desks and everything else afterward.</p>
+        <div class="type-grid" id="typeGrid"></div>
+        <div id="pickerCancelWrap" style="margin-top:18px"><button id="pickerCancel">Cancel and keep the current room</button></div>
+      </div>
     </div>
-    <div class="row" id="sectionCols"></div>
-    <p class="muted">Sections are groups of desks with an aisle between them. Click a seat below to turn it off (for example, no desk there) and click again to turn it back on.</p>
-    <div class="row muted" id="layoutSummary"></div>
-    <div id="layoutRoom" class="room"></div>
+    <div id="typeBar" class="typebar">
+      <b class="tb-label">Type of room</b>
+      <div id="typeBarBtns" class="tb-btns"></div>
+    </div>
+    <div class="split settings" id="layoutMain">
+      <div>
+        <p class="muted" style="margin-top:0">Click any seat to turn it off (for example, a missing desk or a broken station), and click again to turn it back on. Click a table's or station's name to turn the whole thing on or off. Click the board, teacher desk or demo table to rename it. <b>Drag a wall station</b> to move it to another spot or wall.</p>
+        <div class="row muted" id="layoutSummary"></div>
+        <div id="layoutRoom" class="room"></div>
+      </div>
+      <aside>
+        <details class="acc" data-acc="type" open>
+          <summary>Room features</summary>
+          <div class="acc-body">
+            <div style="font-size:13px"><b>What's in your room?</b> <span class="muted">(mix and match)</span></div>
+            <div class="feat">
+              <label><input type="checkbox" class="featcb" data-f="rows"> Rows of seats</label>
+              <label><input type="checkbox" class="featcb" data-f="tables"> Table groups</label>
+              <label><input type="checkbox" class="featcb" data-f="ushape"> U-shape (horseshoe)</label>
+              <label><input type="checkbox" class="featcb" data-f="walls"> Stations along the walls</label>
+              <label><input type="checkbox" class="featcb" data-f="desk1"> Teacher desk</label>
+              <label><input type="checkbox" class="featcb" data-f="desk2"> Demo table</label>
+            </div>
+          </div>
+        </details>
+        <details class="acc" data-acc="front" id="secFront" open>
+          <summary>Teacher desk and demo table</summary>
+          <div class="acc-body">
+            <div id="deskSizeLeft">
+              <div style="font-size:13px;margin-bottom:4px"><b id="deskNameLeft">Teacher Desk</b></div>
+              <div class="sizegrid">
+                <span>Width</span><input type="range" class="deskSize" data-k="left" data-d="w" min="12" max="100" step="1"><span class="muted deskVal" data-k="left" data-d="w"></span>
+                <span>Depth</span><input type="range" class="deskSize" data-k="left" data-d="h" min="30" max="160" step="2"><span class="muted deskVal" data-k="left" data-d="h"></span>
+              </div>
+            </div>
+            <div id="deskSizeRight">
+              <div style="font-size:13px;margin-bottom:4px"><b id="deskNameRight">Demo Table</b></div>
+              <div class="sizegrid">
+                <span>Width</span><input type="range" class="deskSize" data-k="right" data-d="w" min="12" max="100" step="1"><span class="muted deskVal" data-k="right" data-d="w"></span>
+                <span>Depth</span><input type="range" class="deskSize" data-k="right" data-d="h" min="30" max="160" step="2"><span class="muted deskVal" data-k="right" data-d="h"></span>
+              </div>
+            </div>
+            <p class="muted" id="noDesksNote" style="font-size:12.5px;margin:0 0 8px">Turn on the teacher desk or demo table under Classroom type to size it here.</p>
+            <button class="small" id="resetDeskSizes">Reset sizes</button>
+          </div>
+        </details>
+        <details class="acc" data-acc="chairs" id="secRows" open>
+          <summary>Rows of seats</summary>
+          <div class="acc-body">
+            <div class="row"><label>Seats are called <input type="text" id="seatWord" style="width:140px" placeholder="Desk"></label></div>
+            <div class="row"><label>Number of rows <input type="number" id="numRows" min="1" max="15" style="width:64px"></label></div>
+            <div class="row"><label>Every row <input type="text" id="allRowCount" style="width:80px" placeholder="e.g. 8"></label>
+              <button class="small" id="applyAllRows">Apply to all rows</button></div>
+            <table class="rowtbl" style="width:auto"><thead><tr><th>Row</th><th>Seats</th><th>Line up</th><th>Shape</th></tr></thead><tbody id="rowCountsEl"></tbody></table>
+            <p style="margin:6px 0 4px"><b>Total: <span id="chairTotal"></span></b></p>
+            <p class="muted" style="font-size:12.5px;margin:0">Type a number of seats, like <b>8</b>. To add aisles, use dashes: <b>3-4-3</b> means 3 seats, an aisle, 4 seats, an aisle, 3 seats. Students across an aisle don't count as next to each other. Row 1 is closest to the front.</p>
+          </div>
+        </details>
+        <details class="acc" data-acc="tables" id="secTables">
+          <summary>Table groups</summary>
+          <div class="acc-body">
+            <div class="row"><label>Number of tables <input type="number" id="tblCount" min="1" max="20" style="width:60px"></label>
+              <label>Seats per table <input type="number" id="tblSeats" min="1" max="8" style="width:60px"></label></div>
+            <div class="row"><label>Tables per row <input type="number" id="tblPerRow" min="1" max="8" style="width:60px"></label>
+              <label>Shape <select id="tblShape"><option value="rect">Rectangle</option><option value="round">Round</option></select></label></div>
+            <div class="row"><label>Tables are called <input type="text" id="tblWord" style="width:120px" placeholder="Table"></label></div>
+            <p class="muted" style="font-size:12.5px;margin:0">Students at the same table always count as next to each other.</p>
+          </div>
+        </details>
+        <details class="acc" data-acc="ushape" id="secU">
+          <summary>U-shape (horseshoe)</summary>
+          <div class="acc-body">
+            <div class="row"><label>Left side <input type="number" id="uLeft" min="0" max="15" style="width:56px"></label>
+              <label>Back <input type="number" id="uBack" min="0" max="20" style="width:56px"></label>
+              <label>Right side <input type="number" id="uRight" min="0" max="15" style="width:56px"></label></div>
+            <p class="muted" style="font-size:12.5px;margin:0">The U opens toward the front of the room. Seats next to each other along the U count as neighbors.</p>
+          </div>
+        </details>
+        <details class="acc" data-acc="lab" id="secWalls">
+          <summary>Stations along the walls</summary>
+          <div class="acc-body">
+            <div class="row"><label>Stations are called <input type="text" id="labWord" style="width:120px" placeholder="Lab"></label></div>
+            <div class="row"><label>Left wall <input type="number" id="labLeft" min="0" max="8" style="width:56px"></label>
+              <label>Back wall <input type="number" id="labBack" min="0" max="8" style="width:56px"></label>
+              <label>Right wall <input type="number" id="labRight" min="0" max="8" style="width:56px"></label></div>
+            <div class="row"><label>Spots per station <input type="number" id="labSpots" min="1" max="8" style="width:56px"></label></div>
+            <div class="row" style="margin-bottom:6px"><b style="font-size:13px">Station names and walls</b>
+              <button class="small" id="nameNums">Number 1, 2, 3…</button>
+              <button class="small" id="nameLetters">Letter A, B, C…</button></div>
+            <div id="stationNames" style="display:grid;grid-template-columns:1fr;gap:6px;margin-bottom:8px"></div>
+            <p class="muted" style="font-size:12.5px;margin:0">To move a station, drag it on the room map, or pick a different wall here. Numbering goes from the front of the left wall, along the back, then up the right wall.</p>
+          </div>
+        </details>
+        <details class="acc" data-acc="labels">
+          <summary>Seat numbers and names</summary>
+          <div class="acc-body">
+            <div class="row"><label><input type="checkbox" id="showNums"> Show seat numbers (1, 2, 3…)</label></div>
+            <div class="row"><label>Number
+              <select id="numOrder"><option value="chairs">Middle of the room first, then wall stations</option><option value="lab">Wall stations first, then the middle of the room</option></select></label></div>
+            <div class="row"><label><input type="checkbox" id="showLabels"> Show seat names (like "Row 1 · Seat 1")</label></div>
+            <p class="muted" style="font-size:12.5px;margin:0">Numbers skip seats that are turned off. These settings also apply to the seating chart and printouts.</p>
+          </div>
+        </details>
+        <details class="acc" data-acc="fill">
+          <summary>Filling seats</summary>
+          <div class="acc-body">
+            <label class="fld">When there are more seats than students, fill
+              <select id="fillOrder"><option value="desks">the middle of the room first (rows, tables, U-shape)</option><option value="lab">wall stations first</option><option value="any">any seat (no preference)</option></select></label>
+            <div class="row"><label><input type="checkbox" id="fillFront"> Fill seats closest to the front first</label></div>
+            <div class="row"><label title="How many rows (or rows of tables) count as the front, for students marked 'Front'">Front rows for "Front" students <input type="number" id="frontRows" min="1" max="5" style="width:60px"></label></div>
+          </div>
+        </details>
+      </aside>
+    </div>
   </section>
 
   <!-- HISTORY -->
   <section class="tab" id="tab-history">
-    <div class="cols">
-      <div>
-        <div class="card">
-          <h3>Where has a student sat?</h3>
-          <div class="row"><select id="heatStudent"></select></div>
-          <div id="heatRoom" class="room"></div>
-          <p class="muted" style="font-size:12px">The number on each seat is how many saved charts had this student there. Darker means more often.</p>
-        </div>
+    <div class="split hist">
+      <div class="card">
+        <h3 id="histTitle">Where has a student sat?</h3>
+        <div class="row"><label>Student <select id="heatStudent"></select></label>
+          <span class="muted" style="font-size:12.5px">or pick a saved chart on the right</span></div>
+        <div class="viewbar" id="histBar" style="display:none"></div>
+        <div id="heatRoom" class="room"></div>
+        <p class="muted" style="font-size:12px" id="histHelp"></p>
       </div>
-      <div>
-        <div class="card">
-          <h3>Saved charts <span class="muted" id="chartCount"></span></h3>
-          <table><thead><tr><th>Date</th><th>Label</th><th></th></tr></thead><tbody id="chartsBody"></tbody></table>
-        </div>
-        <div class="card">
-          <h3>By student</h3>
-          <table><thead><tr><th>Student</th><th>Seats used (times)</th><th>Last neighbors</th></tr></thead><tbody id="studentHistBody"></tbody></table>
-        </div>
-      </div>
+      <aside>
+        <details class="acc" data-acc="hcharts" open>
+          <summary><span>Saved charts <span class="muted" id="chartCount"></span></span></summary>
+          <div class="acc-body">
+            <select id="histChartSel" style="width:100%"></select>
+            <div id="histChartInfo" style="margin-top:10px"></div>
+          </div>
+        </details>
+        <details class="acc" data-acc="hstudents">
+          <summary>By student</summary>
+          <div class="acc-body">
+            <table><thead><tr><th>Student</th><th>Seats used (times)</th><th>Last neighbors</th></tr></thead><tbody id="studentHistBody"></tbody></table>
+          </div>
+        </details>
+        <details class="acc" data-acc="hlab">
+          <summary id="labHistTitle">Who has sat at each station?</summary>
+          <div class="acc-body">
+            <table><thead><tr><th style="width:80px">Station</th><th>Students (times)</th></tr></thead><tbody id="labHistBody"></tbody></table>
+            <p style="margin:10px 0 4px"><b>Never at a station</b> <span class="muted" id="neverLabCount"></span></p>
+            <div id="neverLab"></div>
+          </div>
+        </details>
+      </aside>
     </div>
   </section>
 
@@ -300,11 +568,51 @@ let selected=null; // {type:'seat',id} | {type:'stu',id}
 function uid(){return Math.random().toString(36).slice(2,10)}
 function newClass(name){
   return {id:uid(),name,students:[],apart:[],charts:[],current:{},locks:{},
-    layout:{sections:[{cols:2},{cols:2},{cols:2}],rows:6,disabled:[],adj:'side',frontRows:1,flip:false}};
+    layout:{type:null,rowDefs:[...Array(6)].map(()=>({blocks:[6],align:'center',curve:false})),seatWord:'Desk',
+      feat:{rows:true,tables:false,ushape:false,walls:false,desk1:true,desk2:false},
+      tables:{count:6,seats:4,perRow:3,shape:'rect',word:'Table'},ushape:{left:5,back:8,right:5},
+      front:{left:'Teacher Desk',right:'Demo Table',board:'WHITEBOARD'},disabled:[],frontRows:1,flip:false,fillOrder:'desks',showLabels:true,numOrder:'chairs',
+      lab:{left:3,back:3,right:3,spots:4,names:[],word:'Lab'}}};
 }
 function load(){
   try{const s=localStorage.getItem(KEY); if(s) db=JSON.parse(s);}catch(e){storageOK=false}
   if(!db||!db.classes||!db.classes.length){db={classes:[newClass('Period 1')],activeId:null};db.activeId=db.classes[0].id}
+  if(normalizeDb())save(); // re-save right away so old last names are removed from storage
+}
+function normalizeDb(){
+  if(!db.ui)db.ui={acc:{}};if(!db.ui.acc)db.ui.acc={};
+  let stripped=false;
+  db.classes.forEach(c=>{const L=c.layout;
+    if(c.nameOrder!==undefined){delete c.nameOrder;stripped=true}
+    // Only first names are kept. Older data (last names, middle names, initials, or a full "name") is reduced to the first name.
+    c.students.forEach(st=>{
+      if(st.name!==undefined){if(st.first===undefined)st.first=st.name;delete st.name;stripped=true}
+      if(st.last!==undefined){delete st.last;stripped=true}
+      const f=firstNameOf(st.first);if(f!==st.first){st.first=f||st.first||'?';stripped=true}});
+    (c.apart||[]).forEach((g,i)=>{if(!g.name)g.name=`Group ${i+1}`});
+    if(L.showLabels===undefined)L.showLabels=true;if(!L.numOrder)L.numOrder='chairs';
+    if(!L.lab)L.lab={left:3,back:3,right:3,spots:4};if(!L.lab.names)L.lab.names=[];
+    if(!L.fillOrder)L.fillOrder='desks';
+    (c.apart||[]).forEach(g=>{if(!g.rules){g.rules={lr:true,fb:L.adj==='cross'||L.adj==='all',diag:L.adj==='all',row:false,gap:false,opp:false}}if(!g.reason)g.reason='other'});if(!L.front)L.front={left:'Teacher Desk',right:'Front Lab Desk'};
+    if(!L.rowCounts&&!L.rowDefs){ // convert old "sections" layout: sections side by side become one long row
+      const secs=L.sections||[{cols:6}],offs=[];let o=0;secs.forEach(sc=>{offs.push(o);o+=sc.cols});
+      L.rowCounts=Array(L.rows||6).fill(o||6);
+      const map=id=>{if(isLab(id))return id;const [s_,r,cc]=id.split('-').map(Number);return `0-${r}-${(offs[s_]||0)+cc}`};
+      const remap=obj=>{const n={};for(const k in obj||{})n[map(k)]=obj[k];return n};
+      c.current=remap(c.current);c.locks=remap(c.locks);(c.charts||[]).forEach(ch=>ch.seats=remap(ch.seats));
+      L.disabled=(L.disabled||[]).map(map);delete L.sections;delete L.rows;
+    }
+    if(!L.rowDefs){L.rowDefs=(L.rowCounts||[6,6,6,6,6,6]).map(n=>({blocks:[n],align:'center',curve:false}));delete L.rowCounts}
+    if(!L.feat){const B=L.lab;L.feat={rows:true,tables:false,ushape:false,walls:(B.left+B.back+B.right)>0,desk1:true,desk2:true};if(!L.seatWord)L.seatWord='Rollie Chair'}
+    if(L.front.right==='Front Lab Desk'||!L.front.right)L.front.right='Demo Table';
+    if(!L.seatWord)L.seatWord='Desk';if(!L.lab.word)L.lab.word='Lab';if(!L.front.board)L.front.board='WHITEBOARD';
+    if(!L.tables)L.tables={count:6,seats:4,perRow:3,shape:'rect',word:'Table'};if(!L.ushape)L.ushape={left:5,back:8,right:5};
+    // classes that already have charts keep their room; others start at the classroom type picker
+    if(L.type===undefined)L.type=(c.charts.length||Object.keys(c.current||{}).length)?'custom':null;
+    if(!L.front.size)L.front.size=defaultDeskSizes();
+    labPlace(L);
+  });
+  return stripped;
 }
 function save(){
   try{localStorage.setItem(KEY,JSON.stringify(db));setStatus('Saved')}
@@ -313,48 +621,141 @@ function save(){
 let stT;function setStatus(t){const el=document.getElementById('saveStatus');el.textContent=t;clearTimeout(stT);stT=setTimeout(()=>el.textContent='',1500)}
 function C(){return db.classes.find(c=>c.id===db.activeId)||db.classes[0]}
 function stu(id){return C().students.find(s=>s.id===id)}
-function nameOf(id){const s=stu(id);return s?s.name:'?'}
+// Reads a typed or imported name and returns only the first name: no last name, middle name or initials.
+// "Garcia, Maria Elena" -> Maria (comma means Last, First). Without a comma the first word is the first name:
+// "Maria E. Garcia" -> Maria. Single-letter initials are skipped: "J. Robert Smith" -> Robert.
+function firstNameOf(raw){
+  raw=cleanName(String(raw||''));
+  if(raw.includes(','))raw=raw.slice(raw.indexOf(',')+1);
+  const words=raw.split(/\s+/).map(w=>w.replace(/^[.\-'"]+|[.\-'"]+$/g,'')).filter(Boolean);
+  return words.find(w=>w.replace(/[^A-Za-zÀ-ɏ]/g,'').length>1)||words[0]||'';
+}
+function fmtName(s){if(!s)return '?';return (s.first||'').trim()||'?'}
+function nameOf(id){return fmtName(stu(id))}
 const $=id=>document.getElementById(id);
 function esc(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
 
 /* ============ Layout helpers ============ */
-function allSeats(L){
-  const out=[];
-  L.sections.forEach((sec,s)=>{for(let r=0;r<L.rows;r++)for(let c=0;c<sec.cols;c++){
-    const id=`${s}-${r}-${c}`;out.push({id,s,r,c,disabled:L.disabled.includes(id)})}});
+function labCfg(L){return L.lab||(L.lab={left:3,back:3,right:3,spots:4})}
+function defaultDeskSizes(){return {left:{w:46,h:44},right:{w:46,h:44}}}
+// Where each wall station sits. Lists hold station numbers in screen order:
+// left and right walls top (front) to bottom (back); back wall left to right.
+// A station keeps its number (and its seat history and name) when it is moved.
+function labPlace(L){const B=labCfg(L);
+  if(!B.place){const l=B.left||0,b=B.back||0,r=B.right||0;
+    B.place={left:[...Array(l).keys()],back:[...Array(b).keys()].map(i=>l+i),right:[...Array(r).keys()].map(i=>l+b+i).reverse()}}
+  B.left=B.place.left.length;B.back=B.place.back.length;B.right=B.place.right.length;
+  return B.place}
+// stations in numbering order: down the left wall, along the back, then up the right wall
+function stationOrder(L){const P=labPlace(L);return [...P.left,...P.back,...[...P.right].reverse()]}
+function stationCount(L){return stationOrder(L).length}
+function stationWall(L,st){const P=labPlace(L);for(const w of ['left','back','right']){const i=P[w].indexOf(st);if(i>=0)return {wall:w,pos:i,len:P[w].length}}return {wall:'back',pos:0,len:1}}
+function moveStation(L,st,wall,idx){const P=labPlace(L);
+  for(const w of ['left','back','right']){const i=P[w].indexOf(st);if(i>=0)P[w].splice(i,1)} // idx counts positions without this station
+  idx=Math.max(0,Math.min(idx==null?P[wall].length:idx,P[wall].length));P[wall].splice(idx,0,st);labPlace(L)}
+function setWallCount(L,wall,n){const P=labPlace(L),list=P[wall];
+  if(n<list.length){if(wall==='right')list.splice(0,list.length-n);else list.splice(n)} // remove the last stations in numbering order
+  else{const used=new Set(stationOrder(L));let next=0;while(list.length<n){while(used.has(next))next++;
+    if(wall==='right')list.unshift(next);else list.push(next);used.add(next)}} // new right-wall stations continue the numbering up the wall
+  labPlace(L)}
+const AISLE=0.45; // width of an aisle, in seats
+function numRows(L){return L.feat.rows?L.rowDefs.length:0}
+function rowLen(L,r){const d=L.rowDefs[r];return d?d.blocks.reduce((a,b)=>a+b,0):0}
+function parsePattern(v){const parts=String(v).split(/[-–,+\s]+/).map(x=>parseInt(x)).filter(x=>x>=0);
+  const b=parts.filter(x=>x>0).map(x=>Math.min(20,x));return b.length?b:null}
+function deskSeats(L){ // seats in rows
+  const out=[];if(!L.feat.rows)return out;
+  L.rowDefs.forEach((d,r)=>{const n=rowLen(L,r);for(let c=0;c<n;c++){const id=`0-${r}-${c}`;out.push({id,s:0,r,c,disabled:L.disabled.includes(id)})}});
   return out;
 }
+function tableSeats(L){const out=[],T=L.tables;if(!L.feat.tables)return out;
+  for(let t=0;t<T.count;t++)for(let k=0;k<T.seats;k++){const id=`T${t}-${k}`;out.push({id,t,k,disabled:L.disabled.includes(id)})}return out}
+function uLen(L){const U=L.ushape;return U.left+U.back+U.right}
+function uSeats(L){const out=[];if(!L.feat.ushape)return out;for(let k=0;k<uLen(L);k++){const id=`U${k}`;out.push({id,k,disabled:L.disabled.includes(id)})}return out}
+function stationName(L,n){const v=(labCfg(L).names||[])[n];return (v&&v.trim())||`${labCfg(L).word||'Station'} ${n+1}`}
+function tableName(L,t){return `${L.tables.word||'Table'} ${t+1}`}
+function labSeats(L){
+  const out=[],B=labCfg(L);if(!L.feat.walls)return out;
+  for(const st of stationOrder(L))for(let k=0;k<B.spots;k++){const id=`L${st}-${k}`;out.push({id,lab:true,st,k,disabled:L.disabled.includes(id)})}
+  return out;
+}
+function middleSeats(L){return deskSeats(L).concat(tableSeats(L),uSeats(L))}
+function allSeats(L){return middleSeats(L).concat(labSeats(L))}
 function activeSeats(L){return allSeats(L).filter(x=>!x.disabled)}
-function parseSeat(id){const [s,r,c]=id.split('-').map(Number);return {s,r,c}}
-function seatLabel(id){const p=parseSeat(id);return `Sec ${p.s+1} R${p.r+1} S${p.c+1}`}
-function isNeighbor(a,b,mode){
-  const A=parseSeat(a),B=parseSeat(b);
-  if(A.s!==B.s) return false;
-  const dr=Math.abs(A.r-B.r),dc=Math.abs(A.c-B.c);
-  if(dr===0&&dc===1) return true;
-  if(mode!=='side'&&dc===0&&dr===1) return true;
-  if(mode==='all'&&dr===1&&dc===1) return true;
-  return false;
+function isLab(id){return id[0]==='L'}
+function parseSeat(id){
+  if(id[0]==='L'){const [st,k]=id.slice(1).split('-').map(Number);return {type:'wall',lab:true,st,k,group:'L'+st}}
+  if(id[0]==='T'){const [t,k]=id.slice(1).split('-').map(Number);return {type:'table',t,k,group:'T'+t}}
+  if(id[0]==='U')return {type:'u',k:+id.slice(1)};
+  const [s_,r,c]=id.split('-').map(Number);return {type:'row',r,c}}
+function seatLabel(id){const p=parseSeat(id),L=C().layout;
+  if(p.type==='wall')return `${stationName(L,p.st)} · ${p.k+1}`;
+  if(p.type==='table')return `${tableName(L,p.t)} · ${p.k+1}`;
+  if(p.type==='u')return `U · ${p.k+1}`;
+  return `Row ${p.r+1} · Seat ${p.c+1}`}
+// horizontal positions of row seats, accounting for aisles and left/center/right alignment
+function rowInfo(L){
+  const rows=L.rowDefs.map(d=>{const xs=[],blk=[];let pos=0;d.blocks.forEach((n,bi)=>{if(bi)pos+=AISLE;for(let i=0;i<n;i++){xs.push(pos+0.5);blk.push(bi);pos++}});return {xs,blk,w:pos,align:d.align||'center'}});
+  const maxW=Math.max(1,...rows.map(r=>r.w));
+  rows.forEach(r=>{const off=r.align==='left'?0:r.align==='right'?maxW-r.w:(maxW-r.w)/2;r.xs=r.xs.map(x=>x+off)});
+  return {rows,center:maxW/2};
+}
+function sideOf(d,tol){return Math.abs(d)<tol?0:Math.sign(d)}
+function seatGeo(id,RI){const L=C().layout,P=parseSeat(id);
+  if(P.type==='wall'){const W=stationWall(L,P.st);const side=W.wall==='left'?-1:W.wall==='right'?1:Math.sign(W.pos-(W.len-1)/2);return {...P,side,front:false,depth:0}}
+  if(P.type==='table'){const T=L.tables,col=P.t%T.perRow,tr=Math.floor(P.t/T.perRow),cols=Math.min(T.perRow,T.count);
+    return {...P,side:sideOf(col-(cols-1)/2,0.1),front:tr<L.frontRows,depth:tr}}
+  if(P.type==='u'){const U=L.ushape;let side,front=false;
+    if(P.k<U.left){side=-1;front=P.k<L.frontRows}
+    else if(P.k<U.left+U.back){side=sideOf(P.k-U.left-(U.back-1)/2,0.1)}
+    else{side=1;front=(U.left+U.back+U.right-1-P.k)<L.frontRows}
+    return {...P,side,front,depth:0}}
+  RI=RI||rowInfo(L);const row=RI.rows[P.r];const x=row?row.xs[P.c]:0;
+  return {...P,x,block:row?row.blk[P.c]:0,side:sideOf(x-RI.center,0.3),front:P.r<L.frontRows,depth:P.r};
+}
+// "next to each other" in the plain sense (used for recent-neighbor tracking)
+function isNeighbor(a,b){const A=seatGeo(a),B=seatGeo(b);return geoNeighbor(A,B)}
+function geoNeighbor(A,B){
+  if(A.group||B.group)return !!(A.group&&A.group===B.group);
+  if(A.type==='u'||B.type==='u')return A.type==='u'&&B.type==='u'&&Math.abs(A.k-B.k)===1;
+  return A.r===B.r&&A.block===B.block&&Math.abs(A.c-B.c)===1;
 }
 function pairKey(a,b){return a<b?a+'|'+b:b+'|'+a}
-function apartSet(c){
-  const set=new Map();
-  c.apart.forEach(g=>{for(let i=0;i<g.ids.length;i++)for(let j=i+1;j<g.ids.length;j++)set.set(pairKey(g.ids[i],g.ids[j]),g)});
-  return set;
+const RULES=[['lr','Not left/right of each other'],['fb','Not in front/behind'],['diag','Not diagonal'],['row','Not in the same row'],['gap','Every other row (at least one row between)'],['opp','Opposite sides of the room']];
+const REASON_RULES={behavior:{lr:1,fb:1,diag:1},cheating:{lr:1,fb:1,diag:1,row:1},both:{lr:1,fb:1,diag:1,row:1,gap:1},other:{lr:1}};
+const REASON_LABEL={behavior:'Behavior',cheating:'Cheating',both:'Both',other:'Other'};
+function pairRules(c){ // studentPair -> combined rules from every group they share
+  const m=new Map();
+  c.apart.forEach(g=>{for(let i=0;i<g.ids.length;i++)for(let j=i+1;j<g.ids.length;j++){const k=pairKey(g.ids[i],g.ids[j]);
+    const e=m.get(k)||{rules:{},groups:[]};RULES.forEach(([r])=>{if(g.rules[r])e.rules[r]=true});e.groups.push(g);m.set(k,e)}});
+  return m;
+}
+function violation(A,B,R){ // returns a short reason, or '' if these two seats are OK
+  if(A.group&&A.group===B.group) return A.type==='table'?'same table':'same station';
+  if(R.opp&&!(A.side*B.side<0)) return 'not on opposite sides';
+  if(A.type==='u'&&B.type==='u') return R.lr&&Math.abs(A.k-B.k)===1?'next to each other':'';
+  if(A.type!=='row'||B.type!=='row') return '';
+  const dr=Math.abs(A.r-B.r),dx=Math.abs(A.x-B.x);
+  if(R.lr&&dr===0&&A.block===B.block&&Math.abs(A.c-B.c)===1) return 'next to each other';
+  if(R.fb&&dr===1&&dx<0.75) return 'front/behind';
+  if(R.diag&&dr===1&&dx>=0.75&&dx<1.75) return 'diagonal';
+  if(R.row&&dr===0) return 'same row';
+  if(R.gap&&dr<=1) return 'rows too close';
+  return '';
 }
 
 /* ============ History stats ============ */
 function sortedCharts(c){return [...c.charts].sort((a,b)=>(a.date||'').localeCompare(b.date||'')||a.created-b.created)}
-function stats(c){
+function stats(c,excl){
   const seatCount={}; // stuId -> {seatId:n}
-  const charts=sortedCharts(c);
+  const charts=sortedCharts(c).filter(x=>x.id!==excl);
   charts.forEach(ch=>Object.entries(ch.seats).forEach(([seat,s])=>{(seatCount[s]=seatCount[s]||{});seatCount[s][seat]=(seatCount[s][seat]||0)+1}));
   const last=charts[charts.length-1];
   const lastNbr=new Set(); const lastNbrOf={};
   if(last){
     const ent=Object.entries(last.seats);
     for(let i=0;i<ent.length;i++)for(let j=i+1;j<ent.length;j++)
-      if(isNeighbor(ent[i][0],ent[j][0],'side')){lastNbr.add(pairKey(ent[i][1],ent[j][1]));
+      if(isNeighbor(ent[i][0],ent[j][0])){lastNbr.add(pairKey(ent[i][1],ent[j][1]));
         (lastNbrOf[ent[i][1]]=lastNbrOf[ent[i][1]]||[]).push(ent[j][1]);(lastNbrOf[ent[j][1]]=lastNbrOf[ent[j][1]]||[]).push(ent[i][1]);}
   }
   return {seatCount,last,lastNbr,lastNbrOf};
@@ -366,7 +767,7 @@ function generate(){
   const seats=activeSeats(L);
   const seatIds=seats.map(s=>s.id);
   const st=stats(c);
-  const apart=apartSet(c);
+  const prList=[...pairRules(c).entries()].map(([k,v])=>[...k.split('|'),v.rules]).filter(([a,b])=>stu(a)&&stu(b));
   const lockedSeats=new Set(Object.keys(c.locks).filter(k=>c.locks[k]&&c.current[k]&&seatIds.includes(k)));
   const lockedStu=new Set([...lockedSeats].map(k=>c.current[k]));
   const toPlace=c.students.filter(s=>!lockedStu.has(s.id)).map(s=>s.id);
@@ -375,12 +776,10 @@ function generate(){
     alert(`There are ${toPlace.length} students to place but only ${freeIdx.length} open seats. Add seats in Room Layout. Students who don't fit will stay in the "without a seat" list.`);
   }
   // neighbor pairs (wide = for keep-apart, side = for recent neighbors)
-  const nbrApart=[],nbrSide=[];
-  for(let i=0;i<seatIds.length;i++)for(let j=i+1;j<seatIds.length;j++){
-    if(isNeighbor(seatIds[i],seatIds[j],L.adj)) nbrApart.push([i,j]);
-    if(isNeighbor(seatIds[i],seatIds[j],'side')) nbrSide.push([i,j]);
-  }
-  const rowOf=seatIds.map(id=>parseSeat(id).r);
+  const RI=rowInfo(L);const geo=seatIds.map(id=>seatGeo(id,RI));
+  const nbrSide=[];
+  for(let i=0;i<seatIds.length;i++)for(let j=i+1;j<seatIds.length;j++)
+    if(geoNeighbor(geo[i],geo[j])) nbrSide.push([i,j]);
   const front=new Set(c.students.filter(s=>s.front).map(s=>s.id));
   const lastSeats=st.last?st.last.seats:{};
   const lastSeatOf={};Object.entries(lastSeats).forEach(([k,v])=>lastSeatOf[v]=k);
@@ -388,16 +787,22 @@ function generate(){
   const pen=(sid,i)=>{
     const id=seatIds[i];let p=0;
     const n=(st.seatCount[sid]||{})[id]||0; p+=n*10;
-    if(lastSeatOf[sid]===id) p+=40;
-    else if(lastSeatOf[sid]&&parseSeat(lastSeatOf[sid]).r===rowOf[i]&&parseSeat(lastSeatOf[sid]).s===parseSeat(id).s) p+=3; // same row & section, mild
-    if(front.has(sid)&&rowOf[i]>=L.frontRows) p+=500;
-    if(L.fillFront!==false) p+=rowOf[i]*6; // keep empty seats at the back
+    const last=lastSeatOf[sid],G=geo[i],LP=last?parseSeat(last):null;
+    if(last===id) p+=40;
+    else if(LP&&LP.group&&LP.group===G.group) p+=25; // same table / station as last time
+    else if(LP&&LP.type==='row'&&G.type==='row'&&LP.r===G.r) p+=3; // same row, mild
+    if(front.has(sid)&&!G.front) p+=500;
+    // which seats stay empty when there are more seats than students
+    const depthMax=Math.max(numRows(L),Math.ceil(L.tables.count/L.tables.perRow),1);const big=depthMax*6+15;
+    if(G.type==='wall'){if(L.fillOrder==='desks')p+=big;else if(L.fillOrder==='any'&&L.fillFront!==false)p+=Math.round((depthMax-1)*3)}
+    else{if(L.fillFront!==false)p+=G.depth*6;if(L.fillOrder==='lab')p+=big}
     return p;
   };
   function cost(occ){
     let s=0;
     for(let i=0;i<occ.length;i++) if(occ[i]) s+=pen(occ[i],i);
-    for(const [i,j] of nbrApart){const a=occ[i],b=occ[j];if(a&&b&&apart.has(pairKey(a,b))) s+=1000}
+    if(prList.length){const pos={};for(let i=0;i<occ.length;i++)if(occ[i])pos[occ[i]]=i;
+      for(const [a,b,R] of prList){const i=pos[a],j=pos[b];if(i!==undefined&&j!==undefined&&violation(geo[i],geo[j],R)) s+=1000}}
     for(const [i,j] of nbrSide){const a=occ[i],b=occ[j];if(a&&b&&st.lastNbr.has(pairKey(a,b))) s+=8}
     return s;
   }
@@ -420,67 +825,143 @@ function generate(){
     if(cur<bestCost){bestCost=cur;best=[...occ]}
   }
   const cur={};best.forEach((s,i)=>{if(s)cur[seatIds[i]]=s});
-  c.current=cur;selected=null;save();renderChart();
+  c.current=cur;c.currentFrom=null;selected=null;save();renderChart();
 }
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 
 /* ============ Room rendering ============ */
-function renderRoom(el,mode,opts={}){
-  const c=C(),L=c.layout;
-  const flip=mode==='chart'?L.flip:false;
-  el.innerHTML='';
-  const fb=document.createElement('div');fb.className='frontbar';fb.textContent='FRONT OF ROOM';
-  const secs=document.createElement('div');secs.className='sections';
-  const st=(mode==='chart'||mode==='heat')?stats(c):null;
-  const apart=mode==='chart'?apartSet(c):null;
-  const conflicts=mode==='chart'?findConflicts(c):new Set();
-  L.sections.forEach((sec,s)=>{
-    const g=document.createElement('div');g.className='section';
-    g.style.gridTemplateColumns=`repeat(${sec.cols},auto)`;
-    const rows=[...Array(L.rows).keys()];if(flip)rows.reverse();
-    const colsArr=[...Array(sec.cols).keys()];
-    for(const r of rows)for(const cc of colsArr){
-      const id=`${s}-${r}-${cc}`;const dis=L.disabled.includes(id);
-      const d=document.createElement('div');d.className='seat';d.dataset.id=id;
-      if(dis){d.classList.add('disabled');d.innerHTML=`<span class="lbl">${seatLabel(id)}</span>${mode==='layout'?'off':''}`;
-        if(mode==='layout') d.onclick=()=>toggleSeat(id);
-        g.appendChild(d);continue}
-      d.innerHTML=`<span class="lbl">${seatLabel(id)}</span>`;
-      if(mode==='layout'){d.innerHTML+='<span class="tag">desk</span>';d.onclick=()=>toggleSeat(id)}
-      else if(mode==='heat'){
-        const n=opts.student?((st.seatCount[opts.student]||{})[id]||0):0;
-        d.classList.add('heat'+Math.min(n,4));
-        d.innerHTML+=`<span class="nm">${n||''}</span>`;
-        d.style.cursor='default';
-      } else {
-        const sid=c.current[id];
-        if(sid&&stu(sid)){
-          const n=(st.seatCount[sid]||{})[id]||0;
-          d.innerHTML+=`<button class="lock ${c.locks[id]?'on':''}" title="Keep this student here when generating">🔒</button><span class="nm">${esc(nameOf(sid))}</span>`+(n?`<span class="tag">sat here ${n}×</span>`:'');
-          if(conflicts.has(id)) d.classList.add('conflict');
-          else if(stu(sid).front&&r>=L.frontRows) d.classList.add('front-miss');
-          else if(n) d.classList.add('repeat');
-          d.draggable=true;
-          d.ondragstart=e=>e.dataTransfer.setData('text/plain','seat:'+id);
-          d.querySelector('.lock').onclick=e=>{e.stopPropagation();c.locks[id]=!c.locks[id];save();renderChart()};
-        } else {d.classList.add('empty');d.innerHTML+='<span class="tag">empty</span>'}
-        if(selected&&selected.type==='seat'&&selected.id===id) d.classList.add('selected');
-        d.onclick=()=>clickSeat(id);
-        d.ondragover=e=>{e.preventDefault();d.classList.add('dragover')};
-        d.ondragleave=()=>d.classList.remove('dragover');
-        d.ondrop=e=>{e.preventDefault();d.classList.remove('dragover');const v=e.dataTransfer.getData('text/plain');const [t,x]=v.split(':');moveTo({type:t==='seat'?'seat':'stu',id:x},id)};
-      }
-      g.appendChild(d);
-    }
-    secs.appendChild(g);
-  });
-  if(flip){el.appendChild(secs);el.appendChild(fb)}else{el.appendChild(fb);el.appendChild(secs)}
+function seatNumbers(L){const m={};let n=1;const ch=middleSeats(L).filter(x=>!x.disabled),lb=labSeats(L).filter(x=>!x.disabled);
+  (L.numOrder==='lab'?lb.concat(ch):ch.concat(lb)).forEach(x=>m[x.id]=n++);return m}
+function cornerHTML(id,ctx){const L=C().layout,parts=[];const num=ctx.nums&&ctx.nums[id];
+  if(num)parts.push(`<span class="num">${num}</span>`);if(L.showLabels!==false)parts.push(esc(seatLabel(id)));
+  return parts.length?`<span class="lbl">${parts.join(' ')}</span>`:''}
+function makeSeat(id,mode,opts,ctx){
+  const c=C(),L=c.layout,P=seatGeo(id,ctx.RI),st=ctx.st;
+  const d=document.createElement('div');d.className='seat';d.dataset.id=id;
+  if(L.disabled.includes(id)){d.classList.add('disabled');d.innerHTML=`${L.showLabels!==false?`<span class="lbl">${esc(seatLabel(id))}</span>`:''}${mode==='layout'?'off':''}`;
+    if(mode==='layout') d.onclick=()=>toggleSeat(id);
+    return d}
+  d.innerHTML=cornerHTML(id,ctx);
+  if(mode==='view'){const sid=opts.seats[id];d.style.cursor='default';
+    if(sid&&stu(sid))d.innerHTML+=`<span class="nm">${esc(nameOf(sid))}</span>`;else{d.classList.add('empty');d.innerHTML+='<span class="tag">empty</span>'}
+    return d}
+  if(mode==='layout'){d.innerHTML+=`<span class="tag">${P.type==='wall'?'station spot':P.type==='table'?'table seat':P.type==='u'?'seat':(L.seatWord||'seat').toLowerCase()}</span>`;d.onclick=()=>toggleSeat(id)}
+  else if(mode==='heat'){
+    const n=opts.student?((st.seatCount[opts.student]||{})[id]||0):0;
+    d.classList.add('heat'+Math.min(n,4));
+    d.innerHTML+=`<span class="nm">${n||''}</span>`;
+    d.style.cursor='default';
+  } else {
+    const sid=c.current[id];
+    if(sid&&stu(sid)){
+      const n=(st.seatCount[sid]||{})[id]||0;
+      d.innerHTML+=`<button class="lock ${c.locks[id]?'on':''}" title="Keep this student here when generating">🔒</button><span class="nm">${esc(nameOf(sid))}</span>`+(n?`<span class="tag">sat here ${n}×</span>`:'');
+      if(ctx.conflicts.has(id)) d.classList.add('conflict');
+      else if(stu(sid).front&&!P.front) d.classList.add('front-miss');
+      else if(n) d.classList.add('repeat');
+      d.draggable=true;
+      d.ondragstart=e=>e.dataTransfer.setData('text/plain','seat:'+id);
+      d.querySelector('.lock').onclick=e=>{e.stopPropagation();c.locks[id]=!c.locks[id];save();renderChart()};
+    } else {d.classList.add('empty');d.innerHTML+='<span class="tag">empty</span>'}
+    if(selected&&selected.type==='seat'&&selected.id===id) d.classList.add('selected');
+    d.onclick=()=>clickSeat(id);
+    d.ondragover=e=>{e.preventDefault();d.classList.add('dragover')};
+    d.ondragleave=()=>d.classList.remove('dragover');
+    d.ondrop=e=>{e.preventDefault();d.classList.remove('dragover');const v=e.dataTransfer.getData('text/plain');const [t,x]=v.split(':');moveTo({type:t==='seat'?'seat':'stu',id:x},id)};
+  }
+  return d;
 }
+function renderRoom(el,mode,opts={}){
+  const c=C(),L=c.layout,B=labCfg(L),F=L.feat;
+  if(!L.type){el.innerHTML=`<div class="note" style="margin:30px auto;max-width:480px;text-align:center">This class doesn't have a room set up yet.<br>Go to <b>Room Layout</b> and choose a classroom type.<div style="margin-top:8px"><button class="small primary" onclick="showTab('layout')">Set up the room</button></div></div>`;return}
+  const ctx={st:(mode==='chart'||mode==='heat')?stats(c,mode==='chart'?editingChart(c)?.id:null):null,conflicts:mode==='chart'?findConflicts(c).seats:new Set(),nums:L.showNums?seatNumbers(L):null,RI:rowInfo(L)};
+  el.innerHTML='';
+  const wrap=document.createElement('div');wrap.className='roomwrap'+((mode==='chart'||mode==='view')&&L.flip?' flipped':'');
+  const front=document.createElement('div');front.className='room-front';
+  const desks=[F.desk1?['left',L.front.left||'Teacher Desk']:null,F.desk2?['right',L.front.right||'Demo Table']:null].filter(Boolean);
+  const SZ=L.front.size||defaultDeskSizes();
+  front.innerHTML=`<div class="whiteboard" data-k="board">${esc(L.front.board||'WHITEBOARD')}</div>`+(desks.length?`<div class="front-desks">${desks.map(([k,n])=>{const z=SZ[k]||{w:46,h:44};return `<div class="teacherdesk" data-k="${k}" style="width:${z.w}%;min-height:${z.h}px">${esc(n)}</div>`}).join('')}</div>`:'');
+  if(mode==='layout')front.querySelectorAll('[data-k]').forEach(e=>{e.style.cursor='pointer';e.title='Click to rename';
+    e.onclick=()=>{const k=e.dataset.k,v=prompt('New name:',L.front[k]||e.textContent);if(v===null||!v.trim())return;L.front[k]=v.trim();save();renderLayout()}});
+  wrap.appendChild(front);
+  const center=document.createElement('div');center.className='room-center';
+  const stack=document.createElement('div');stack.className='center-stack';
+  if(F.rows){
+    const chairs=document.createElement('div');chairs.className='chairs';
+    L.rowDefs.forEach((d,r)=>{
+      const row=document.createElement('div');row.className='chairrow';
+      const lb=document.createElement('span');lb.className='rowlbl';lb.textContent=`Row ${r+1}`;row.appendChild(lb);
+      const inner=document.createElement('div');inner.className='rowseats';inner.style.justifyContent=d.align==='left'?'flex-start':d.align==='right'?'flex-end':'center';
+      const n=rowLen(L,r);let c0=0;
+      d.blocks.forEach((cnt,bi)=>{if(bi){const a=document.createElement('span');a.className='aisle';inner.appendChild(a)}
+        for(let i=0;i<cnt;i++,c0++){const seat=makeSeat(`0-${r}-${c0}`,mode,opts,ctx);
+          if(d.curve&&n>2){const t=(c0-(n-1)/2)/((n-1)/2);seat.style.marginTop=Math.round(30*(1-t*t))+'px'}
+          inner.appendChild(seat)}});
+      row.appendChild(inner);
+      const pad=document.createElement('span');pad.className='rowlbl';row.appendChild(pad);
+      chairs.appendChild(row);
+    });
+    stack.appendChild(chairs);
+  }
+  const group=(cls,title,ids,toggle)=>{const box=document.createElement('div');box.className=cls;
+    const h=document.createElement('h4');h.textContent=title;if(mode==='layout'){h.className='toggle';h.title='Turn this whole group on/off';h.onclick=()=>toggleGroup(ids)}
+    box.appendChild(h);const sp=document.createElement('div');sp.className='spots';ids.forEach(id=>sp.appendChild(makeSeat(id,mode,opts,ctx)));box.appendChild(sp);return box};
+  if(F.tables){const T=L.tables,g=document.createElement('div');g.className='tables';g.style.gridTemplateColumns=`repeat(${Math.min(T.perRow,T.count)},auto)`;
+    for(let t=0;t<T.count;t++)g.appendChild(group('tbl'+(T.shape==='round'?' round':''),tableName(L,t),[...Array(T.seats).keys()].map(k=>`T${t}-${k}`)));
+    stack.appendChild(g)}
+  if(F.ushape){const U=L.ushape,u=document.createElement('div');u.className='ushape';
+    const arm=ids=>{const a=document.createElement('div');a.className='uarm';ids.forEach(id=>a.appendChild(makeSeat(id,mode,opts,ctx)));return a};
+    u.appendChild(arm([...Array(U.left).keys()].map(k=>`U${k}`)));
+    const fl=document.createElement('div');fl.className='ufloor';fl.textContent='open floor';u.appendChild(fl);
+    u.appendChild(arm([...Array(U.right).keys()].map(i=>`U${U.left+U.back+U.right-1-i}`)));
+    const bot=document.createElement('div');bot.className='ubottom';for(let i=0;i<U.back;i++)bot.appendChild(makeSeat(`U${U.left+i}`,mode,opts,ctx));u.appendChild(bot);
+    stack.appendChild(u)}
+  center.appendChild(stack);wrap.appendChild(center);
+  if(F.walls){
+    const PL=labPlace(L),edit=mode==='layout';
+    const station=n=>{const box=group('station',stationName(L,n),[...Array(B.spots).keys()].map(k=>`L${n}-${k}`));box.dataset.st=n;
+      if(edit){box.classList.add('movable');box.draggable=true;box.title='Drag to move this station';
+        box.ondragstart=e=>{dragStation=n;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','station:'+n);setTimeout(()=>box.classList.add('dragging'),0)};
+        box.ondragend=()=>{dragStation=null;box.classList.remove('dragging');clearDropMarks()}}
+      return box};
+    const wall=(name,list)=>{if(!list.length&&!edit)return;const w=document.createElement('div');w.className='wall wall-'+name;
+      list.forEach(n=>w.appendChild(station(n)));
+      if(!list.length)w.innerHTML=`<div class="wall-empty">${name==='back'?'Back':name==='left'?'Left':'Right'} wall<br>drop a station here</div>`;
+      if(edit)wireWallDrop(w,name);
+      wrap.appendChild(w)};
+    wall('left',PL.left);wall('back',PL.back);wall('right',PL.right);
+  }
+  el.appendChild(wrap);
+  fitRoom(el);
+}
+// shrink the room map so it fits the space available (never enlarges)
+function fitRoom(el){const w=el.querySelector('.roomwrap');if(!w||!el.offsetParent)return;w.style.zoom='';
+  const avail=el.clientWidth-24,need=w.offsetWidth;if(need>avail&&avail>250)w.style.zoom=(avail/need).toFixed(3)}
+let fitT;window.addEventListener('resize',()=>{clearTimeout(fitT);fitT=setTimeout(()=>document.querySelectorAll('.tab.active .room').forEach(fitRoom),120)});
+// ---- dragging wall stations (Room Layout) ----
+let dragStation=null;
+function clearDropMarks(){document.querySelectorAll('.dropwall,.ins-before').forEach(e=>e.classList.remove('dropwall','ins-before'))}
+function dropIndex(w,name,e){const vert=name!=='back',p=vert?e.clientY:e.clientX;
+  const kids=[...w.children].filter(k=>k.classList.contains('station')&&+k.dataset.st!==dragStation);
+  for(let i=0;i<kids.length;i++){const r=kids[i].getBoundingClientRect();if(p<(vert?r.top+r.height/2:r.left+r.width/2))return {idx:i,before:kids[i]}}
+  return {idx:kids.length,before:null}}
+function wireWallDrop(w,name){
+  w.ondragover=e=>{if(dragStation===null)return;e.preventDefault();e.dataTransfer.dropEffect='move';clearDropMarks();w.classList.add('dropwall');
+    const d=dropIndex(w,name,e);if(d.before)d.before.classList.add('ins-before')};
+  w.ondragleave=e=>{if(!w.contains(e.relatedTarget))clearDropMarks()};
+  w.ondrop=e=>{if(dragStation===null)return;e.preventDefault();const st=dragStation,d=dropIndex(w,name,e);dragStation=null;clearDropMarks();
+    moveStation(C().layout,st,name,d.idx);save();renderLayout();setStatus('Station moved')}}
+function toggleGroup(ids){const L=C().layout;
+  const allOff=ids.every(id=>L.disabled.includes(id));
+  if(allOff)L.disabled=L.disabled.filter(d=>!ids.includes(d));else ids.forEach(id=>{if(!L.disabled.includes(id))L.disabled.push(id);delete C().current[id]});
+  save();renderLayout()}
 function findConflicts(c){
-  const apart=apartSet(c),bad=new Set(),ent=Object.entries(c.current);
-  for(let i=0;i<ent.length;i++)for(let j=i+1;j<ent.length;j++)
-    if(apart.has(pairKey(ent[i][1],ent[j][1]))&&isNeighbor(ent[i][0],ent[j][0],c.layout.adj)){bad.add(ent[i][0]);bad.add(ent[j][0])}
-  return bad;
+  const seats=new Set(),pairs=[],where={},RI=rowInfo(c.layout);
+  for(const [k,v] of Object.entries(c.current))where[v]=k;
+  for(const [k,e] of pairRules(c)){const [a,b]=k.split('|');if(!where[a]||!where[b])continue;
+    const why=violation(seatGeo(where[a],RI),seatGeo(where[b],RI),e.rules);
+    if(why){seats.add(where[a]);seats.add(where[b]);pairs.push({a,b,why})}}
+  return {seats,pairs};
 }
 function toggleSeat(id){const L=C().layout;const i=L.disabled.indexOf(id);if(i>=0)L.disabled.splice(i,1);else{L.disabled.push(id);delete C().current[id]}save();renderLayout()}
 
@@ -507,8 +988,52 @@ function moveTo(src,target){
 function unseat(seatId){const c=C();delete c.current[seatId];delete c.locks[seatId];selected=null;save();renderChart()}
 
 /* ============ Chart tab ============ */
+let viewId=null; // id of a saved chart being looked at in the Seating Chart tab
+function editingChart(c){return c.currentFrom?c.charts.find(x=>x.id===c.currentFrom)||null:null}
+function sameSeats(a,b){const ka=Object.keys(a),kb=Object.keys(b);return ka.length===kb.length&&ka.every(k=>a[k]===b[k])}
+let filledFor=undefined; // which chart the name/date boxes were last filled from
+function startEditing(c,ch){
+  const ed=editingChart(c);
+  const unsaved=Object.keys(c.current).length&&!(ed&&sameSeats(c.current,ed.seats))&&!sameSeats(c.current,ch.seats)&&!c.charts.some(x=>sameSeats(x.seats,c.current));
+  if(unsaved&&!confirm('Your current arrangement has changes that aren\'t saved. Replace it with this saved chart?'))return false;
+  c.current={...ch.seats};c.locks={};c.currentFrom=ch.id;viewId=null;filledFor=undefined;save();return true;
+}
+function renderPastSel(c){
+  const list=sortedCharts(c).reverse();$('pastCount').textContent=`(${list.length})`;
+  $('pastSel').innerHTML=`<option value="">Current arrangement (editable)</option>`+list.map(ch=>`<option value="${ch.id}" ${ch.id===viewId?'selected':''}>${esc(ch.label||'Untitled')} — ${esc(ch.date||'')}</option>`).join('');
+  const ed=editingChart(c),key=ed?ed.id:null;
+  if(filledFor!==key){filledFor=key;$('saveName').value=ed?ed.label||'':'';$('saveDate').value=ed?ed.date||'':new Date().toISOString().slice(0,10)}
+  $('saveName').placeholder=`Chart ${c.charts.length+1}`;if(!$('saveDate').value)$('saveDate').value=new Date().toISOString().slice(0,10);
+  $('saveTitle').textContent=ed?'Editing a saved chart':'Save to history';
+  $('saveChartBtn').style.display=ed?'':'none';
+  $('saveNewBtn').className=ed?'':'primary';
+  $('saveHelp').textContent=ed?'"Save chart" updates this saved chart. "Save as new chart" keeps the original and saves a copy.':'Saved charts are used to avoid putting students back in the same seats.';
+}
 function renderChart(){
   const c=C();
+  const viewing=viewId?c.charts.find(x=>x.id===viewId):null;if(!viewing)viewId=null;
+  renderPastSel(c);
+  document.querySelectorAll('#tab-chart .editonly').forEach(e=>e.style.display=viewing?'none':'');
+  if(viewing)$('editBar').style.display='none';
+  if(viewing){
+    $('flipView').checked=!!c.layout.flip;
+    const n=Object.keys(viewing.seats).length;
+    $('viewBar').style.display='';$('viewBar').innerHTML=`<span>Viewing saved chart <b>${esc(viewing.label||'Untitled')}</b> (${esc(viewing.date||'')}, ${n} students)</span>
+      <button class="small primary" id="vbEdit">Edit chart</button> <button class="small" id="vbBack">Back to current arrangement</button>`;
+    $('vbBack').onclick=()=>{viewId=null;renderChart()};
+    $('vbEdit').onclick=()=>{if(startEditing(c,viewing))renderChart()};
+    $('printTitle').textContent=`${c.name} — ${viewing.label||'Seating Chart'} — ${viewing.date||''}`;
+    renderRoom($('chartRoom'),'view',{seats:viewing.seats});
+    return;
+  }
+  $('viewBar').style.display='none';
+  const ed=editingChart(c);
+  if(ed){const dirty=!sameSeats(c.current,ed.seats);
+    $('editBar').style.display='';$('editBar').innerHTML=`<span>Editing saved chart <b>${esc(ed.label||'Untitled')}</b> (${esc(ed.date||'')}) — ${dirty?'<span class="dirty">unsaved changes</span>':'<span class="clean">all changes saved</span>'}</span>
+      <button class="small primary" id="ebSave" ${dirty?'':'disabled'}>Save chart</button> <button class="small" id="ebStop">Done editing</button>`;
+    $('ebSave').onclick=()=>$('saveChartBtn').click();
+    $('ebStop').onclick=()=>{if(dirty&&!confirm('You have unsaved changes to this chart. Stop editing anyway? (Your arrangement stays on screen, but the saved chart won\'t change.)'))return;c.currentFrom=null;save();renderChart()};
+  } else $('editBar').style.display='none';
   // remove stale assignments
   const valid=new Set(activeSeats(c.layout).map(s=>s.id));const ids=new Set(c.students.map(s=>s.id));
   for(const k in c.current) if(!valid.has(k)||!ids.has(c.current[k])) delete c.current[k];
@@ -519,7 +1044,7 @@ function renderChart(){
   const tray=$('tray');tray.innerHTML='';
   const un=c.students.filter(s=>!seated.has(s.id));
   $('trayCount').textContent=`(${un.length})`;
-  un.forEach(s=>{const ch=document.createElement('span');ch.className='chip';ch.textContent=s.name;ch.draggable=true;
+  un.forEach(s=>{const ch=document.createElement('span');ch.className='chip';ch.textContent=fmtName(s);ch.draggable=true;
     if(selected&&selected.type==='stu'&&selected.id===s.id)ch.classList.add('selected');
     ch.ondragstart=e=>e.dataTransfer.setData('text/plain','stu:'+s.id);
     ch.onclick=()=>{selected=(selected&&selected.id===s.id)?null:{type:'stu',id:s.id};renderChart()};
@@ -529,17 +1054,15 @@ function renderChart(){
   tray.ondrop=e=>{e.preventDefault();const [t,x]=e.dataTransfer.getData('text/plain').split(':');if(t==='seat')unseat(x)};
   tray.onclick=e=>{if(e.target===tray&&selected&&selected.type==='seat')unseat(selected.id)};
   // issues
-  const iss=[];const st=stats(c);const conf=findConflicts(c);
+  const iss=[];const st=stats(c,editingChart(c)?.id);const conf=findConflicts(c);
   if(!c.students.length) iss.push('No students yet. Add them in <b>Roster &amp; Import</b>.');
   const seatsN=activeSeats(c.layout).length;
   if(c.students.length>seatsN) iss.push(`<b>${c.students.length}</b> students but only <b>${seatsN}</b> seats.`);
-  if(conf.size){const ent=Object.entries(c.current),ap=apartSet(c),pairs=[];
-    for(let i=0;i<ent.length;i++)for(let j=i+1;j<ent.length;j++)if(ap.has(pairKey(ent[i][1],ent[j][1]))&&isNeighbor(ent[i][0],ent[j][0],c.layout.adj))pairs.push(`${esc(nameOf(ent[i][1]))} &amp; ${esc(nameOf(ent[j][1]))}`);
-    iss.push(`<span style="color:var(--bad)">Keep-apart conflict: ${pairs.join('; ')}</span>`)}
+  if(conf.pairs.length) iss.push(`<span style="color:var(--bad)">Keep-apart conflict: ${conf.pairs.map(x=>`${esc(nameOf(x.a))} &amp; ${esc(nameOf(x.b))} (${x.why})`).join('; ')}</span>`+(conf.pairs.length?' <span class="muted">Try generating again. If it keeps happening, the rules may be too strict for this room.</span>':''));
   let rep=0,same=0;const lastOf={};if(st.last)Object.entries(st.last.seats).forEach(([k,v])=>lastOf[v]=k);
   for(const [k,v] of Object.entries(c.current)){if((st.seatCount[v]||{})[k])rep++;if(lastOf[v]===k)same++}
   if(Object.keys(c.current).length&&c.charts.length) iss.push(`${rep} student(s) are in a seat they've used before; ${same} are in the same seat as the last saved chart.`);
-  let nb=0;for(const [k,v] of Object.entries(c.current))for(const [k2,v2] of Object.entries(c.current))if(k<k2&&isNeighbor(k,k2,'side')&&st.lastNbr.has(pairKey(v,v2)))nb++;
+  let nb=0;for(const [k,v] of Object.entries(c.current))for(const [k2,v2] of Object.entries(c.current))if(k<k2&&st.lastNbr.has(pairKey(v,v2))&&isNeighbor(k,k2))nb++;
   if(st.last&&Object.keys(c.current).length) iss.push(`${nb} pair(s) are sitting next to the same person as last time.`);
   if(!iss.length) iss.push('Looks good.');
   $('issues').innerHTML=iss.map(x=>`<li>${x}</li>`).join('');
@@ -547,197 +1070,460 @@ function renderChart(){
 
 /* ============ Roster tab ============ */
 function cleanName(s){return s.replace(/[|_~`^*#<>{}\[\]=\\]/g,' ').replace(/\s+/g,' ').replace(/^[\s,.\-'"]+|[\s,.\-'"]+$/g,'').trim()}
+function nameKey(s){return (s.first||'').trim().toLowerCase()}
 function addNames(names){
-  const c=C();const have=new Map(c.students.map(s=>[s.name.toLowerCase(),s.id]));const ids=[];let added=0;
-  names.forEach(n=>{n=cleanName(n);if(!n)return;const k=n.toLowerCase();
-    if(have.has(k)){ids.push(have.get(k));return}
-    const s={id:uid(),name:n,front:false};c.students.push(s);have.set(k,s.id);ids.push(s.id);added++});
+  const c=C();
+  const parsed=names.map(firstNameOf).filter(Boolean);
+  // roster students by name; each one can be matched once per import, so two students with the same name stay two students
+  const pool={};c.students.forEach(s=>{(pool[nameKey(s)]=pool[nameKey(s)]||[]).push(s.id)});
+  const ids=[];let added=0;
+  parsed.forEach(first=>{
+    const k=first.toLowerCase(),hit=pool[k]&&pool[k].length?pool[k].shift():null;
+    if(hit){ids.push(hit);return}
+    const s={id:uid(),first,front:false};c.students.push(s);ids.push(s.id);added++});
   save();return {ids,added};
 }
+function dupNames(c){const cnt={};c.students.forEach(s=>{const k=nameKey(s);cnt[k]=(cnt[k]||0)+1});
+  return [...new Set(c.students.filter(s=>cnt[nameKey(s)]>1).map(fmtName))]}
+function removeStudent(c,s){
+  c.students=c.students.filter(x=>x.id!==s.id);
+  c.apart.forEach(g=>g.ids=g.ids.filter(x=>x!==s.id));c.apart=c.apart.filter(g=>g.ids.length>1);
+  c.charts.forEach(ch=>{for(const k in ch.seats)if(ch.seats[k]===s.id)delete ch.seats[k]});
+  for(const k in c.current)if(c.current[k]===s.id)delete c.current[k];
+}
+let editingId=null;
 function renderRoster(){
-  const c=C();$('rosterCount').textContent=`(${c.students.length})`;
+  const c=C();$('rosterCount').textContent=`(${c.students.length} student${c.students.length===1?'':'s'})`;
+  const d=dupNames(c);$('dupWarn').style.display=d.length?'':'none';
+  $('dupWarn').textContent=d.length?`More than one student is named ${d.join(', ')}. They will look the same on seating charts.`:'';
   const tb=$('rosterBody');tb.innerHTML='';
   c.students.forEach(s=>{
     const tr=document.createElement('tr');
-    tr.innerHTML=`<td><input type="text" value="${esc(s.name)}" style="width:100%"></td><td><input type="checkbox" ${s.front?'checked':''}></td><td><button class="small danger">Remove</button></td>`;
-    const [nm,fr]=tr.querySelectorAll('input');
-    nm.onchange=()=>{s.name=cleanName(nm.value)||s.name;save()};
-    fr.onchange=()=>{s.front=fr.checked;save()};
-    tr.querySelector('button').onclick=()=>{if(!confirm(`Remove ${s.name}? Their history in saved charts will also be removed.`))return;
-      c.students=c.students.filter(x=>x.id!==s.id);
-      c.apart.forEach(g=>g.ids=g.ids.filter(x=>x!==s.id));c.apart=c.apart.filter(g=>g.ids.length>1);
-      c.charts.forEach(ch=>{for(const k in ch.seats)if(ch.seats[k]===s.id)delete ch.seats[k]});
-      for(const k in c.current)if(c.current[k]===s.id)delete c.current[k];
-      save();renderRoster()};
+    if(editingId===s.id){
+      tr.innerHTML=`<td><input type="text" class="ef" value="${esc(s.first||'')}" placeholder="First name" style="width:100%;min-width:90px"></td>
+        <td></td><td style="white-space:nowrap"><button class="small primary sv">Save</button> <button class="small cn">Cancel</button></td>`;
+      const doSave=()=>{const f=firstNameOf(tr.querySelector('.ef').value);
+        if(!f)return alert('Enter a first name.');s.first=f;editingId=null;save();setStatus('Name saved');renderRoster()};
+      tr.querySelector('.sv').onclick=doSave;
+      tr.querySelectorAll('input').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')doSave();if(e.key==='Escape'){editingId=null;renderRoster()}});
+      tr.querySelector('.cn').onclick=()=>{editingId=null;renderRoster()};
+      tb.appendChild(tr);setTimeout(()=>tr.querySelector('.ef').focus(),0);return;
+    }
+    tr.innerHTML=`<td>${esc(fmtName(s))}</td><td><input type="checkbox" ${s.front?'checked':''}></td><td style="white-space:nowrap"><button class="small rn">Rename</button> <button class="small danger">Remove</button></td>`;
+    tr.querySelector('input').onchange=e=>{s.front=e.target.checked;save()};
+    tr.querySelector('.rn').onclick=()=>{editingId=s.id;renderRoster()};
+    tr.querySelector('.danger').onclick=()=>{if(!confirm(`Remove ${fmtName(s)}? Their history in saved charts will also be removed.`))return;removeStudent(c,s);save();renderRoster()};
     tb.appendChild(tr);
   });
   if(!c.students.length) tb.innerHTML='<tr><td colspan="3" class="muted">No students yet.</td></tr>';
 }
-$('addOneBtn').onclick=()=>{const v=$('oneName').value;if(!cleanName(v))return;addNames([v]);$('oneName').value='';renderRoster()};
-$('oneName').onkeydown=e=>{if(e.key==='Enter')$('addOneBtn').click()};
-$('sortRosterBtn').onclick=()=>{C().students.sort((a,b)=>a.name.localeCompare(b.name));save();renderRoster()};
+$('addOneBtn').onclick=()=>{const f=firstNameOf($('oneFirst').value);if(!f)return;
+  const c=C();const s={id:uid(),first:f,front:false};
+  if(c.students.some(x=>nameKey(x)===nameKey(s))&&!confirm(`A student named ${f} is already on the roster. Add another ${f}?`))return;
+  c.students.push(s);save();$('oneFirst').value='';$('oneFirst').focus();renderRoster()};
+$('oneFirst').onkeydown=e=>{if(e.key==='Enter')$('addOneBtn').click()};
+$('sortRosterBtn').onclick=()=>{C().students.sort((a,b)=>fmtName(a).localeCompare(fmtName(b)));save();renderRoster()};
+/* ============ File import ============ */
+let importGrid=null; // 2D array of names (strings, '' = empty seat) when a seating-grid file is loaded
+const NOISE=new Set(['seat','row','front','back','teacher','desk','room','period','per','class','chart','seating','door','board','whiteboard','aeries','gr','grade','empty','open','window','id','stu']);
+function cellToName(v){
+  const parts=String(v??'').split(/[\r\n]+/).map(l=>l.split(/\s+/).filter(t=>t&&!/\d/.test(t)&&!NOISE.has(t.toLowerCase().replace(/[^a-z]/g,''))).join(' ')).filter(l=>/[A-Za-z]{2,}/.test(l));
+  return cleanName(parts.join(' '));
+}
+function getNamesList(){return $('namesText').value.split('\n').filter(l=>cleanName(l))}
+function getGridNames(){return importGrid.flat().filter(Boolean)}
 $('addNamesBtn').onclick=()=>{
-  const lines=$('namesText').value.split('\n').filter(l=>cleanName(l));
-  if(!lines.length)return alert('Enter some names first.');
-  const r=addNames(lines);renderRoster();alert(`Added ${r.added} new student(s). ${lines.length-r.added} were already on the roster.`);
+  const names=importGrid?getGridNames():getNamesList();
+  if(!names.length)return alert('There are no names to add yet.');
+  const r=addNames(names);renderRoster();alert(`Added ${r.added} new student(s). ${names.length-r.added} were already on the roster.`);
 };
 $('addPastBtn').onclick=()=>{
-  const c=C();const raw=$('namesText').value.split('\n');
-  // group into rows by blank lines
-  let rows=[[]];raw.forEach(l=>{if(!cleanName(l)){if(rows[rows.length-1].length)rows.push([])}else rows[rows.length-1].push(l)});
-  rows=rows.filter(r=>r.length);
-  if(!rows.length)return alert('Enter some names first.');
-  if($('imgFront').value==='bottom') rows.reverse();
-  const flat=rows.flat();const r=addNames(flat);
-  // fill seats in order: row by row, sections left->right, cols left->right
-  const L=c.layout;const order=[];
-  for(let rr=0;rr<L.rows;rr++)L.sections.forEach((sec,s)=>{for(let cc=0;cc<sec.cols;cc++){const id=`${s}-${rr}-${cc}`;if(!L.disabled.includes(id))order.push(id)}});
-  const seats={};r.ids.forEach((sid,i)=>{if(order[i])seats[order[i]]=sid});
-  const date=$('pastDate').value||new Date().toISOString().slice(0,10);
-  c.charts.push({id:uid(),date,label:'Imported from picture',seats,created:Date.now()});
+  const c=C(),L=c.layout,date=$('pastDate').value||new Date().toISOString().slice(0,10);
+  const seats={};let skipped=0,count=0;
+  if(importGrid){
+    let rows=importGrid.filter(r=>r.some(Boolean));
+    if(!rows.length)return alert('There are no names to record.');
+    if($('imgFront').value==='bottom') rows=[...rows].reverse();
+    const ncol=Math.max(...rows.map(r=>r.length));
+    const cols=[...Array(ncol).keys()].filter(ci=>rows.some(r=>r[ci])); // empty columns (aisles) are ignored
+    if($('matchLayout').checked){L.feat.rows=true;if(!L.type)L.type='rows';L.rowDefs=rows.map(()=>({blocks:[cols.length],align:'center',curve:false}));L.disabled=L.disabled.filter(d=>!/^0-/.test(d));c.current={};c.locks={}}
+    const r=addNames(rows.flat().filter(Boolean));let ni=0; // r.ids follows the same order as the names
+    rows.forEach((row,ri)=>cols.forEach((ci,k)=>{const n=row[ci];if(!n)return;
+      const id=`0-${ri}-${k}`,sid=r.ids[ni++];
+      if(L.feat.rows&&ri<L.rowDefs.length&&k<rowLen(L,ri)&&!L.disabled.includes(id)){seats[id]=sid;count++}else skipped++}));
+  } else {
+    const names=getNamesList();if(!names.length)return alert('There are no names to record.');
+    const r=addNames(names);const order=[];
+    middleSeats(L).forEach(x=>{if(!x.disabled)order.push(x.id)});
+    r.ids.forEach((sid,i)=>{if(order[i]){seats[order[i]]=sid;count++}else skipped++});
+  }
+  c.charts.push({id:uid(),date,label:'Imported from file',seats,created:Date.now()});
   save();renderRoster();
-  const extra=r.ids.length>order.length?` ${r.ids.length-order.length} name(s) didn't fit in the layout.`:'';
-  alert(`Recorded a past chart for ${date} with ${Object.keys(seats).length} students.${extra}\n\nTip: check the Seat History tab to make sure the seats line up with the picture. If they don't, adjust Room Layout to match the picture and import again.`);
+  alert(`Recorded a past chart for ${date} with ${count} students.`+(skipped?` ${skipped} name(s) didn't fit in the Room Layout.`:'')+`\n\nCheck the Seat History tab to make sure the seats match the file.`);
 };
 
-/* ============ OCR ============ */
-let imgDataURL=null;
-function loadImage(file){if(!file||!file.type.startsWith('image/'))return;const fr=new FileReader();fr.onload=()=>{imgDataURL=fr.result;$('ocrPreview').src=imgDataURL;$('ocrPreview').style.display='block';$('ocrBtn').disabled=false;$('ocrStatus').textContent=''};fr.readAsDataURL(file)}
-$('imgInput').onchange=e=>loadImage(e.target.files[0]);
+// ---- readers ----
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+function rtfToRows(rtf){
+  const SKIP=/^(fonttbl|colortbl|stylesheet|info|pict|header|headerl|headerr|headerf|footer|footerl|footerr|footerf|listtable|listoverridetable|rsidtbl|generator|xmlnstbl|themedata|colorschememapping|latentstyles|datastore|mmathPr|pgdsctbl|fldinst|object|filetbl|revtbl|nonshppict|bkmkstart|bkmkend)$/;
+  let out='',i=0,skip=false,uc=1,toSkip=0;const stack=[];
+  const n=rtf.length;
+  const emit=ch=>{if(toSkip>0){toSkip--;return}if(!skip)out+=ch};
+  while(i<n){
+    const ch=rtf[i];
+    if(ch==='{'){stack.push({skip,uc});i++;
+      const m=/^\\(\*\\)?([a-zA-Z]+)/.exec(rtf.slice(i,i+40));
+      if(m&&(m[1]||SKIP.test(m[2])))skip=true;continue}
+    if(ch==='}'){const st=stack.pop();if(st){skip=st.skip;uc=st.uc}i++;continue}
+    if(ch==='\r'||ch==='\n'){i++;continue}
+    if(ch!=='\\'){emit(ch);i++;continue}
+    const nx=rtf[i+1];
+    if(nx==="'"){const code=parseInt(rtf.substr(i+2,2),16);emit(cp1252(code));i+=4;continue}
+    if(nx==='\\'||nx==='{'||nx==='}'){emit(nx);i+=2;continue}
+    if(nx==='~'){emit(' ');i+=2;continue}
+    if(nx==='\n'||nx==='\r'){if(!skip)out+='\n';i+=2;continue}
+    const m=/^([a-zA-Z]+)(-?\d+)? ?/.exec(rtf.slice(i+1,i+40));
+    if(!m){i+=2;continue}
+    i+=1+m[0].length;const w=m[1],arg=m[2]!==undefined?+m[2]:null;
+    if(skip)continue;
+    toSkip=0;
+    switch(w){
+      case 'par':case 'line':case 'sect':case 'page':out+='\n';break;
+      case 'tab':out+=' ';break;
+      case 'cell':case 'nestcell':out+='\u0001';break;
+      case 'row':case 'nestrow':out+='\u0002';break;
+      case 'trowd':out+='\u0003';break;
+      case 'uc':uc=arg??1;break;
+      case 'u':{let c=arg;if(c<0)c+=65536;out+=String.fromCharCode(c);toSkip=uc;break}
+      case 'emdash':out+='—';break;case 'endash':out+='–';break;
+      case 'lquote':case 'rquote':out+="'";break;case 'ldblquote':case 'rdblquote':out+='"';break;
+    }
+  }
+  if(out.includes('\u0002')){
+    const rows=[];
+    out.split('\u0002').forEach(seg=>{const k=seg.indexOf('\u0003');if(k<0)return;
+      const cells=seg.slice(k).replace(/\u0003/g,'').split('\u0001');cells.pop();
+      rows.push(cells.map(x=>x.trim()))});
+    return rows;
+  }
+  return out.replace(/\u0003|\u0001/g,'').split('\n').map(l=>[l.trim()]).filter(r=>r[0]);
+}
+function cp1252(b){const m={128:'€',130:'‚',131:'ƒ',132:'„',133:'…',134:'†',135:'‡',136:'ˆ',137:'‰',138:'Š',139:'‹',140:'Œ',142:'Ž',145:"'",146:"'",147:'"',148:'"',149:'•',150:'–',151:'—',152:'˜',153:'™',154:'š',155:'›',156:'œ',158:'ž',159:'Ÿ'};return m[b]||String.fromCharCode(b)}
+let workbook=null;
+async function readFile(file){
+  if(!file)return;
+  $('importStatus').textContent='Reading '+file.name+'…';$('sheetSel').style.display='none';workbook=null;
+  try{
+    const ext=file.name.split('.').pop().toLowerCase();
+    const buf=await file.arrayBuffer();
+    const head=new TextDecoder('latin1').decode(new Uint8Array(buf.slice(0,6)));
+    if(ext==='rtf'||head.startsWith('{\\rtf')){
+      handleRows(rtfToRows(new TextDecoder('latin1').decode(new Uint8Array(buf))),file.name);
+    } else {
+      if(!window.XLSX){try{await loadScript('/seater/xlsx-reader.js')}catch(e){throw new Error('Could not find xlsx-reader.js. Keep it in the same folder as this page.')}}
+      workbook=XLSX.read(new Uint8Array(buf),{type:'array'});
+      const names=workbook.SheetNames.filter(n=>{const ws=workbook.Sheets[n];return ws&&ws['!ref']});
+      if(!names.length)throw new Error('That spreadsheet looks empty.');
+      if(names.length>1){$('sheetSel').innerHTML=names.map(n=>`<option>${esc(n)}</option>`).join('');$('sheetSel').style.display='';}
+      useSheet(names[0],file.name);
+    }
+  }catch(e){$('importStatus').textContent='⚠ '+e.message}
+}
+function useSheet(name,fname){
+  const rows=XLSX.utils.sheet_to_json(workbook.Sheets[name],{header:1,defval:'',raw:false,blankrows:true});
+  handleRows(rows.map(r=>r.map(v=>String(v??'').trim())),fname+(workbook.SheetNames.length>1?` (sheet "${name}")`:''));
+}
+$('sheetSel').onchange=e=>useSheet(e.target.value,'file');
+function findRosterColumns(rows){
+  for(let ri=0;ri<Math.min(rows.length,20);ri++){
+    const r=rows[ri].map(v=>String(v).toLowerCase().trim());
+    const last=r.findIndex(v=>/^last( ?name)?$|^lastname$|^student last name$/.test(v));
+    const first=r.findIndex(v=>/^first( ?name)?$|^firstname$|^student first name$/.test(v));
+    const full=r.findIndex(v=>/^(student\s*)?name$|^student$|^stu\.? ?name$|^name \(last, first\)$|^student name$/.test(v));
+    if(last>=0&&first>=0)return {ri,last,first};
+    if(full>=0)return {ri,full};
+    if(first>=0)return {ri,full:first,firstOnly:true};
+  }
+  return null;
+}
+function handleRows(rows,label){
+  rows=rows.map(r=>r.map(v=>String(v??'')));
+  const ros=findRosterColumns(rows);
+  if(ros){
+    const names=rows.slice(ros.ri+1).map(r=>ros.full!==undefined?r[ros.full]:(r[ros.first]||'')).map(cleanName).filter(n=>/[A-Za-z]{2,}/.test(n));
+    showList(names);$('importStatus').textContent=`Read ${label}: found a roster with ${names.length} student(s).`;return;
+  }
+  let grid=rows.map(r=>r.map(cellToName));
+  // trim empty rows and columns around the edges
+  grid=grid.filter((r,i)=>true);
+  while(grid.length&&!grid[0].some(Boolean))grid.shift();
+  while(grid.length&&!grid[grid.length-1].some(Boolean))grid.pop();
+  const ncol=Math.max(0,...grid.map(r=>r.length));grid=grid.map(r=>{const x=[...r];while(x.length<ncol)x.push('');return x});
+  let lo=0,hi=ncol-1;while(lo<=hi&&!grid.some(r=>r[lo]))lo++;while(hi>=lo&&!grid.some(r=>r[hi]))hi--;
+  grid=grid.map(r=>r.slice(lo,hi+1));
+  const total=grid.flat().filter(Boolean).length;
+  if(!total){showList([]);$('importStatus').textContent=`⚠ Couldn't find any names in ${label}.`;return}
+  if(grid[0].length<2){showList(grid.map(r=>r[0]).filter(Boolean));$('importStatus').textContent=`Read ${label}: found a list of ${total} name(s).`;return}
+  importGrid=grid.map(r=>r.map(firstNameOf));showGrid(); // show and keep first names only$('importStatus').textContent=`Read ${label}: found a seating grid with ${total} student(s).`;
+}
+function showList(names){importGrid=null;$('namesText').value=names.map(firstNameOf).filter(Boolean).join('\n');$('gridEditWrap').style.display='none';$('listEditWrap').style.display='';$('matchLayoutRow').style.display='none';
+  $('modeLabel').textContent='(list)';$('pastHelp').textContent='This tells the app where students sat before, so it can avoid putting them back there. A list has no seat positions, so names fill seats in order: front row first, left to right.'}
+function showGrid(){
+  $('gridEditWrap').style.display='';$('listEditWrap').style.display='none';$('matchLayoutRow').style.display='';$('modeLabel').textContent='(seating grid)';
+  $('pastHelp').textContent='This tells the app where students sat before, so it can avoid putting them back there. Each student is recorded in the same seat as in the file.';
+  const t=$('gridEdit');t.innerHTML='';
+  const ncol=importGrid[0].length;const aisle=[...Array(ncol).keys()].map(ci=>!importGrid.some(r=>r[ci]));
+  importGrid.forEach((row,ri)=>{const tr=document.createElement('tr');
+    row.forEach((v,ci)=>{const td=document.createElement('td');td.style.padding='2px';
+      if(aisle[ci]){td.style.width='14px';td.style.background='#f1f2f4';td.title='Aisle';tr.appendChild(td);return}
+      const inp=document.createElement('input');inp.type='text';inp.value=v;inp.style.width='120px';inp.style.fontSize='12px';
+      if(!v)inp.placeholder='(empty)';
+      inp.onchange=()=>{importGrid[ri][ci]=cleanName(inp.value);inp.value=importGrid[ri][ci]};
+      td.appendChild(inp);tr.appendChild(td)});
+    t.appendChild(tr)});
+  const nc=aisle.filter(a=>!a).length;
+  $('gridInfo').textContent=`Read as ${importGrid.filter(r=>r.some(Boolean)).length} row(s) with ${nc} seat(s) per row. Grey columns are empty gaps and are skipped.`;
+}
+$('useListBtn').onclick=()=>showList(importGrid?getGridNames():[]);
+$('fileInput').onchange=e=>{readFile(e.target.files[0]);e.target.value=''};
 const dz=$('dropZone');
 dz.ondragover=e=>{e.preventDefault();dz.classList.add('over')};dz.ondragleave=()=>dz.classList.remove('over');
-dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');loadImage(e.dataTransfer.files[0])};
-document.addEventListener('paste',e=>{const it=[...(e.clipboardData||{}).items||[]].find(i=>i.type.startsWith('image/'));if(it){showTab('roster');loadImage(it.getAsFile())}});
-function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
-async function prepImage(url){
-  const img=new Image();await new Promise(r=>{img.onload=r;img.src=url});
-  const scale=Math.max(1,Math.min(3,2000/img.width));
-  const cv=document.createElement('canvas');cv.width=img.width*scale;cv.height=img.height*scale;
-  const ctx=cv.getContext('2d');ctx.imageSmoothingQuality='high';ctx.drawImage(img,0,0,cv.width,cv.height);
-  const d=ctx.getImageData(0,0,cv.width,cv.height),p=d.data;
-  for(let i=0;i<p.length;i+=4){const g=0.299*p[i]+0.587*p[i+1]+0.114*p[i+2];p[i]=p[i+1]=p[i+2]=g}
-  ctx.putImageData(d,0,0);return cv;
-}
-const STOP=new Set(['seat','seats','row','front','back','teacher','desk','room','period','class','chart','seating','grid','door','board','whiteboard','aeries','print','students','student','empty','unassigned','window']);
-function wordsToRows(words){
-  words=words.filter(w=>w.confidence>35&&/[A-Za-z]{2,}/.test(w.text)).map(w=>({t:w.text.replace(/[0-9]/g,'').trim(),x0:w.bbox.x0,x1:w.bbox.x1,y0:w.bbox.y0,y1:w.bbox.y1})).filter(w=>w.t.length>1||/[A-Z]/.test(w.t));
-  words=words.filter(w=>!STOP.has(w.t.toLowerCase().replace(/[^a-z]/g,'')));
-  if(!words.length)return [];
-  const hs=words.map(w=>w.y1-w.y0).sort((a,b)=>a-b);const h=hs[hs.length>>1]||20;
-  words.forEach(w=>w.yc=(w.y0+w.y1)/2);words.sort((a,b)=>a.yc-b.yc);
-  const lines=[];
-  words.forEach(w=>{const L=lines[lines.length-1];if(L&&Math.abs(w.yc-L.yc)<h*0.6){L.w.push(w);L.yc=(L.yc*(L.w.length-1)+w.yc)/L.w.length}else lines.push({yc:w.yc,w:[w]})});
-  // build phrases in each line; group lines into visual rows (cells may have two text lines: "Last," / "First")
-  const out=[];let prevY=null,cur=null;
-  lines.forEach(L=>{
-    L.w.sort((a,b)=>a.x0-b.x0);const ph=[];
-    L.w.forEach(w=>{const p=ph[ph.length-1];if(p&&w.x0-p.x1<h*1.3){p.t+=' '+w.t;p.x1=w.x1}else ph.push({t:w.t,x0:w.x0,x1:w.x1})});
-    const names=ph.map(p=>cleanName(p.t)).filter(n=>n.length>1);
-    if(!names.length)return;
-    if(prevY!==null&&L.yc-prevY>h*2.2){cur=null}
-    if(!cur){cur=[];out.push(cur)}
-    cur.push(...names);prevY=L.yc;
-  });
-  return out;
-}
-$('ocrBtn').onclick=async()=>{
-  if(!imgDataURL)return;const btn=$('ocrBtn');btn.disabled=true;
-  try{
-    if(!window.__OCR_OFFLINE){$('ocrStatus').textContent='Loading text-reading engine…';
-      try{await loadScript('ocr-engine.js')}
-      catch(e){throw new Error('Could not find ocr-engine.js. Keep it in the same folder as this page. (You can still type or paste names.)')}}
-    const O=window.__OCR_OFFLINE;
-    const simd=WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11]));
-    if(!O.workerURL) O.workerURL=URL.createObjectURL(new Blob([simd?O.coreSimd:O.core,'\n;\n',O.worker],{type:'text/javascript'}));
-    if(!O.engBytes){const b=atob(O.eng);const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);O.engBytes=u}
-    const cv=await prepImage(imgDataURL);
-    const worker=await Tesseract.createWorker([{code:'eng',data:O.engBytes.slice()}],1,{workerPath:O.workerURL,workerBlobURL:false,cacheMethod:'none',logger:m=>{if(m.status)$('ocrStatus').textContent=`${m.status}${m.progress?' '+Math.round(m.progress*100)+'%':''}`}});
-    await worker.setParameters({tessedit_pageseg_mode:'11'}); // sparse text: good for grids
-    const {data}=await worker.recognize(cv);
-    await worker.terminate();
-    let rows=wordsToRows(data.words||[]);
-    if(!rows.length) rows=[(data.text||'').split('\n').map(cleanName).filter(n=>n.length>1)];
-    $('namesText').value=rows.map(r=>r.join('\n')).join('\n\n');
-    const n=rows.flat().length;
-    $('ocrStatus').textContent=`Found ${n} possible names in ${rows.length} row(s). Check them below.`;
-  }catch(e){$('ocrStatus').textContent='⚠ '+e.message}
-  btn.disabled=false;
-};
+dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');readFile(e.dataTransfer.files[0])};
 
 /* ============ Apart tab ============ */
+const DEFAULT_RULES={lr:1,fb:1,diag:1};
+let newRules={...DEFAULT_RULES};
+function rulesHTML(R,size){return RULES.map(([k,lbl])=>`<label><input type="checkbox" data-r="${k}" ${R[k]?'checked':''}> ${lbl}</label>`).join('')+
+  (R.opp&&size>2?`<span style="color:var(--bad);font-size:12px;grid-column:1/-1">"Opposite sides" only works for 2 students (a room has 2 sides).</span>`:'')}
 function renderApart(){
   const c=C(),f=$('apartFilter').value.toLowerCase();
+  $('newRules').innerHTML=rulesHTML(newRules,0);
+  $('newRules').querySelectorAll('input').forEach(i=>i.onchange=()=>{newRules[i.dataset.r]=i.checked});
+  $('apartName').placeholder=`Group ${c.apart.length+1}`;
   const cl=$('apartChecklist');const checked=new Set([...cl.querySelectorAll('input:checked')].map(i=>i.value));cl.innerHTML='';
-  c.students.filter(s=>s.name.toLowerCase().includes(f)).forEach(s=>{const l=document.createElement('label');l.innerHTML=`<input type="checkbox" value="${s.id}" ${checked.has(s.id)?'checked':''}> ${esc(s.name)}`;cl.appendChild(l)});
+  c.students.filter(s=>fmtName(s).toLowerCase().includes(f)).forEach(s=>{const l=document.createElement('label');l.innerHTML=`<input type="checkbox" value="${s.id}" ${checked.has(s.id)?'checked':''}> ${esc(fmtName(s))}`;cl.appendChild(l)});
   if(!c.students.length)cl.innerHTML='<span class="muted">Add students first.</span>';
-  const list=$('apartList');list.innerHTML='';
-  c.apart.forEach(g=>{const d=document.createElement('div');d.className='card';d.style.padding='8px';
-    d.innerHTML=`${g.ids.map(i=>`<span class="pill bad">${esc(nameOf(i))}</span>`).join(' ')} ${g.note?`<span class="muted">— ${esc(g.note)}</span>`:''} <button class="small danger" style="float:right">Remove</button>`;
-    d.querySelector('button').onclick=()=>{c.apart=c.apart.filter(x=>x!==g);save();renderApart()};list.appendChild(d)});
-  if(!c.apart.length)list.innerHTML='<span class="muted">None yet.</span>';
-  $('adjMode').value=c.layout.adj;
+  const updCount=()=>{const n=cl.querySelectorAll('input:checked').length;$('apartSelCount').textContent=n?`${n} selected`:''};
+  cl.querySelectorAll('input').forEach(i=>i.onchange=updCount);updCount();
+  const list=$('apartList');list.innerHTML='';$('apartCount').textContent=`(${c.apart.length})`;
+  c.apart.forEach(g=>{const d=document.createElement('div');d.className='tile';
+    d.innerHTML=`<div style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><input type="text" class="gname" value="${esc(g.name||'')}" title="Click to rename"><button class="small danger">Remove</button></div>
+      <div style="margin-bottom:4px">${g.ids.map(i=>`<span class="pill bad">${esc(nameOf(i))}</span>`).join(' ')}</div>
+      <div class="rules" style="grid-template-columns:1fr">${rulesHTML(g.rules,g.ids.length)}</div>
+      <input type="text" class="nt" value="${esc(g.note||'')}" placeholder="Note" style="width:100%;font-size:12.5px;padding:3px 6px">`;
+    d.querySelector('.gname').onchange=e=>{g.name=e.target.value.trim()||g.name;e.target.value=g.name;save();setStatus('Group renamed')};
+    d.querySelector('.gname').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
+    d.querySelectorAll('.rules input').forEach(i=>i.onchange=()=>{g.rules[i.dataset.r]=i.checked;save();renderApart()});
+    d.querySelector('.nt').onchange=e=>{g.note=e.target.value.trim();save()};
+    d.querySelector('button.danger').onclick=()=>{if(!confirm(`Remove "${g.name}"?`))return;c.apart=c.apart.filter(x=>x!==g);save();renderApart()};
+    list.appendChild(d)});
+  if(!c.apart.length)list.innerHTML='<span class="muted">None yet. Add a group using the form on the left.</span>';
 }
+$('apartClearSel').onclick=()=>{$('apartChecklist').querySelectorAll('input').forEach(i=>i.checked=false);$('apartSelCount').textContent=''};
 $('apartFilter').oninput=renderApart;
 $('addApartBtn').onclick=()=>{const ids=[...$('apartChecklist').querySelectorAll('input:checked')].map(i=>i.value);
   if(ids.length<2)return alert('Check at least 2 students.');
-  C().apart.push({id:uid(),ids,note:$('apartNote').value.trim()});$('apartNote').value='';
+  if(!RULES.some(([k])=>newRules[k]))return alert('Check at least one rule.');
+  const gname=$('apartName').value.trim()||`Group ${C().apart.length+1}`;
+  C().apart.push({id:uid(),name:gname,ids,note:$('apartNote').value.trim(),rules:{...newRules}});$('apartNote').value='';$('apartName').value='';newRules={...DEFAULT_RULES};
   $('apartChecklist').querySelectorAll('input').forEach(i=>i.checked=false);save();renderApart()};
-$('adjMode').onchange=()=>{C().layout.adj=$('adjMode').value;save()};
 
 /* ============ Layout tab ============ */
+const PRESETS={
+  rows:{feat:{rows:true,tables:false,ushape:false,walls:false,desk1:true,desk2:false}},
+  science:{feat:{rows:true,tables:false,ushape:false,walls:true,desk1:true,desk2:true},word:'Lab'},
+  tables:{feat:{rows:false,tables:true,ushape:false,walls:false,desk1:true,desk2:false}},
+  ushape:{feat:{rows:false,tables:false,ushape:true,walls:false,desk1:true,desk2:false}},
+  computer:{feat:{rows:true,tables:false,ushape:false,walls:true,desk1:true,desk2:false},word:'Computer'}};
+const TYPES=[
+  {k:'rows',name:'Traditional rows',desc:'Desks in rows facing the front.'},
+  {k:'science',name:'Science lab',desc:'Desks in the middle, lab stations along the walls, plus a demo table.'},
+  {k:'tables',name:'Table groups',desc:'Students sit together at tables or pods.'},
+  {k:'ushape',name:'U-shape',desc:'Seats in a horseshoe that opens to the front.'},
+  {k:'computer',name:'Computer lab',desc:'Desks in the middle with computer stations along the walls.'}];
+function typeName(k){const t=TYPES.find(x=>x.k===k);return t?t.name:'Custom room'}
+// small picture of each classroom type for the picker
+function typeSvg(k){
+  const R=(x,y,w,h,f,s,rx=2)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" stroke="${s}" stroke-width="1.2"/>`;
+  const desk=(x,y)=>R(x,y,11,8,'#fff','#98a2b3',1.5),stn=(x,y,w,h)=>R(x,y,w,h,'#f0fdf9','#0e9384',2);
+  let g=R(2,2,146,96,'#fcfcfd','#98a2b3',8)+R(40,7,70,6,'#fff','#98a2b3',1)+R(24,17,30,8,'#f6ead9','#b58b5a',1.5);
+  const grid=(x0,y0,cols,rows,dx,dy)=>{let s='';for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)s+=desk(x0+c*dx,y0+r*dy);return s};
+  if(k==='rows')g+=grid(30,32,6,4,15.5,15);
+  if(k==='science'||k==='computer'){g+=grid(42,32,4,3,17,15);
+    if(k==='science')g+=R(96,17,30,8,'#f6ead9','#b58b5a',1.5);
+    const sw=k==='computer'?13:16;g+=stn(7,30,sw,18)+stn(7,54,sw,18)+stn(150-7-sw,30,sw,18)+stn(150-7-sw,54,sw,18)+stn(38,80,22,12)+stn(64,80,22,12)+stn(90,80,22,12)}
+  if(k==='tables'){for(let r=0;r<2;r++)for(let c=0;c<3;c++)g+=R(22+c*38,36+r*30,28,20,'#fbf5ec','#b58b5a',5)}
+  if(k==='ushape'){for(let i=0;i<4;i++){g+=desk(30,32+i*14)+desk(109,32+i*14)}for(let i=0;i<6;i++)g+=desk(36+i*13,80)}
+  return `<svg viewBox="0 0 150 100" aria-hidden="true">${g}</svg>`}
+let pickerOpen=false; // true while changing the type of a room that is already set up
+function renderTypePicker(){const L=C().layout;
+  $('typeGrid').innerHTML=TYPES.map(t=>`<button class="type-tile${L.type===t.k?' current':''}" data-k="${t.k}">${typeSvg(t.k)}<b>${t.name}</b><span>${t.desc}</span></button>`).join('');
+  $('typeGrid').querySelectorAll('.type-tile').forEach(b=>b.onclick=()=>applyType(b.dataset.k));
+  $('pickerCancelWrap').style.display=L.type?'':'none'}
+function applyType(k){const L=C().layout,P=PRESETS[k];L.feat={...P.feat};if(P.word)L.lab.word=P.word;L.type=k;pickerOpen=false;
+  Object.keys(FEAT_SEC).forEach(f=>{if(P.feat[f])openSec(f)});save();renderLayout();setStatus('Classroom type set to '+typeName(k))}
+function renderTypeBar(){const L=C().layout;
+  $('typeBarBtns').innerHTML=TYPES.map(t=>`<button class="tb-btn${L.type===t.k?' current':''}" data-k="${t.k}" title="${esc(t.desc)}" aria-pressed="${L.type===t.k}">${typeSvg(t.k)}${t.name}</button>`).join('')+
+    (TYPES.some(t=>t.k===L.type)?'':`<button class="tb-btn current" disabled aria-pressed="true">Custom room</button>`);
+  $('typeBarBtns').querySelectorAll('.tb-btn[data-k]').forEach(b=>b.onclick=()=>{if(b.dataset.k!==L.type)applyType(b.dataset.k)})}
+$('pickerCancel').onclick=()=>{pickerOpen=false;renderLayout()};
+function renderDeskSizes(){const L=C().layout,F=L.feat,SZ=L.front.size||(L.front.size=defaultDeskSizes());
+  $('deskSizeLeft').style.display=F.desk1?'':'none';$('deskSizeRight').style.display=F.desk2?'':'none';
+  $('noDesksNote').style.display=(F.desk1||F.desk2)?'none':'';$('resetDeskSizes').style.display=(F.desk1||F.desk2)?'':'none';
+  $('deskNameLeft').textContent=L.front.left||'Teacher Desk';$('deskNameRight').textContent=L.front.right||'Demo Table';
+  document.querySelectorAll('.deskSize').forEach(r=>r.value=SZ[r.dataset.k][r.dataset.d]);
+  document.querySelectorAll('.deskVal').forEach(s=>{const v=SZ[s.dataset.k][s.dataset.d];s.textContent=s.dataset.d==='w'?v+'%':v+'px'})}
+document.querySelectorAll('.deskSize').forEach(r=>{
+  r.oninput=()=>{const L=C().layout;L.front.size[r.dataset.k][r.dataset.d]=+r.value;renderDeskSizes();renderRoom($('layoutRoom'),'layout')};
+  r.onchange=()=>{save();setStatus('Desk size saved')}});
+$('resetDeskSizes').onclick=()=>{C().layout.front.size=defaultDeskSizes();save();renderLayout()};
 function renderLayout(){
-  const L=C().layout;
-  $('fillFront').checked=L.fillFront!==false;$('numSections').value=L.sections.length;$('numRows').value=L.rows;$('frontRows').value=L.frontRows;
-  const sc=$('sectionCols');sc.innerHTML='';
-  L.sections.forEach((s,i)=>{const l=document.createElement('label');l.innerHTML=`Section ${i+1}: seats per row <input type="number" min="1" max="12" value="${s.cols}" style="width:60px">`;
-    l.querySelector('input').onchange=e=>{s.cols=clamp(+e.target.value,1,12);cleanupLayout();save();renderLayout()};sc.appendChild(l)});
-  const n=activeSeats(L).length;$('layoutSummary').textContent=`${n} seats for ${C().students.length} students.`;
+  const L=C().layout,B=labCfg(L),F=L.feat,T=L.tables,U=L.ushape;
+  const showPicker=!L.type||pickerOpen;
+  $('typePicker').style.display=showPicker?'':'none';$('layoutMain').style.display=$('typeBar').style.display=showPicker?'none':'';
+  if(showPicker){renderTypePicker();return}
+  renderTypeBar();renderDeskSizes();
+  document.querySelectorAll('.featcb').forEach(cb=>cb.checked=!!F[cb.dataset.f]);
+  $('secRows').style.display=F.rows?'':'none';$('secTables').style.display=F.tables?'':'none';$('secU').style.display=F.ushape?'':'none';$('secWalls').style.display=F.walls?'':'none';
+  $('labLeft').value=B.left;$('labBack').value=B.back;$('labRight').value=B.right;$('labSpots').value=B.spots;$('labWord').value=B.word||'';
+  $('fillOrder').value=L.fillOrder||'desks';$('fillFront').checked=L.fillFront!==false;$('frontRows').value=L.frontRows;
+  $('numRows').value=L.rowDefs.length;$('seatWord').value=L.seatWord||'';
+  $('tblCount').value=T.count;$('tblSeats').value=T.seats;$('tblPerRow').value=T.perRow;$('tblShape').value=T.shape;$('tblWord').value=T.word||'';
+  $('uLeft').value=U.left;$('uBack').value=U.back;$('uRight').value=U.right;
+  $('showNums').checked=!!L.showNums;$('numOrder').value=L.numOrder||'chairs';$('showLabels').checked=L.showLabels!==false;
+  const rc=$('rowCountsEl');rc.innerHTML='';
+  L.rowDefs.forEach((d,r)=>{const tr=document.createElement('tr');
+    tr.innerHTML=`<td>Row ${r+1}${r===0?' <span class="muted">(front)</span>':''}</td><td><input type="text" value="${d.blocks.join('-')}" title="A number like 8, or 3-4-3 for aisles"></td>
+      <td><select class="al"><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select></td>
+      <td><select class="cv"><option value="0">Straight</option><option value="1">Curved</option></select></td>`;
+    tr.querySelector('.al').value=d.align||'center';tr.querySelector('.cv').value=d.curve?'1':'0';
+    tr.querySelector('input').onchange=e=>{const b=parsePattern(e.target.value);if(!b){e.target.value=d.blocks.join('-');return alert('Type a number of seats like 8, or use dashes for aisles like 3-4-3.')}
+      d.blocks=b;cleanupLayout();save();renderLayout()};
+    tr.querySelector('.al').onchange=e=>{d.align=e.target.value;save();renderLayout()};
+    tr.querySelector('.cv').onchange=e=>{d.curve=e.target.value==='1';save();renderLayout()};
+    rc.appendChild(tr)});
+  const on=a=>a.filter(x=>!x.disabled).length;
+  const nr=on(deskSeats(L)),nt=on(tableSeats(L)),nu=on(uSeats(L)),nl=on(labSeats(L));
+  const word=(L.seatWord||'Seat');$('chairTotal').textContent=`${nr} ${nr===1?word.toLowerCase():plural(word).toLowerCase()}`+(nr!==deskSeats(L).length?` (${deskSeats(L).length-nr} turned off)`:'');
+  const sn=$('stationNames');sn.innerHTML='';
+  stationOrder(L).forEach(n=>{const l=document.createElement('div');l.className='stnrow';const W=stationWall(L,n).wall;
+    l.innerHTML=`<input type="text" value="${esc(B.names[n]||'')}" placeholder="${esc(B.word||'Station')} ${n+1}" aria-label="Station name">
+      <select aria-label="Wall"><option value="left">Left wall</option><option value="back">Back wall</option><option value="right">Right wall</option></select>`;
+    l.querySelector('input').onchange=e=>{B.names[n]=e.target.value.trim();save();renderLayout()};
+    const sel=l.querySelector('select');sel.value=W;sel.onchange=()=>{moveStation(L,n,sel.value,null);save();renderLayout();setStatus('Station moved')};
+    sn.appendChild(l)});
+  if(!stationCount(L))sn.innerHTML='<span class="muted">No stations.</span>';
+  const parts=[];if(F.rows)parts.push(`${nr} in rows`);if(F.tables)parts.push(`${nt} at ${T.count} tables`);if(F.ushape)parts.push(`${nu} in the U`);if(F.walls)parts.push(`${nl} at ${stationCount(L)} wall stations`);
+  $('layoutSummary').textContent=`${nr+nt+nu+nl} seats (${parts.join(' + ')||'none yet: pick what\'s in your room on the right'}) for ${C().students.length} students.`;
   renderRoom($('layoutRoom'),'layout');
 }
+function plural(w){return /(s|x|ch|sh)$/i.test(w)?w+'es':/[^aeiou]y$/i.test(w)?w.slice(0,-1)+'ies':w+'s'}
 function clamp(v,a,b){return Math.max(a,Math.min(b,v||a))}
 function cleanupLayout(){const L=C().layout;const ids=new Set(allSeats(L).map(s=>s.id));L.disabled=L.disabled.filter(d=>ids.has(d))}
-$('numSections').onchange=e=>{const L=C().layout,n=clamp(+e.target.value,1,8);while(L.sections.length<n)L.sections.push({cols:L.sections[L.sections.length-1]?.cols||2});L.sections.length=n;cleanupLayout();save();renderLayout()};
-$('numRows').onchange=e=>{C().layout.rows=clamp(+e.target.value,1,15);cleanupLayout();save();renderLayout()};
+const FEAT_SEC={rows:'secRows',tables:'secTables',ushape:'secU',walls:'secWalls'};
+function openSec(f){const d=$(FEAT_SEC[f]);if(d&&!d.open){d.open=true}}
+document.querySelectorAll('.featcb').forEach(cb=>cb.onchange=()=>{C().layout.feat[cb.dataset.f]=cb.checked;if(cb.checked)openSec(cb.dataset.f);save();renderLayout()});
+$('numRows').onchange=e=>{const L=C().layout,n=clamp(+e.target.value,1,15);while(L.rowDefs.length<n){const last=L.rowDefs[L.rowDefs.length-1];L.rowDefs.push(last?JSON.parse(JSON.stringify(last)):{blocks:[6],align:'center',curve:false})}L.rowDefs.length=n;cleanupLayout();save();renderLayout()};
+$('applyAllRows').onclick=()=>{const b=parsePattern($('allRowCount').value);if(!b)return alert('Type a number of seats like 8, or use dashes for aisles like 3-4-3.');const L=C().layout;L.rowDefs.forEach(d=>d.blocks=[...b]);cleanupLayout();save();renderLayout()};
+$('seatWord').onchange=e=>{C().layout.seatWord=e.target.value.trim()||'Desk';save();renderLayout()};
 $('fillFront').onchange=e=>{C().layout.fillFront=e.target.checked;save()};
+$('showNums').onchange=e=>{C().layout.showNums=e.target.checked;save();renderLayout()};
+$('numOrder').onchange=e=>{C().layout.numOrder=e.target.value;save();renderLayout()};
+$('showLabels').onchange=e=>{C().layout.showLabels=e.target.checked;save();renderLayout()};
+$('fillOrder').onchange=e=>{C().layout.fillOrder=e.target.value;save()};
 $('frontRows').onchange=e=>{C().layout.frontRows=clamp(+e.target.value,1,5);save()};
+$('labWord').onchange=e=>{C().layout.lab.word=e.target.value.trim()||'Station';save();renderLayout()};
+// names follow the stations' order around the room
+$('nameNums').onclick=()=>{const L=C().layout;stationOrder(L).forEach((n,i)=>L.lab.names[n]=`${L.lab.word||'Station'} ${i+1}`);save();renderLayout()};
+$('nameLetters').onclick=()=>{const L=C().layout;stationOrder(L).forEach((n,i)=>L.lab.names[n]=`${L.lab.word||'Station'} ${String.fromCharCode(65+i)}`);save();renderLayout()};
+[['labLeft','left',0,8],['labBack','back',0,8],['labRight','right',0,8]].forEach(([el,k,lo,hi])=>{
+  $(el).onchange=e=>{const L=C().layout;const v=Math.max(lo,Math.min(hi,parseInt(e.target.value)||0));
+    setWallCount(L,k,v);cleanupLayout();save();renderLayout()}});
+$('labSpots').onchange=e=>{const L=C().layout;L.lab.spots=Math.max(1,Math.min(8,parseInt(e.target.value)||1));cleanupLayout();save();renderLayout()};
+[['tblCount','count',1,20],['tblSeats','seats',1,8],['tblPerRow','perRow',1,8]].forEach(([el,k,lo,hi])=>{
+  $(el).onchange=e=>{const L=C().layout;L.tables[k]=Math.max(lo,Math.min(hi,parseInt(e.target.value)||lo));cleanupLayout();save();renderLayout()}});
+$('tblShape').onchange=e=>{C().layout.tables.shape=e.target.value;save();renderLayout()};
+$('tblWord').onchange=e=>{C().layout.tables.word=e.target.value.trim()||'Table';save();renderLayout()};
+[['uLeft','left',0,15],['uBack','back',0,20],['uRight','right',0,15]].forEach(([el,k,lo,hi])=>{
+  $(el).onchange=e=>{const L=C().layout;L.ushape[k]=Math.max(lo,Math.min(hi,parseInt(e.target.value)||0));cleanupLayout();save();renderLayout()}});
 
 /* ============ History tab ============ */
+let histChartId=null,histMode='student';
 function renderHistory(){
   const c=C(),st=stats(c);
   const sel=$('heatStudent');const prev=sel.value;
-  sel.innerHTML=c.students.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');
+  sel.innerHTML=c.students.map(s=>`<option value="${s.id}">${esc(fmtName(s))}</option>`).join('');
   if(prev&&stu(prev))sel.value=prev;
-  renderRoom($('heatRoom'),'heat',{student:sel.value});
   const charts=sortedCharts(c).reverse();$('chartCount').textContent=`(${charts.length})`;
-  const tb=$('chartsBody');tb.innerHTML='';
-  charts.forEach(ch=>{const tr=document.createElement('tr');
-    tr.innerHTML=`<td><input type="date" value="${ch.date}"></td><td><input type="text" value="${esc(ch.label||'')}"></td><td style="white-space:nowrap"><button class="small">Open</button> <button class="small danger">Delete</button></td>`;
-    const [di,li]=tr.querySelectorAll('input');di.onchange=()=>{ch.date=di.value;save()};li.onchange=()=>{ch.label=li.value;save()};
-    const [ob,db_]=tr.querySelectorAll('button');
-    ob.onclick=()=>{if(Object.keys(c.current).length&&!confirm('Replace the current arrangement with this saved chart?'))return;c.current={...ch.seats};c.locks={};save();showTab('chart')};
-    db_.onclick=()=>{if(!confirm('Delete this saved chart from history?'))return;c.charts=c.charts.filter(x=>x!==ch);save();renderHistory()};
-    tb.appendChild(tr)});
-  if(!charts.length)tb.innerHTML='<tr><td colspan="3" class="muted">No saved charts yet. Save one from the Seating Chart tab, or import a past chart from a picture.</td></tr>';
+  const ch=charts.find(x=>x.id===histChartId)||null;if(!ch){histChartId=null;histMode='student'}
+  $('histChartSel').innerHTML=`<option value="">${charts.length?'Choose a saved chart…':'No saved charts yet'}</option>`+charts.map(x=>`<option value="${x.id}" ${x.id===histChartId?'selected':''}>${esc(x.label||'Untitled')} — ${esc(x.date||'')}</option>`).join('');
+  if(histMode==='chart'&&ch){
+    $('histTitle').textContent=`Saved chart: ${ch.label||'Untitled'}`;
+    $('histBar').style.display='';$('histBar').innerHTML=`<span>Showing <b>${esc(ch.label||'Untitled')}</b> (${esc(ch.date||'')})</span><button class="small" id="hbBack">Back to student view</button>`;
+    $('hbBack').onclick=()=>{histMode='student';renderHistory()};
+    renderRoom($('heatRoom'),'view',{seats:ch.seats});
+    $('histHelp').textContent='';
+  } else {
+    $('histTitle').textContent=sel.value?`Where has ${nameOf(sel.value)} sat?`:'Where has a student sat?';$('histBar').style.display='none';
+    renderRoom($('heatRoom'),'heat',{student:sel.value});
+    $('histHelp').textContent='The number on each seat is how many saved charts had this student there. Darker means more often.';
+  }
+  const info=$('histChartInfo');
+  if(ch){
+    info.innerHTML=`<label class="fld">Name <input type="text" id="hcName" value="${esc(ch.label||'')}"></label>
+      <label class="fld">Date <input type="date" id="hcDate" value="${esc(ch.date||'')}"></label>
+      <p class="muted" style="font-size:12.5px;margin:0 0 8px">${Object.keys(ch.seats).length} students${ch.updated?` · last edited ${new Date(ch.updated).toLocaleDateString()}`:''}</p>
+      <div class="row" style="margin:0"><button class="small" id="hcShow">Show on map</button><button class="small primary" id="hcEdit">Edit chart</button><button class="small" id="hcOpen">Open in Seating Chart</button><button class="small danger" id="hcDel">Delete</button></div>`;
+    $('hcName').onchange=e=>{ch.label=e.target.value.trim()||ch.label;filledFor=undefined;save();renderHistory()};
+    $('hcDate').onchange=e=>{ch.date=e.target.value||ch.date;filledFor=undefined;save();renderHistory()};
+    $('hcShow').onclick=()=>{histMode='chart';renderHistory()};
+    $('hcEdit').onclick=()=>{if(startEditing(c,ch))showTab('chart')};
+    $('hcOpen').onclick=()=>{viewId=ch.id;showTab('chart')};
+    $('hcDel').onclick=()=>{if(!confirm(`Delete "${ch.label||'this chart'}" from history? This can't be undone.`))return;
+      c.charts=c.charts.filter(x=>x!==ch);if(c.currentFrom===ch.id)c.currentFrom=null;histChartId=null;save();renderHistory()};
+  } else info.innerHTML=`<p class="muted" style="font-size:12.5px;margin:0">${charts.length?'Pick a chart to see it on the map, rename it, edit it or delete it.':'Save a chart from the Seating Chart tab, or import a past chart from a file.'}</p>`;
   const sb=$('studentHistBody');
   sb.innerHTML=c.students.map(s=>{const sc=st.seatCount[s.id]||{};
     const seats=Object.entries(sc).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<span class="pill">${seatLabel(k)}${n>1?' ×'+n:''}</span>`).join('')||'<span class="muted">—</span>';
     const nb=(st.lastNbrOf[s.id]||[]).map(x=>esc(nameOf(x))).join(', ')||'<span class="muted">—</span>';
-    return `<tr><td>${esc(s.name)}</td><td>${seats}</td><td>${nb}</td></tr>`}).join('');
+    return `<tr><td>${esc(fmtName(s))}</td><td>${seats}</td><td>${nb}</td></tr>`}).join('')||'<tr><td colspan="3" class="muted">No students yet.</td></tr>';
+  renderLabHistory(c,st);
 }
-$('heatStudent').onchange=renderHistory;
+$('heatStudent').onchange=()=>{histMode='student';renderHistory()};
+$('histChartSel').onchange=e=>{histChartId=e.target.value||null;histMode=histChartId?'chart':'student';renderHistory()};
+function renderLabHistory(c,st){
+  const L=c.layout,order=L.feat.walls?stationOrder(L):[],n=order.length,per={};order.forEach(s=>per[s]={});const been=new Set();
+  $('labHistTitle').textContent=`Who has sat at each ${(labCfg(L).word||'station').toLowerCase()} station?`;
+  c.charts.forEach(ch=>Object.entries(ch.seats).forEach(([seat,sid])=>{if(!isLab(seat)||!stu(sid))return;const P=parseSeat(seat);been.add(sid);
+    if(per[P.st])per[P.st][sid]=(per[P.st][sid]||0)+1}));
+  $('labHistBody').innerHTML=n?order.map(i=>{const m=per[i],list=Object.entries(m).sort((a,b)=>b[1]-a[1]||nameOf(a[0]).localeCompare(nameOf(b[0])));
+    return `<tr><td><b>${esc(stationName(L,i))}</b></td><td>${list.map(([sid,k])=>`<span class="pill">${esc(nameOf(sid))}${k>1?' ×'+k:''}</span>`).join('')||'<span class="muted">No one yet</span>'}</td></tr>`}).join('')
+    :'<tr><td colspan="2" class="muted">This room has no stations along the walls (see Room Layout).</td></tr>';
+  const never=c.students.filter(s=>!been.has(s.id));
+  $('neverLabCount').textContent=`(${never.length})`;
+  $('neverLab').innerHTML=never.map(s=>`<span class="pill">${esc(fmtName(s))}</span>`).join('')||'<span class="muted">Everyone has been at a station.</span>';
+}
 
 /* ============ Chart buttons ============ */
-$('genBtn').onclick=()=>{if(!C().students.length)return alert('Add students first (Roster & Import tab).');generate()};
-$('saveChartBtn').onclick=()=>{const c=C();if(!Object.keys(c.current).length)return alert('Nothing to save yet.');
-  const date=prompt('Date for this chart (YYYY-MM-DD):',new Date().toISOString().slice(0,10));if(date===null)return;
-  c.charts.push({id:uid(),date:date||new Date().toISOString().slice(0,10),label:'',seats:{...c.current},created:Date.now()});save();setStatus('Saved to history');renderChart()};
-$('clearChartBtn').onclick=()=>{if(!confirm('Clear all seats? (Saved history is not affected.)'))return;C().current={};C().locks={};save();renderChart()};
+$('genBtn').onclick=()=>{if(!C().layout.type){alert('Set up the room first: choose a classroom type in Room Layout.');return showTab('layout')}
+  if(!C().students.length)return alert('Add students first (Roster & Import tab).');generate()};
+function saveNew(){const c=C();if(!Object.keys(c.current).length)return alert('Nothing to save yet. Generate or arrange a chart first.');
+  const name=$('saveName').value.trim()||$('saveName').placeholder,date=$('saveDate').value||new Date().toISOString().slice(0,10);
+  const ch={id:uid(),date,label:name,seats:{...c.current},created:Date.now()};c.charts.push(ch);
+  c.currentFrom=ch.id;filledFor=undefined;save();setStatus(`Saved "${name}" as a new chart`);renderChart()}
+$('saveNewBtn').onclick=saveNew;
+$('saveChartBtn').onclick=()=>{const c=C(),ed=editingChart(c);if(!ed)return saveNew();
+  ed.seats={...c.current};ed.label=$('saveName').value.trim()||ed.label;ed.date=$('saveDate').value||ed.date;ed.updated=Date.now();
+  filledFor=undefined;save();setStatus(`Saved changes to "${ed.label}"`);renderChart()};
+$('pastSel').onchange=e=>{viewId=e.target.value||null;selected=null;renderChart()};
+$('clearChartBtn').onclick=()=>{if(!confirm('Clear all seats? (Saved charts are not affected.)'))return;C().current={};C().locks={};C().currentFrom=null;save();renderChart()};
 $('printBtn').onclick=()=>{showTab('chart');window.print()};
+window.addEventListener('afterprint',()=>document.querySelectorAll('.tab.active .room').forEach(fitRoom));
 $('flipView').onchange=e=>{C().layout.flip=e.target.checked;save();renderChart()};
 
 /* ============ Classes ============ */
 function renderClasses(){$('classSel').innerHTML=db.classes.map(c=>`<option value="${c.id}" ${c.id===db.activeId?'selected':''}>${esc(c.name)}</option>`).join('')}
-$('classSel').onchange=e=>{db.activeId=e.target.value;selected=null;save();renderAll()};
+$('classSel').onchange=e=>{db.activeId=e.target.value;selected=null;pickerOpen=false;viewId=null;editingId=null;histChartId=null;filledFor=undefined;save();renderAll()};
 $('addClass').onclick=()=>{const n=prompt('Class name (e.g. Period 3 – Biology):');if(!n)return;
   const c=newClass(n.trim());const cur=C();if(cur&&confirm('Copy the room layout from '+cur.name+'?'))c.layout=JSON.parse(JSON.stringify(cur.layout));
   db.classes.push(c);db.activeId=c.id;save();renderAll()};
@@ -746,12 +1532,13 @@ $('delClass').onclick=()=>{if(db.classes.length<2)return alert('You need at leas
   db.classes=db.classes.filter(c=>c.id!==db.activeId);db.activeId=db.classes[0].id;save();renderAll()};
 
 /* ============ Backup ============ */
-$('exportBtn').onclick=()=>{const b=new Blob([JSON.stringify(db,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`seating-charts-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
-$('importInput').onchange=e=>{const f=e.target.files[0];if(!f)return;const fr=new FileReader();fr.onload=()=>{try{const d=JSON.parse(fr.result);if(!d.classes)throw 0;if(!confirm('Replace ALL current data with this backup?'))return;db=d;save();renderAll();alert('Backup restored.')}catch(err){alert('That file is not a valid backup.')}};fr.readAsText(f);e.target.value=''};
+$('exportBtn').onclick=()=>{const b=new Blob([JSON.stringify(db,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`seater-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$('importInput').onchange=e=>{const f=e.target.files[0];if(!f)return;const fr=new FileReader();fr.onload=()=>{try{const d=JSON.parse(fr.result);if(!d.classes)throw 0;if(!confirm('Replace ALL current data with this backup?'))return;db=d;normalizeDb();save();renderAll();alert('Backup restored.')}catch(err){alert('That file is not a valid backup.')}};fr.readAsText(f);e.target.value=''};
 $('resetBtn').onclick=()=>{if(!confirm('Delete ALL classes, rosters and history? This cannot be undone.'))return;db=null;try{localStorage.removeItem(KEY)}catch(e){}load();save();renderAll()};
 
 /* ============ Tabs ============ */
-function showTab(t){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
+function showTab(t){document.querySelectorAll('#tabs button').forEach(b=>{b.classList.toggle('active',b.dataset.tab===t);if(b.dataset.tab===t)document.querySelector('main').style.setProperty('--active-tc',b.style.getPropertyValue('--tc'))});
+  if(db.lastTab!==t){db.lastTab=t;save()}
   document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('active',s.id==='tab-'+t));renderTab(t)}
 function renderTab(t){({chart:renderChart,roster:renderRoster,apart:renderApart,layout:renderLayout,history:renderHistory,data:()=>{}})[t]()}
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
@@ -760,7 +1547,9 @@ function renderAll(){renderClasses();const t=document.querySelector('#tabs butto
 load();save();
 if(!storageOK)$('storageWarn').style.display='block';
 $('pastDate').value=new Date().toISOString().slice(0,10);
-renderAll();
+document.querySelectorAll('details.acc').forEach(d=>{const k=d.dataset.acc;if(db.ui.acc[k]!==undefined)d.open=db.ui.acc[k];
+  d.addEventListener('toggle',()=>{db.ui.acc[k]=d.open;save();d.querySelectorAll('.room').forEach(fitRoom)})});
+renderClasses();showTab(db.lastTab||'roster');
 </script>
 </body>
 </html>
