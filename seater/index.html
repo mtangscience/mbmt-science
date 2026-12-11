@@ -329,30 +329,61 @@ main{border:1px solid var(--line);border-top:1px solid var(--line);border-radius
 .copylist label,.copyall{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:8px;cursor:pointer}
 .copylist label:hover{background:#f4f4f2}
 .copyall{font-weight:600;padding-left:9px;margin-bottom:4px}
+.copymode{display:flex;gap:4px;padding:4px;margin:6px 0 14px;background:#f1f0ed;border-radius:10px}
+.copymode button{flex:1;border:none;background:transparent;font-weight:600;padding:7px 10px;border-radius:7px;color:var(--muted)}
+.copymode button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.picker-copy{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;max-width:600px;margin:18px auto 0;padding:12px 14px;border:1px dashed var(--line);border-radius:12px}
+.picker-copy label{font-weight:600}
 @media print{header{background:none}}
 </style>
+<!-- Password screen (site version only). Only a hash of the password is stored here. -->
 <style>
-html{padding-top:44px!important;--hub-offset:44px}
-.site-nav{--sn-bg:#FFFFFF;--sn-ink:#17202A;--sn-muted:#566271;--sn-line:#D5DBE2;--sn-accent:#2550C0;
-  position:absolute;top:0;left:0;right:0;z-index:2147482000;height:44px;box-sizing:border-box;margin:0;padding:0;background:var(--sn-bg);border-bottom:1px solid var(--sn-line);
-  font-family:"JetBrains Mono",Consolas,monospace;font-size:.8rem;font-weight:400;letter-spacing:.04em;line-height:1;text-align:left}
-@media (prefers-color-scheme: dark){html:not([data-theme="light"]) .site-nav{--sn-bg:#18202A;--sn-ink:#E5EAF0;--sn-muted:#9AA6B3;--sn-line:#2B3644;--sn-accent:#8AA8FF}}
-html[data-theme="dark"] .site-nav{--sn-bg:#18202A;--sn-ink:#E5EAF0;--sn-muted:#9AA6B3;--sn-line:#2B3644;--sn-accent:#8AA8FF}
-.site-nav .site-in{display:flex;align-items:center;gap:20px;width:100%;max-width:1240px;height:100%;box-sizing:border-box;margin:0 auto;padding:0 16px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none}
-.site-nav .site-in::-webkit-scrollbar{display:none}
-.site-nav a{flex:none;color:var(--sn-muted);text-decoration:none;padding:6px 2px;border-bottom:2px solid transparent}
-.site-nav a:hover{color:var(--sn-ink)}
-.site-nav a[aria-current="page"]{color:var(--sn-ink);border-bottom-color:var(--sn-accent)}
-.site-nav .site-brand{font-weight:600;color:var(--sn-ink);text-transform:uppercase;letter-spacing:.08em}
-.site-nav .site-links{display:flex;gap:18px;margin-left:auto}
-.site-nav a:focus-visible{outline:3px solid var(--sn-accent);outline-offset:-3px}
-@media print{.site-nav{display:none}html{padding-top:0!important}}
+html.locked body>*:not(#gate){display:none!important}
+#gate{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#23262b;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#gate .gbox{background:#fff;border-radius:14px;padding:28px 30px;width:min(340px,90vw);box-shadow:0 10px 40px rgba(0,0,0,.35);text-align:center}
+#gate h1{margin:0 0 4px;font-size:20px;letter-spacing:.12em;color:#23262b}
+#gate p{margin:0 0 16px;color:#667085;font-size:13.5px}
+#gate input{width:100%;box-sizing:border-box;padding:10px 12px;font-size:15px;border:1px solid #c9ccd1;border-radius:8px;margin-bottom:10px}
+#gate button{width:100%;padding:10px;font-size:15px;font-weight:600;border:none;border-radius:8px;background:#3d5a80;color:#fff;cursor:pointer}
+#gate .gerr{color:#c2413a;font-size:13px;min-height:18px;margin:8px 0 0}
 </style>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cpath d=%27M12 3h8M13 3v9L6 26a2 2 0 0 0 2 3h16a2 2 0 0 0 2-3l-7-14V3%27 fill=%27none%27 stroke=%27%232550C0%27 stroke-width=%272.5%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27M9 21h14l3 5a2 2 0 0 1-2 3H8a2 2 0 0 1-2-3z%27 fill=%27%232550C0%27/%3E%3C/svg%3E">
+<script>
+(function(){
+  var HASH='54ed1f3fe96ccb6417a16cb75a50fcd6495e33818c84873e4ead0f9b5bed32e3',KEYG='seater-unlocked';
+  var ok=false;try{ok=sessionStorage.getItem(KEYG)===HASH}catch(e){} // remembered until the tab is closed, like The Hub
+  if(ok)return;
+  document.documentElement.classList.add('locked');
+  // small SHA-256 so this also works where crypto.subtle isn't available
+  function sha256(str){var b=unescape(encodeURIComponent(str)),K=[],H=[],i,j,p=[],w=[];
+    function isP(n){for(var f=2;f*f<=n;f++)if(n%f===0)return false;return true}
+    for(var n=2,c=0;c<64;n++)if(isP(n)){if(c<8)H[c]=(Math.pow(n,1/2)*4294967296)|0;K[c++]=(Math.pow(n,1/3)*4294967296)|0}
+    for(i=0;i<b.length;i++)p[i>>2]|=b.charCodeAt(i)<<(24-(i%4)*8);
+    var l=b.length*8;p[l>>5]|=0x80<<(24-l%32);p[((l+64>>9)<<4)+15]=l;
+    for(i=0;i<p.length;i+=16){var a=H.slice(0);
+      for(j=0;j<64;j++){if(j<16)w[j]=p[i+j]|0;else{var x=w[j-15],y=w[j-2];
+          w[j]=(((x>>>7|x<<25)^(x>>>18|x<<14)^(x>>>3))+w[j-7]+((y>>>17|y<<15)^(y>>>19|y<<13)^(y>>>10))+w[j-16])|0}
+        var e=a[4],t1=a[7]+((e>>>6|e<<26)^(e>>>11|e<<21)^(e>>>25|e<<7))+((e&a[5])^(~e&a[6]))+K[j]+w[j],A=a[0],
+          t2=((A>>>2|A<<30)^(A>>>13|A<<19)^(A>>>22|A<<10))+((A&a[1])^(A&a[2])^(a[1]&a[2]));
+        a=[(t1+t2)|0].concat(a);a[4]=(a[4]+t1)|0;a.pop()}
+      for(j=0;j<8;j++)H[j]=(H[j]+a[j])|0}
+    return H.map(function(v){return('00000000'+(v>>>0).toString(16)).slice(-8)}).join('')}
+  function show(){
+    var g=document.createElement('div');g.id='gate';
+    g.innerHTML='<div class="gbox" role="dialog" aria-labelledby="gateT"><h1 id="gateT">SEATER</h1><p>Enter the password to continue.</p>'+
+      '<input type="password" id="gatePw" aria-label="Password" autocomplete="current-password"><button type="button" id="gateGo">Unlock</button><div class="gerr" id="gateErr" role="alert"></div></div>';
+    document.body.appendChild(g);
+    var pw=document.getElementById('gatePw');pw.focus();
+    function tryIt(){if(sha256('seater:'+pw.value)===HASH){try{sessionStorage.setItem(KEYG,HASH)}catch(e){}
+        document.documentElement.classList.remove('locked');g.remove()}
+      else{document.getElementById('gateErr').textContent='That password is not right.';pw.select()}}
+    document.getElementById('gateGo').onclick=tryIt;
+    pw.onkeydown=function(e){if(e.key==='Enter')tryIt()};
+  }
+  if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
+})();
+</script>
 </head>
 <body>
-<nav class="site-nav" aria-label="Site"><div class="site-in"><a class="site-brand" href="/">The Hub</a><span class="site-links"><a href="/ap-biology">AP Biology</a><a href="/chemistry">Chemistry</a><a href="/small-to-big">Small to Big</a><a href="/seater" aria-current="page">Seater</a><a href="/systematic-theology">Theology</a></span></div></nav>
-
 <header>
   <h1>SEATER</h1>
   <div class="classbar">
@@ -552,21 +583,37 @@ html[data-theme="dark"] .site-nav{--sn-bg:#18202A;--sn-ink:#E5EAF0;--sn-muted:#9
         <h2>What kind of classroom is this?</h2>
         <p class="muted" style="margin:0">Pick the closest match to set up the room. You can change the number of seats, stations, desks and everything else afterward.</p>
         <div class="type-grid" id="typeGrid"></div>
+        <div id="pickerCopy" class="picker-copy" style="display:none">
+          <label for="pickerCopySel">Or use the same room as another class:</label>
+          <select id="pickerCopySel"></select>
+          <button id="pickerCopyGo" class="primary">Use this room</button>
+        </div>
         <div id="pickerCancelWrap" style="margin-top:18px"><button id="pickerCancel">Cancel and keep the current room</button></div>
       </div>
     </div>
     <div id="typeBar" class="typebar">
       <b class="tb-label">Type of room</b>
       <div id="typeBarBtns" class="tb-btns"></div>
-      <button id="copyRoomBtn" class="tb-copy" title="Copy this room to other classes">⧉ Copy room settings…</button>
+      <button id="copyRoomBtn" class="tb-copy" title="Copy this room to other classes, or copy another class's room into this one">⧉ Copy room settings…</button>
     </div>
     <dialog id="copyDlg" class="dlg" aria-labelledby="copyTitle">
       <form method="dialog">
         <h3 id="copyTitle">Copy room settings</h3>
-        <p style="margin:0 0 10px">Copy the room from <b id="copyFrom"></b> to:</p>
-        <label class="copyall"><input type="checkbox" id="copyAll"> Select all</label>
-        <div id="copyList" class="copylist"></div>
-        <p class="muted" style="font-size:12.5px;margin:10px 0 14px">This replaces the room in the classes you pick: the type of room, seats, stations, desk sizes and names. Their rosters, keep-apart groups and saved charts don't change.</p>
+        <div class="copymode" role="group" aria-label="Copy direction">
+          <button type="button" data-dir="to" aria-pressed="true">To other classes</button>
+          <button type="button" data-dir="from" aria-pressed="false">From another class</button>
+        </div>
+        <div id="copyToPane">
+          <p style="margin:0 0 10px">Copy the room from <b class="copyHere"></b> to:</p>
+          <label class="copyall"><input type="checkbox" id="copyAll"> Select all</label>
+          <div id="copyList" class="copylist"></div>
+          <p class="muted" style="font-size:12.5px;margin:10px 0 14px">This replaces the room in the classes you pick: the type of room, seats, stations, desk sizes and names. Their rosters, seating rules and saved charts don't change.</p>
+        </div>
+        <div id="copyFromPane" style="display:none">
+          <p style="margin:0 0 10px">Use the room from this class in <b class="copyHere"></b>:</p>
+          <div id="copyFromList" class="copylist"></div>
+          <p class="muted" style="font-size:12.5px;margin:10px 0 14px">This replaces the room in <b class="copyHere"></b> with the one you pick: the type of room, seats, stations, desk sizes and names. Its roster, seating rules and saved charts don't change.</p>
+        </div>
         <div class="row" style="justify-content:flex-end;margin:0"><button value="cancel">Cancel</button><button id="copyGo" class="primary" value="ok">Copy</button></div>
       </form>
     </dialog>
@@ -1634,7 +1681,7 @@ async function readFile(file){
     if(ext==='rtf'||head.startsWith('{\\rtf')){
       handleRows(rtfToRows(new TextDecoder('latin1').decode(new Uint8Array(buf))),file.name);
     } else {
-      if(!window.XLSX){try{await loadScript('xlsx-reader.js').catch(()=>loadScript('/seater/xlsx-reader.js'))}catch(e){throw new Error('Could not find xlsx-reader.js. Keep it in the same folder as this page.')}}
+      if(!window.XLSX){try{await loadScript('xlsx-reader.js')}catch(e){throw new Error('Could not find xlsx-reader.js. Keep it in the same folder as this page.')}}
       workbook=XLSX.read(new Uint8Array(buf),{type:'array'});
       const names=workbook.SheetNames.filter(n=>{const ws=workbook.Sheets[n];return ws&&ws['!ref']});
       if(!names.length)throw new Error('That spreadsheet looks empty.');
@@ -1823,7 +1870,7 @@ let pickerOpen=false; // true while changing the type of a room that is already 
 function renderTypePicker(){const L=C().layout;
   $('typeGrid').innerHTML=TYPES.map(t=>`<button class="type-tile${L.type===t.k?' current':''}" data-k="${t.k}">${typeSvg(t.k)}<b>${t.name}</b><span>${t.desc}</span></button>`).join('');
   $('typeGrid').querySelectorAll('.type-tile').forEach(b=>b.onclick=()=>applyType(b.dataset.k));
-  $('pickerCancelWrap').style.display=L.type?'':'none'}
+  $('pickerCancelWrap').style.display=L.type?'':'none';renderPickerCopy()}
 function applyType(k){const L=C().layout,P=PRESETS[k];
   if(k==='free'){const F=freeCfg(L);L.type='free';pickerOpen=false;freeSel=null;
     if(!F.items.length)F.items.push({id:uid(),kind:'teacher',x:Math.round((F.w-8)/2),y:0,w:8,h:3});
@@ -1834,24 +1881,54 @@ function renderTypeBar(){const L=C().layout;
     (TYPES.some(t=>t.k===L.type)?'':`<button class="tb-btn current" disabled aria-pressed="true">Earlier room</button>`);
   $('typeBarBtns').querySelectorAll('.tb-btn[data-k]').forEach(b=>b.onclick=()=>{if(b.dataset.k!==L.type)applyType(b.dataset.k)})}
 $('pickerCancel').onclick=()=>{pickerOpen=false;renderLayout()};
-// ---- copy this class's room to other classes ----
+// ---- copy room settings between classes (to other classes, or from another class into this one) ----
+// replace class c's room with a copy of layout src; seats that don't exist in the new room are cleared from its current arrangement
+function copyLayoutInto(c,src){c.layout=JSON.parse(JSON.stringify(src));
+  const valid=new Set(activeSeats(c.layout).map(s=>s.id));
+  for(const k in c.current)if(!valid.has(k))delete c.current[k];for(const k in c.locks)if(!valid.has(k))delete c.locks[k]}
+function roomClasses(){return db.classes.filter(c=>c.id!==db.activeId&&c.layout.type)} // other classes that have a room set up
 const copyBoxes=()=>[...$('copyList').querySelectorAll('input')];
-function syncCopyDlg(){const b=copyBoxes(),n=b.filter(x=>x.checked).length;$('copyGo').disabled=!n;
-  $('copyGo').textContent=n?`Copy to ${n} class${n===1?'':'es'}`:'Copy';$('copyAll').checked=n===b.length}
-$('copyRoomBtn').onclick=()=>{const others=db.classes.filter(c=>c.id!==db.activeId);
+let copyDir='to';
+function syncCopyDlg(){const go=$('copyGo');
+  document.querySelectorAll('.copymode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dir===copyDir));
+  $('copyToPane').style.display=copyDir==='to'?'':'none';$('copyFromPane').style.display=copyDir==='from'?'':'none';
+  if(copyDir==='to'){const b=copyBoxes(),n=b.filter(x=>x.checked).length;go.disabled=!n;
+    go.textContent=n?`Copy to ${n} class${n===1?'':'es'}`:'Copy';$('copyAll').checked=!!b.length&&n===b.length}
+  else{const r=$('copyFromList').querySelector('input:checked');go.disabled=!r;
+    go.textContent=r?`Use the room from ${db.classes.find(c=>c.id===r.value).name}`:'Copy'}}
+function openCopyDlg(dir){const others=db.classes.filter(c=>c.id!==db.activeId);
   if(!others.length)return alert('This is your only class. Add another class first with "+ New class" at the top.');
-  $('copyFrom').textContent=C().name;
+  copyDir=dir;document.querySelectorAll('#copyDlg .copyHere').forEach(b=>b.textContent=C().name);
   $('copyList').innerHTML=others.map(c=>`<label><input type="checkbox" value="${c.id}"> ${esc(c.name)}${c.layout.type?'':' <span class="muted">(no room yet)</span>'}</label>`).join('');
-  copyBoxes().forEach(b=>b.onchange=syncCopyDlg);syncCopyDlg();$('copyDlg').showModal()};
+  const rooms=roomClasses();
+  $('copyFromList').innerHTML=rooms.length?rooms.map(c=>`<label><input type="radio" name="copySrc" value="${c.id}"> ${esc(c.name)} <span class="muted">(${esc(typeName(c.layout.type))}, ${activeSeats(c.layout).length} seats)</span></label>`).join('')
+    :'<p class="muted" style="margin:6px 8px">None of your other classes has a room set up yet.</p>';
+  [...copyBoxes(),...$('copyFromList').querySelectorAll('input')].forEach(b=>b.onchange=syncCopyDlg);syncCopyDlg();$('copyDlg').showModal()}
+$('copyRoomBtn').onclick=()=>openCopyDlg('to');
+document.querySelectorAll('.copymode button').forEach(b=>b.onclick=()=>{copyDir=b.dataset.dir;syncCopyDlg()});
 $('copyAll').onchange=e=>{copyBoxes().forEach(b=>b.checked=e.target.checked);syncCopyDlg()};
-$('copyGo').onclick=e=>{e.preventDefault();const ids=copyBoxes().filter(b=>b.checked).map(b=>b.value);if(!ids.length)return;
+// copy another class's room into the active class
+function copyFromClass(id){const src=db.classes.find(c=>c.id===id);if(!src||!src.layout.type)return false;
+  copyLayoutInto(C(),src.layout);pickerOpen=false;freeSel=null;save();renderLayout();
+  setStatus(`Using the room from ${src.name}`);return true}
+$('copyGo').onclick=e=>{e.preventDefault();
+  if(copyDir==='from'){const r=$('copyFromList').querySelector('input:checked');if(!r)return;
+    const src=db.classes.find(c=>c.id===r.value);
+    if(C().layout.type&&!confirm(`Replace the room in ${C().name} with the room from ${src.name}?`))return;
+    $('copyDlg').close();copyFromClass(r.value);return}
+  const ids=copyBoxes().filter(b=>b.checked).map(b=>b.value);if(!ids.length)return;
   const src=C().layout;
-  ids.forEach(id=>{const c=db.classes.find(x=>x.id===id);if(!c)return;c.layout=JSON.parse(JSON.stringify(src));
-    const valid=new Set(activeSeats(c.layout).map(s=>s.id)); // seats that don't exist in the new room are cleared from the current arrangement
-    for(const k in c.current)if(!valid.has(k))delete c.current[k];for(const k in c.locks)if(!valid.has(k))delete c.locks[k]});
+  ids.forEach(id=>{const c=db.classes.find(x=>x.id===id);if(c)copyLayoutInto(c,src)});
   save();$('copyDlg').close();
   const names=ids.map(id=>db.classes.find(x=>x.id===id).name);setStatus(`Room copied to ${names.length} class${names.length===1?'':'es'}`);
   alert(`Copied the room from ${C().name} to: ${names.join(', ')}.`)};
+// on the "What kind of classroom is this?" screen: start from another class's room
+function renderPickerCopy(){const rooms=roomClasses();$('pickerCopy').style.display=rooms.length?'':'none';if(!rooms.length)return;
+  $('pickerCopySel').innerHTML=rooms.map(c=>`<option value="${c.id}">${esc(c.name)} (${esc(typeName(c.layout.type))})</option>`).join('')}
+$('pickerCopyGo').onclick=()=>{const id=$('pickerCopySel').value;if(!id)return;
+  const src=db.classes.find(c=>c.id===id);
+  if(C().layout.type&&!confirm(`Replace the room in ${C().name} with the room from ${src.name}?`))return;
+  copyFromClass(id)};
 function renderDeskSizes(){const L=C().layout,F=L.feat,SZ=L.front.size||(L.front.size=defaultDeskSizes());
   $('deskSizeLeft').style.display=F.desk1?'':'none';$('deskSizeRight').style.display=F.desk2?'':'none';
   $('noDesksNote').style.display=(F.desk1||F.desk2)?'none':'';$('resetDeskSizes').style.display=(F.desk1||F.desk2)?'':'none';
