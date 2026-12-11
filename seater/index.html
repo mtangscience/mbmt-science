@@ -171,7 +171,7 @@ th{font-size:12px;color:var(--muted);font-weight:600}
 .picker{display:flex;justify-content:center;padding:28px 8px 36px}
 .picker-card{max-width:1000px;width:100%;text-align:center}
 .picker-card h2{margin:0 0 6px;font-size:22px}
-.type-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:20px}
+.type-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin:20px auto 0;max-width:600px}
 .type-tile{width:180px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 12px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;text-align:center;color:var(--ink)}
 .type-tile:hover,.type-tile:focus-visible{border-color:var(--accent);background:var(--accent-soft)}
 .type-tile.current{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
@@ -271,6 +271,53 @@ main{border:1px solid var(--line);border-top:1px solid var(--line);border-radius
 .placeline{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;margin:6px 0}
 .placeline select{padding:4px 6px}
 .pill.ok{background:#e6f2ec;color:#2f6b52}
+/* custom room (drag and drop) */
+.freebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 10px;padding:8px 10px;background:#fff;border:1px solid #e4e2dc;border-radius:12px;position:sticky;top:0;z-index:3}
+.fbl{font-size:13px}
+.fpal{display:flex;flex-wrap:wrap;gap:6px}
+.fpal button,.fitem{user-select:none;-webkit-user-select:none}
+.fpal button{display:flex;align-items:center;gap:6px;padding:5px 10px 5px 6px;font-size:12.5px;font-weight:600;cursor:grab;touch-action:none;background:#fff;border:1.5px solid #e4e2dc;border-radius:9px;color:var(--ink)}
+.fpal button:hover,.fpal button:focus-visible{border-color:var(--ink)}
+.fsw{display:inline-block;width:22px;height:15px;border-radius:4px;border:1.5px solid #9aa3b2;background:#fff;flex:none}
+.sw-pair{width:28px}.sw-table{background:var(--wood-soft);border-color:var(--wood);border-radius:6px}.sw-station{background:var(--sage-soft);border-color:var(--sage)}
+.sw-teacher,.sw-demo{background:var(--wood-soft);border-color:var(--wood)}.sw-aisle{width:9px;height:18px;border-style:dashed;border-color:#b8bfcc;background:#f3f2ef}
+.sw-door{height:6px;background:#e9dccb;border-color:#b58b5a}.sw-other{background:#eef0f3;border-color:#b8bfcc}
+.sw-shelf{height:9px;border-radius:2px;border-color:#8a6a43;background:repeating-linear-gradient(90deg,#e8d6bb 0 3px,#c9a87c 3px 4px)}
+.roomwrap.freewrap{display:block}
+.freewrap .whiteboard{margin:0 auto 12px}
+.fcanvas{position:relative;margin:0 auto}
+.fcanvas.editing{background-color:#fff;background-image:linear-gradient(#efeee9 1px,transparent 1px),linear-gradient(90deg,#efeee9 1px,transparent 1px);background-size:24px 24px;outline:1px dashed #cfcdc7}
+.fitem{position:absolute;border-radius:8px}
+.fcanvas.editing .fitem{cursor:grab;touch-action:none}
+.fcanvas.editing .fitem *{pointer-events:none}
+.fcanvas.editing .fitem .fresize{pointer-events:auto}
+.fitem.sel{outline:3px solid var(--accent);outline-offset:2px;z-index:2}
+.fitem:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.fitem.dragging{opacity:.85;z-index:5;cursor:grabbing}
+.fitem.bad{outline:3px solid var(--bad)!important}
+.fitem.k-desk,.fitem.k-pair{display:flex}.fitem.k-pair.vert{flex-direction:column}
+.fitem .seat{width:auto;min-height:0;margin:3px;flex:1;padding:12px 4px 2px}
+.fitem.k-table,.fitem.k-station{display:flex;flex-direction:column;border:2px solid var(--wood);background:var(--wood-soft)}
+.fitem.k-station{border-color:var(--sage);background:var(--sage-soft)}
+.fhead{height:20px;line-height:20px;font-size:11px;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px;flex:none}
+.fspots{flex:1;display:grid;min-height:0}
+.fitem.k-teacher,.fitem.k-demo{border:2px solid var(--wood);background:var(--wood-soft);color:var(--wood-ink)}
+.fitem.k-aisle{background:repeating-linear-gradient(45deg,#f3f2ef 0 6px,#fbfbfa 6px 12px);border:1.5px dashed #cfcdc7;color:#a3a29d}
+.fitem.k-door{background:#e9dccb;border:2px solid #b58b5a;color:#7a5530;border-radius:3px}
+.fitem.k-other{background:#eef0f3;border:2px solid #b8bfcc;color:#475467}
+.fitem.k-shelf{background:repeating-linear-gradient(90deg,#efe2cd 0 9px,#d8bf9a 9px 11px);border:2px solid #8a6a43;color:#5b4329;border-radius:3px}
+.k-shelf .flabel{font-size:11px;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff}
+.flabel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;text-align:center;padding:2px;overflow:hidden;line-height:1.1}
+.flabel.vtext{writing-mode:vertical-rl}
+.k-door .flabel{font-size:10px}
+.fresize{position:absolute;right:-6px;bottom:-6px;width:14px;height:14px;border-radius:4px;background:#fff;border:2px solid var(--accent);cursor:nwse-resize;touch-action:none;display:none}
+.fitem.sel .fresize{display:block}
+.fhint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#a3a29d;font-size:15px;text-align:center;pointer-events:none;padding:40px}
+.fghost{position:fixed;pointer-events:none;z-index:9999;border:2px dashed var(--accent);background:rgba(61,90,128,.12);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--accent)}
+.fghost.out{border-color:#b8bfcc;background:rgba(150,150,150,.08);color:#98a2b3}
+.fsel{background:#fafaf9;border:1px solid #e4e2dc;border-radius:10px;padding:10px}
+.fsel .fsw{margin-right:2px}
+.roomwrap.flipped .fhead,.roomwrap.flipped .flabel{transform:rotate(180deg)}
 /* copy room settings */
 .tb-copy{margin-left:auto;font-weight:700;background:var(--ink);border-color:var(--ink);color:#fff;padding:8px 14px}
 .tb-copy:hover{background:var(--accent);border-color:var(--accent)}
@@ -283,28 +330,54 @@ main{border:1px solid var(--line);border-top:1px solid var(--line);border-radius
 .copyall{font-weight:600;padding-left:9px;margin-bottom:4px}
 @media print{header{background:none}}
 </style>
+<!-- Password screen (site version only). Only a hash of the password is stored here. -->
 <style>
-html{padding-top:44px!important;--hub-offset:44px}
-.site-nav{--sn-bg:#FFFFFF;--sn-ink:#17202A;--sn-muted:#566271;--sn-line:#D5DBE2;--sn-accent:#2550C0;
-  position:absolute;top:0;left:0;right:0;z-index:2147482000;height:44px;box-sizing:border-box;margin:0;padding:0;background:var(--sn-bg);border-bottom:1px solid var(--sn-line);
-  font-family:"JetBrains Mono",Consolas,monospace;font-size:.8rem;font-weight:400;letter-spacing:.04em;line-height:1;text-align:left}
-@media (prefers-color-scheme: dark){html:not([data-theme="light"]) .site-nav{--sn-bg:#18202A;--sn-ink:#E5EAF0;--sn-muted:#9AA6B3;--sn-line:#2B3644;--sn-accent:#8AA8FF}}
-html[data-theme="dark"] .site-nav{--sn-bg:#18202A;--sn-ink:#E5EAF0;--sn-muted:#9AA6B3;--sn-line:#2B3644;--sn-accent:#8AA8FF}
-.site-nav .site-in{display:flex;align-items:center;gap:20px;width:100%;max-width:1240px;height:100%;box-sizing:border-box;margin:0 auto;padding:0 16px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none}
-.site-nav .site-in::-webkit-scrollbar{display:none}
-.site-nav a{flex:none;color:var(--sn-muted);text-decoration:none;padding:6px 2px;border-bottom:2px solid transparent}
-.site-nav a:hover{color:var(--sn-ink)}
-.site-nav a[aria-current="page"]{color:var(--sn-ink);border-bottom-color:var(--sn-accent)}
-.site-nav .site-brand{font-weight:600;color:var(--sn-ink);text-transform:uppercase;letter-spacing:.08em}
-.site-nav .site-links{display:flex;gap:18px;margin-left:auto}
-.site-nav a:focus-visible{outline:3px solid var(--sn-accent);outline-offset:-3px}
-@media print{.site-nav{display:none}html{padding-top:0!important}}
+html.locked body>*:not(#gate){display:none!important}
+#gate{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#23262b;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#gate .gbox{background:#fff;border-radius:14px;padding:28px 30px;width:min(340px,90vw);box-shadow:0 10px 40px rgba(0,0,0,.35);text-align:center}
+#gate h1{margin:0 0 4px;font-size:20px;letter-spacing:.12em;color:#23262b}
+#gate p{margin:0 0 16px;color:#667085;font-size:13.5px}
+#gate input{width:100%;box-sizing:border-box;padding:10px 12px;font-size:15px;border:1px solid #c9ccd1;border-radius:8px;margin-bottom:10px}
+#gate button{width:100%;padding:10px;font-size:15px;font-weight:600;border:none;border-radius:8px;background:#3d5a80;color:#fff;cursor:pointer}
+#gate .gerr{color:#c2413a;font-size:13px;min-height:18px;margin:8px 0 0}
 </style>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cpath d=%27M12 3h8M13 3v9L6 26a2 2 0 0 0 2 3h16a2 2 0 0 0 2-3l-7-14V3%27 fill=%27none%27 stroke=%27%232550C0%27 stroke-width=%272.5%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27M9 21h14l3 5a2 2 0 0 1-2 3H8a2 2 0 0 1-2-3z%27 fill=%27%232550C0%27/%3E%3C/svg%3E">
+<script>
+(function(){
+  var HASH='54ed1f3fe96ccb6417a16cb75a50fcd6495e33818c84873e4ead0f9b5bed32e3',KEYG='seater-unlocked';
+  var ok=false;try{ok=sessionStorage.getItem(KEYG)===HASH}catch(e){} // remembered until the tab is closed, like The Hub
+  if(ok)return;
+  document.documentElement.classList.add('locked');
+  // small SHA-256 so this also works where crypto.subtle isn't available
+  function sha256(str){var b=unescape(encodeURIComponent(str)),K=[],H=[],i,j,p=[],w=[];
+    function isP(n){for(var f=2;f*f<=n;f++)if(n%f===0)return false;return true}
+    for(var n=2,c=0;c<64;n++)if(isP(n)){if(c<8)H[c]=(Math.pow(n,1/2)*4294967296)|0;K[c++]=(Math.pow(n,1/3)*4294967296)|0}
+    for(i=0;i<b.length;i++)p[i>>2]|=b.charCodeAt(i)<<(24-(i%4)*8);
+    var l=b.length*8;p[l>>5]|=0x80<<(24-l%32);p[((l+64>>9)<<4)+15]=l;
+    for(i=0;i<p.length;i+=16){var a=H.slice(0);
+      for(j=0;j<64;j++){if(j<16)w[j]=p[i+j]|0;else{var x=w[j-15],y=w[j-2];
+          w[j]=(((x>>>7|x<<25)^(x>>>18|x<<14)^(x>>>3))+w[j-7]+((y>>>17|y<<15)^(y>>>19|y<<13)^(y>>>10))+w[j-16])|0}
+        var e=a[4],t1=a[7]+((e>>>6|e<<26)^(e>>>11|e<<21)^(e>>>25|e<<7))+((e&a[5])^(~e&a[6]))+K[j]+w[j],A=a[0],
+          t2=((A>>>2|A<<30)^(A>>>13|A<<19)^(A>>>22|A<<10))+((A&a[1])^(A&a[2])^(a[1]&a[2]));
+        a=[(t1+t2)|0].concat(a);a[4]=(a[4]+t1)|0;a.pop()}
+      for(j=0;j<8;j++)H[j]=(H[j]+a[j])|0}
+    return H.map(function(v){return('00000000'+(v>>>0).toString(16)).slice(-8)}).join('')}
+  function show(){
+    var g=document.createElement('div');g.id='gate';
+    g.innerHTML='<div class="gbox" role="dialog" aria-labelledby="gateT"><h1 id="gateT">SEATER</h1><p>Enter the password to continue.</p>'+
+      '<input type="password" id="gatePw" aria-label="Password" autocomplete="current-password"><button type="button" id="gateGo">Unlock</button><div class="gerr" id="gateErr" role="alert"></div></div>';
+    document.body.appendChild(g);
+    var pw=document.getElementById('gatePw');pw.focus();
+    function tryIt(){if(sha256('seater:'+pw.value)===HASH){try{sessionStorage.setItem(KEYG,HASH)}catch(e){}
+        document.documentElement.classList.remove('locked');g.remove()}
+      else{document.getElementById('gateErr').textContent='That password is not right.';pw.select()}}
+    document.getElementById('gateGo').onclick=tryIt;
+    pw.onkeydown=function(e){if(e.key==='Enter')tryIt()};
+  }
+  if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
+})();
+</script>
 </head>
 <body>
-<nav class="site-nav" aria-label="Site"><div class="site-in"><a class="site-brand" href="/">The Hub</a><span class="site-links"><a href="/ap-biology">AP Biology</a><a href="/chemistry">Chemistry</a><a href="/small-to-big">Small to Big</a><a href="/seater" aria-current="page">Seater</a><a href="/systematic-theology">Theology</a></span></div></nav>
-
 <header>
   <h1>SEATER</h1>
   <div class="classbar">
@@ -524,12 +597,17 @@ html[data-theme="dark"] .site-nav{--sn-bg:#18202A;--sn-ink:#E5EAF0;--sn-muted:#9
     </dialog>
     <div class="split settings" id="layoutMain">
       <div>
-        <p class="muted" style="margin-top:0">Click any seat to turn it off (for example, a missing desk or a broken station), and click again to turn it back on. Use <b>Turn off</b> on a table or station to turn the whole thing off. <b>Click a station's name</b> to rename it, and click the board, teacher desk or demo table to rename those. <b>Drag a wall station</b> to move it to another spot or wall.</p>
+        <div id="freeBar" class="freebar" style="display:none"><b class="fbl">Drag onto the room</b><div id="freePalette" class="fpal"></div></div>
+        <p class="muted" style="margin-top:0" id="layoutHelp">Click any seat to turn it off (for example, a missing desk or a broken station), and click again to turn it back on. Use <b>Turn off</b> on a table or station to turn the whole thing off. <b>Click a station's name</b> to rename it, and click the board, teacher desk or demo table to rename those. <b>Drag a wall station</b> to move it to another spot or wall.</p>
         <div class="row muted" id="layoutSummary"></div>
         <div id="layoutRoom" class="room"></div>
       </div>
       <aside>
-        <details class="acc" data-acc="type" open>
+        <details class="acc" data-acc="free" id="secFree" open style="display:none">
+          <summary>Custom room</summary>
+          <div class="acc-body" id="freePanel"></div>
+        </details>
+        <details class="acc" data-acc="type" id="secFeat" open>
           <summary>Room features</summary>
           <div class="acc-body">
             <div style="font-size:13px"><b>What's in your room?</b> <span class="muted">(mix and match)</span></div>
@@ -790,32 +868,93 @@ function numRows(L){return L.feat.rows?L.rowDefs.length:0}
 function rowLen(L,r){const d=L.rowDefs[r];return d?d.blocks.reduce((a,b)=>a+b,0):0}
 function parsePattern(v){const parts=String(v).split(/[-–,+\s]+/).map(x=>parseInt(x)).filter(x=>x>=0);
   const b=parts.filter(x=>x>0).map(x=>Math.min(20,x));return b.length?b:null}
+/* ---- Custom room: items placed freely on a grid (L.type==='free') ----
+   L.free={w,h,items:[{id,kind,x,y,w?,h?,n?,shape?,vert?,name?}]}, positions and sizes in grid squares.
+   Seat ids are F{itemId}-{k}. A desk is 4 squares wide and 3 deep. */
+const CELL=24;
+const FREE_KINDS={
+  desk:{label:'Desk',seats:1},
+  pair:{label:'Double desk',seats:2},
+  table:{label:'Table',seats:4},
+  station:{label:'Lab station',seats:4},
+  teacher:{label:'Teacher desk',w:8,h:3,size:true},
+  demo:{label:'Demo table',w:10,h:3,size:true},
+  aisle:{label:'Aisle',w:2,h:12,size:true},
+  door:{label:'Door',w:4,h:1,size:true},
+  shelf:{label:'Bookshelf',w:6,h:2,size:true},
+  other:{label:'Other',w:5,h:3,size:true,hint:'sink, cabinet, cart…'}};
+const FREE_ORDER=['desk','pair','table','station','teacher','demo','aisle','door','shelf','other'];
+function freeCfg(L){return L.free||(L.free={w:40,h:26,items:[]})}
+// what desks are called in a custom room (its own word, so it doesn't pick up the rows room's "Seats are called")
+function freeDeskWord(L){return (freeCfg(L).deskWord||'').trim()||'Desk'}
+function isSeatKind(k){return !!(FREE_KINDS[k]&&FREE_KINDS[k].seats)}
+function itemSeatCount(it){return it.kind==='desk'?1:it.kind==='pair'?2:isSeatKind(it.kind)?(it.n||4):0}
+function itemCols(it){const n=itemSeatCount(it);return it.shape==='row'?n:it.shape==='col'?1:Math.min(2,n)}
+function itemBox(it){
+  if(it.kind==='desk')return {w:4,h:3};
+  if(it.kind==='pair')return it.vert?{w:4,h:6}:{w:8,h:3};
+  if(it.kind==='table'||it.kind==='station'){const c=itemCols(it),r=Math.ceil(itemSeatCount(it)/c);return {w:c*4,h:1+r*3}}
+  const K=FREE_KINDS[it.kind]||{w:4,h:3};return {w:it.w||K.w,h:it.h||K.h}}
+function seatCenter(it,k){
+  if(it.kind==='desk')return {cx:it.x+2,cy:it.y+1.5};
+  if(it.kind==='pair')return it.vert?{cx:it.x+2,cy:it.y+1.5+3*k}:{cx:it.x+2+4*k,cy:it.y+1.5};
+  const c=itemCols(it);return {cx:it.x+(k%c)*4+2,cy:it.y+1+Math.floor(k/c)*3+1.5}}
+function freeSorted(L){return [...freeCfg(L).items].sort((a,b)=>a.y-b.y||a.x-b.x)}
+function freeItem(L,id){return freeCfg(L).items.find(i=>i.id===id)}
+// default names: desks, tables and stations are numbered in reading order (front-left first)
+function freeNames(L){const m={},cnt={};
+  for(const it of freeSorted(L)){const g=it.kind==='pair'?'desk':it.kind;cnt[g]=(cnt[g]||0)+1;
+    m[it.id]=g==='desk'?`${freeDeskWord(L)} ${cnt[g]}`:g==='table'?`${L.tables.word||'Table'} ${cnt[g]}`:g==='station'?`${labCfg(L).word||'Station'} ${cnt[g]}`:(FREE_KINDS[g]||{label:'Item'}).label}
+  return m}
+function freeName(L,it,names){return (it.name&&it.name.trim())||(names||freeNames(L))[it.id]}
+function freeSeats(L){const out=[];if(L.type!=='free')return out;
+  for(const it of freeSorted(L))for(let k=0;k<itemSeatCount(it);k++){const id=`F${it.id}-${k}`;out.push({id,fr:true,lab:it.kind==='station',item:it.id,k,disabled:L.disabled.includes(id)})}
+  return out}
+// seat positions, rows (seats about the same distance from the front) and the room's extent, for seating rules
+function freeInfo(L){const pos={},ys=[];let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
+  for(const s of freeSeats(L)){const it=freeItem(L,s.item),p=seatCenter(it,s.k);pos[s.id]={...p,lab:s.lab};
+    if(!s.lab)ys.push(p.cy);x0=Math.min(x0,p.cx);x1=Math.max(x1,p.cx);y0=Math.min(y0,p.cy);y1=Math.max(y1,p.cy)}
+  ys.sort((a,b)=>a-b);const starts=[];let prev=-Infinity;for(const y of ys){if(y-prev>1.5)starts.push(y);prev=y}
+  const rankOf=cy=>{let r=0;for(let i=0;i<starts.length;i++)if(starts[i]<=cy+0.01)r=i;return r};
+  for(const id in pos)pos[id].rank=rankOf(pos[id].cy);
+  return {pos,nRows:starts.length,top:y0-1.5,bottom:y1+1.5,cxMid:isFinite(x0)?(x0+x1)/2:0}}
+function rectsHit(a,b){return a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h}
+function freeOverlaps(L,r,skip){return freeCfg(L).items.some(o=>o.id!==skip&&rectsHit(r,{x:o.x,y:o.y,...itemBox(o)}))}
+// nearest open spot to (px,py) that fits a w×h item, or null
+function freeFind(L,w,h,px,py,skip){const F=freeCfg(L);let best=null,bd=Infinity;
+  for(let y=0;y<=F.h-h;y++)for(let x=0;x<=F.w-w;x++){const d=(x-px)**2+(y-py)**2;if(d<bd&&!freeOverlaps(L,{x,y,w,h},skip)){bd=d;best={x,y}}}
+  return best}
 function deskSeats(L){ // seats in rows
-  const out=[];if(!L.feat.rows)return out;
+  const out=[];if(!L.feat.rows||L.type==='free')return out;
   L.rowDefs.forEach((d,r)=>{const n=rowLen(L,r);for(let c=0;c<n;c++){const id=`0-${r}-${c}`;out.push({id,s:0,r,c,disabled:L.disabled.includes(id)})}});
   return out;
 }
-function tableSeats(L){const out=[],T=L.tables;if(!L.feat.tables)return out;
+function tableSeats(L){const out=[],T=L.tables;if(!L.feat.tables||L.type==='free')return out;
   for(let t=0;t<T.count;t++)for(let k=0;k<T.seats;k++){const id=`T${t}-${k}`;out.push({id,t,k,disabled:L.disabled.includes(id)})}return out}
 function uLen(L){const U=L.ushape;return U.left+U.back+U.right}
-function uSeats(L){const out=[];if(!L.feat.ushape)return out;for(let k=0;k<uLen(L);k++){const id=`U${k}`;out.push({id,k,disabled:L.disabled.includes(id)})}return out}
+function uSeats(L){const out=[];if(!L.feat.ushape||L.type==='free')return out;for(let k=0;k<uLen(L);k++){const id=`U${k}`;out.push({id,k,disabled:L.disabled.includes(id)})}return out}
 function stationName(L,n){const v=(labCfg(L).names||[])[n];return (v&&v.trim())||`${labCfg(L).word||'Station'} ${n+1}`}
 function tableName(L,t){return `${L.tables.word||'Table'} ${t+1}`}
 function labSeats(L){
+  if(L.type==='free')return freeSeats(L).filter(s=>s.lab);
   const out=[],B=labCfg(L);if(!L.feat.walls)return out;
   for(const st of stationOrder(L))for(let k=0;k<B.spots;k++){const id=`L${st}-${k}`;out.push({id,lab:true,st,k,disabled:L.disabled.includes(id)})}
   return out;
 }
-function middleSeats(L){return deskSeats(L).concat(tableSeats(L),uSeats(L))}
+function middleSeats(L){if(L.type==='free')return freeSeats(L).filter(s=>!s.lab);return deskSeats(L).concat(tableSeats(L),uSeats(L))}
 function allSeats(L){return middleSeats(L).concat(labSeats(L))}
 function activeSeats(L){return allSeats(L).filter(x=>!x.disabled)}
 function isLab(id){return id[0]==='L'}
 function parseSeat(id){
+  if(id[0]==='F'){const i=id.lastIndexOf('-'),item=id.slice(1,i),k=+id.slice(i+1),it=freeItem(C().layout,item),kind=it?it.kind:'desk';
+    const grp=kind==='table'||kind==='station';
+    return {type:kind==='station'?'wall':kind==='table'?'table':'free',fr:true,lab:kind==='station',item,k,group:grp?'F'+item:undefined}}
   if(id[0]==='L'){const [st,k]=id.slice(1).split('-').map(Number);return {type:'wall',lab:true,st,k,group:'L'+st}}
   if(id[0]==='T'){const [t,k]=id.slice(1).split('-').map(Number);return {type:'table',t,k,group:'T'+t}}
   if(id[0]==='U')return {type:'u',k:+id.slice(1)};
   const [s_,r,c]=id.split('-').map(Number);return {type:'row',r,c}}
 function seatLabel(id){const p=parseSeat(id),L=C().layout;
+  if(p.fr){const it=freeItem(L,p.item);if(!it)return 'Removed seat';const nm=freeName(L,it);return itemSeatCount(it)>1?`${nm} · ${p.k+1}`:nm}
   if(p.type==='wall')return `${stationName(L,p.st)} · ${p.k+1}`;
   if(p.type==='table')return `${tableName(L,p.t)} · ${p.k+1}`;
   if(p.type==='u')return `U · ${p.k+1}`;
@@ -825,7 +964,7 @@ function rowInfo(L){
   const rows=L.rowDefs.map(d=>{const xs=[],blk=[];let pos=0;d.blocks.forEach((n,bi)=>{if(bi)pos+=AISLE;for(let i=0;i<n;i++){xs.push(pos+0.5);blk.push(bi);pos++}});return {xs,blk,w:pos,align:d.align||'center'}});
   const maxW=Math.max(1,...rows.map(r=>r.w));
   rows.forEach(r=>{const off=r.align==='left'?0:r.align==='right'?maxW-r.w:(maxW-r.w)/2;r.xs=r.xs.map(x=>x+off)});
-  return {rows,center:maxW/2};
+  return {rows,center:maxW/2,free:L.type==='free'?freeInfo(L):null};
 }
 function sideOf(d,tol){return Math.abs(d)<tol?0:Math.sign(d)}
 // ---- "Where students sit" rules: a student must (or can't) sit in an area of the room ----
@@ -840,6 +979,9 @@ function ruleBroken(r,G){const has=inArea(G,r.area);return r.mode==='must'?!has:
 function ruleText(r,L){return `${r.mode==='must'?'must sit':"can't sit"} ${areaLabel(r.area,L)}`}
 function seatGeo(id,RI){const L=C().layout,P=parseSeat(id);
   // frac: how far back the seat is, from 0 (front) to 1 (back); used for "front half" / "back half" seating rules
+  if(P.fr){const FI=(RI&&RI.free)||freeInfo(L),p=FI.pos[id];
+    if(!p)return {...P,cx:-99,cy:-99,rank:99,side:0,front:false,depth:0,frac:1};
+    return {...P,cx:p.cx,cy:p.cy,rank:p.rank,side:sideOf(p.cx-FI.cxMid,2),front:!P.lab&&p.rank<L.frontRows,depth:p.rank,frac:(p.cy-FI.top)/Math.max(1,FI.bottom-FI.top)}}
   if(P.type==='wall'){const W=stationWall(L,P.st);const side=W.wall==='left'?-1:W.wall==='right'?1:Math.sign(W.pos-(W.len-1)/2);
     return {...P,side,front:false,depth:0,frac:W.wall==='back'?1:(W.pos+0.5)/W.len}}
   if(P.type==='table'){const T=L.tables,col=P.t%T.perRow,tr=Math.floor(P.t/T.perRow),cols=Math.min(T.perRow,T.count),trs=Math.max(1,Math.ceil(T.count/T.perRow));
@@ -856,6 +998,7 @@ function seatGeo(id,RI){const L=C().layout,P=parseSeat(id);
 function isNeighbor(a,b){const A=seatGeo(a),B=seatGeo(b);return geoNeighbor(A,B)}
 function geoNeighbor(A,B){
   if(A.group||B.group)return !!(A.group&&A.group===B.group);
+  if(A.fr&&B.fr)return Math.abs(A.cy-B.cy)/3<0.5&&Math.abs(A.cx-B.cx)/4<=1.3;
   if(A.type==='u'||B.type==='u')return A.type==='u'&&B.type==='u'&&Math.abs(A.k-B.k)===1;
   return A.r===B.r&&A.block===B.block&&Math.abs(A.c-B.c)===1;
 }
@@ -872,6 +1015,14 @@ function pairRules(c){ // studentPair -> combined rules from every group they sh
 function violation(A,B,R){ // returns a short reason, or '' if these two seats are OK
   if(A.group&&A.group===B.group) return A.type==='table'?'same table':'same station';
   if(R.opp&&!(A.side*B.side<0)) return 'not on opposite sides';
+  if(A.fr&&B.fr){ // custom room: measured in desks (a desk is 4 squares wide, 3 deep)
+    const dx=Math.abs(A.cx-B.cx)/4,dy=Math.abs(A.cy-B.cy)/3,dr=Math.abs(A.rank-B.rank),rows=!A.lab&&!B.lab;
+    if(R.lr&&dy<0.5&&dx<=1.3) return 'next to each other';
+    if(R.fb&&dy>=0.5&&dy<=1.8&&dx<0.6) return 'front/behind';
+    if(R.diag&&dy>=0.5&&dy<=1.8&&dx>=0.6&&dx<1.8) return 'diagonal';
+    if(R.row&&rows&&dr===0) return 'same row';
+    if(R.gap&&rows&&dr<=1) return 'rows too close';
+    return ''}
   if(A.type==='u'&&B.type==='u') return R.lr&&Math.abs(A.k-B.k)===1?'next to each other':'';
   if(A.type!=='row'||B.type!=='row') return '';
   const dr=Math.abs(A.r-B.r),dx=Math.abs(A.x-B.x);
@@ -932,7 +1083,7 @@ function generate(){
     else if(LP&&LP.type==='row'&&G.type==='row'&&LP.r===G.r) p+=3; // same row, mild
     if(placeOf[sid])for(const r of placeOf[sid])if(ruleBroken(r,G))p+=600;
     // which seats stay empty when there are more seats than students
-    const depthMax=Math.max(numRows(L),Math.ceil(L.tables.count/L.tables.perRow),1);const big=depthMax*6+15;
+    const depthMax=L.type==='free'?Math.max(1,RI.free.nRows):Math.max(numRows(L),Math.ceil(L.tables.count/L.tables.perRow),1);const big=depthMax*6+15;
     if(G.type==='wall'){if(L.fillOrder==='desks')p+=big;else if(L.fillOrder==='any'&&L.fillFront!==false)p+=Math.round((depthMax-1)*3)}
     else{if(L.fillFront!==false)p+=G.depth*6;if(L.fillOrder==='lab')p+=big}
     return p;
@@ -984,7 +1135,7 @@ function makeSeat(id,mode,opts,ctx){
   if(mode==='view'){const sid=opts.seats[id];d.style.cursor='default';
     if(sid&&stu(sid))d.innerHTML+=`<span class="nm">${esc(nameOf(sid))}</span>`;else{d.classList.add('empty');d.innerHTML+='<span class="tag">empty</span>'}
     return d}
-  if(mode==='layout'){d.innerHTML+=`<span class="tag">${P.type==='wall'?'station spot':P.type==='table'?'table seat':P.type==='u'?'seat':(L.seatWord||'seat').toLowerCase()}</span>`;d.onclick=()=>toggleSeat(id)}
+  if(mode==='layout'){d.innerHTML+=`<span class="tag">${P.type==='wall'?'station spot':P.type==='table'?'table seat':P.type==='u'?'seat':P.type==='free'?freeDeskWord(L).toLowerCase():(L.seatWord||'seat').toLowerCase()}</span>`;d.onclick=()=>toggleSeat(id)}
   else if(mode==='heat'){
     const n=opts.student?((st.seatCount[opts.student]||{})[id]||0):0;
     d.classList.add('heat'+Math.min(n,4));
@@ -1014,6 +1165,7 @@ function renderRoom(el,mode,opts={}){
   const c=C(),L=c.layout,B=labCfg(L),F=L.feat;
   if(!L.type){el.innerHTML=`<div class="note" style="margin:30px auto;max-width:480px;text-align:center">This class doesn't have a room set up yet.<br>Go to <b>Room Settings</b> and choose a classroom type.<div style="margin-top:8px"><button class="small primary" onclick="showTab('layout')">Set up the room</button></div></div>`;return}
   const ctx={st:(mode==='chart'||mode==='heat')?stats(c,mode==='chart'?editingChart(c)?.id:null):null,conflicts:mode==='chart'?findConflicts(c).seats:new Set(),nums:L.showNums?seatNumbers(L):null,RI:rowInfo(L)};
+  if(L.type==='free')return renderFreeRoom(el,mode,opts,ctx);
   el.innerHTML='';
   const wrap=document.createElement('div');wrap.className='roomwrap'+((mode==='chart'||mode==='view')&&L.flip?' flipped':'');
   const front=document.createElement('div');front.className='room-front';
@@ -1081,6 +1233,131 @@ function renderRoom(el,mode,opts={}){
   el.appendChild(wrap);
   fitRoom(el);
 }
+/* ---- Custom room: drawing and editing ---- */
+let freeSel=null,freeFocus=false; // selected item id (Room Settings), and whether it had keyboard focus
+function renderFreeRoom(el,mode,opts,ctx){
+  const L=C().layout,F=freeCfg(L),edit=mode==='layout',names=freeNames(L);
+  el.innerHTML='';
+  const wrap=document.createElement('div');wrap.className='roomwrap freewrap'+((mode==='chart'||mode==='view')&&L.flip?' flipped':'');
+  const board=document.createElement('div');board.className='whiteboard';board.textContent=L.front.board||'WHITEBOARD';
+  if(edit){board.style.cursor='pointer';board.title='Click to rename';board.onclick=()=>{const v=prompt('New name:',L.front.board||'WHITEBOARD');if(v===null||!v.trim())return;L.front.board=v.trim();save();renderLayout()}}
+  wrap.appendChild(board);
+  const can=document.createElement('div');can.className='fcanvas'+(edit?' editing':'');can.style.width=F.w*CELL+'px';can.style.height=F.h*CELL+'px';
+  for(const it of F.items){const b=itemBox(it),nm=freeName(L,it,names);
+    const d=document.createElement('div');d.className=`fitem k-${it.kind}`+(it.vert?' vert':'');d.dataset.id=it.id;
+    Object.assign(d.style,{left:it.x*CELL+'px',top:it.y*CELL+'px',width:b.w*CELL+'px',height:b.h*CELL+'px'});
+    const seat=k=>{const s=makeSeat(`F${it.id}-${k}`,mode,opts,ctx);if(edit)s.onclick=null;return s};
+    if(it.kind==='desk'||it.kind==='pair'){for(let k=0;k<itemSeatCount(it);k++)d.appendChild(seat(k))}
+    else if(isSeatKind(it.kind)){const h=document.createElement('div');h.className='fhead';h.textContent=nm;d.appendChild(h);
+      const sp=document.createElement('div');sp.className='fspots';const c=itemCols(it);
+      sp.style.gridTemplateColumns=`repeat(${c},1fr)`;sp.style.gridTemplateRows=`repeat(${Math.ceil(itemSeatCount(it)/c)},1fr)`;
+      for(let k=0;k<itemSeatCount(it);k++)sp.appendChild(seat(k));d.appendChild(sp)}
+    else{const t=document.createElement('span');t.className='flabel'+(b.h>b.w*1.5&&b.w<=3?' vtext':'');t.textContent=nm;d.appendChild(t)}
+    if(edit)wireFreeItem(d,it,can);
+    can.appendChild(d)}
+  if(edit){if(!F.items.length)can.insertAdjacentHTML('beforeend','<div class="fhint">Drag desks, tables, lab stations and more from the bar above onto this space.</div>');
+    can.onpointerdown=e=>{if(e.target===can&&freeSel){freeSel=null;renderLayout()}}}
+  wrap.appendChild(can);el.appendChild(wrap);fitRoom(el);
+  if(edit&&freeFocus&&freeSel){const f=can.querySelector(`.fitem[data-id="${freeSel}"]`);if(f)f.focus()}
+}
+// position on the map in grid squares (works when the map is shrunk to fit)
+function cellAt(can,e){const r=can.getBoundingClientRect(),F=freeCfg(C().layout),s=r.width/(F.w*CELL)||1;return {cx:(e.clientX-r.left)/s/CELL,cy:(e.clientY-r.top)/s/CELL,inside:e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom}}
+function wireFreeItem(d,it,can){const L=C().layout,F=freeCfg(L),b=itemBox(it),K=FREE_KINDS[it.kind]||{};
+  d.tabIndex=0;d.setAttribute('role','button');
+  d.setAttribute('aria-label',`${freeName(L,it)} (${(K.label||'item').toLowerCase()}). Arrow keys move it, Delete removes it.`);
+  if(it.id===freeSel)d.classList.add('sel');
+  d.onfocus=()=>{freeFocus=true};d.onblur=()=>{freeFocus=false};d.ondragstart=e=>e.preventDefault();
+  d.onpointercancel=()=>{d.onpointermove=d.onpointerup=null;renderLayout()};
+  d.onkeydown=e=>{const mv={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+    if(mv){e.preventDefault();const r={x:it.x+mv[0],y:it.y+mv[1],w:b.w,h:b.h};
+      if(r.x>=0&&r.y>=0&&r.x+r.w<=F.w&&r.y+r.h<=F.h&&!freeOverlaps(L,r,it.id)){it.x=r.x;it.y=r.y;save()}freeSel=it.id;freeFocus=true;renderLayout()}
+    else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();freeDelete(it.id)}
+    else if(e.key==='Enter'||e.key===' '){e.preventDefault();freeSel=it.id;freeFocus=true;renderLayout()}};
+  if(K.size){const h=document.createElement('span');h.className='fresize';h.title='Drag to resize';d.appendChild(h);
+    h.onpointerdown=e=>{e.stopPropagation();e.preventDefault();h.setPointerCapture(e.pointerId);let cur={w:b.w,h:b.h};
+      h.onpointermove=ev=>{const p=cellAt(can,ev);cur={w:Math.max(1,Math.min(F.w-it.x,Math.round(p.cx-it.x))),h:Math.max(1,Math.min(F.h-it.y,Math.round(p.cy-it.y)))};
+        d.style.width=cur.w*CELL+'px';d.style.height=cur.h*CELL+'px';d.classList.toggle('bad',freeOverlaps(L,{x:it.x,y:it.y,...cur},it.id))};
+      h.onpointerup=()=>{h.onpointermove=h.onpointerup=null;
+        if(!freeOverlaps(L,{x:it.x,y:it.y,...cur},it.id)){it.w=cur.w;it.h=cur.h;save();setStatus('Resized')}else setStatus('That would overlap something');
+        freeSel=it.id;renderLayout()}}}
+  d.onpointerdown=e=>{if(e.button!==0||e.target.classList.contains('fresize'))return;e.preventDefault();d.focus({preventScroll:true});
+    const p0=cellAt(can,e),ox=p0.cx-it.x,oy=p0.cy-it.y;let cur={x:it.x,y:it.y},moved=false;d.setPointerCapture(e.pointerId);
+    d.onpointermove=ev=>{const p=cellAt(can,ev);const nx=Math.max(0,Math.min(F.w-b.w,Math.round(p.cx-ox))),ny=Math.max(0,Math.min(F.h-b.h,Math.round(p.cy-oy)));
+      if(nx===cur.x&&ny===cur.y)return;cur={x:nx,y:ny};moved=true;d.classList.add('dragging');
+      d.style.left=nx*CELL+'px';d.style.top=ny*CELL+'px';d.classList.toggle('bad',freeOverlaps(L,{...cur,w:b.w,h:b.h},it.id))};
+    d.onpointerup=()=>{d.onpointermove=d.onpointerup=null;freeSel=it.id;
+      if(moved){let pos=cur;if(freeOverlaps(L,{...cur,w:b.w,h:b.h},it.id))pos=freeFind(L,b.w,b.h,cur.x,cur.y,it.id)||{x:it.x,y:it.y};
+        it.x=pos.x;it.y=pos.y;save();setStatus('Moved')}
+      renderLayout()}}}
+function freeAdd(kind,px,py){const L=C().layout,F=freeCfg(L),K=FREE_KINDS[kind];
+  const it={id:uid(),kind,x:0,y:0};if(K.size){it.w=K.w;it.h=K.h}if(kind==='table'||kind==='station')it.n=4;
+  const b=itemBox(it);if(px==null){px=(F.w-b.w)/2;py=4}
+  const pos=freeFind(L,b.w,b.h,Math.round(px),Math.round(py));
+  if(!pos)return alert('There is no open space big enough. Make the room bigger under Custom room, or move some items.');
+  it.x=pos.x;it.y=pos.y;F.items.push(it);freeSel=it.id;save();renderLayout();setStatus(`${K.label} added`)}
+function freeDelete(id){const L=C().layout,F=freeCfg(L),it=freeItem(L,id);if(!it)return;
+  F.items=F.items.filter(x=>x.id!==id);L.disabled=L.disabled.filter(s=>!s.startsWith(`F${id}-`));
+  if(freeSel===id)freeSel=null;save();renderLayout();setStatus(`${(FREE_KINDS[it.kind]||{label:'Item'}).label} removed`)}
+// change an item, keeping it in the room and off other items
+function freeChange(it,fn){const L=C().layout,F=freeCfg(L),old=JSON.parse(JSON.stringify(it));fn(it);
+  const b=itemBox(it);it.x=Math.min(it.x,Math.max(0,F.w-b.w));it.y=Math.min(it.y,Math.max(0,F.h-b.h));
+  if(b.w>F.w||b.h>F.h||freeOverlaps(L,{x:it.x,y:it.y,...b},it.id)){const p=b.w<=F.w&&b.h<=F.h?freeFind(L,b.w,b.h,it.x,it.y,it.id):null;
+    if(!p){Object.assign(it,old);alert('There is no room for that change. Move something or make the room bigger.');return renderLayout()}it.x=p.x;it.y=p.y}
+  cleanupLayout();save();renderLayout()}
+// the toolbar of items to drag onto the map
+function swatch(k){return `<i class="fsw sw-${k}" aria-hidden="true"></i>`}
+function renderFreeBar(){const pal=$('freePalette');if(pal.dataset.built)return;pal.dataset.built=1;
+  pal.innerHTML=FREE_ORDER.map(k=>`<button type="button" data-k="${k}" title="Drag onto the room, or click to add">${swatch(k)}${FREE_KINDS[k].label}</button>`).join('');
+  pal.querySelectorAll('button').forEach(btn=>{const k=btn.dataset.k;let drag=null,skip=false;
+    btn.onclick=()=>{if(skip){skip=false;return}freeAdd(k)};
+    btn.ondragstart=e=>e.preventDefault();
+    btn.onpointercancel=()=>{btn.onpointermove=btn.onpointerup=null;if(drag&&drag.g)drag.g.remove();drag=null};
+    btn.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();btn.focus({preventScroll:true});const x0=e.clientX,y0=e.clientY;btn.setPointerCapture(e.pointerId);
+      const K=FREE_KINDS[k],tmp={kind:k,w:K.w,h:K.h,n:4},b=itemBox(tmp);drag={moved:false,g:null};
+      btn.onpointermove=ev=>{if(!drag.moved&&Math.hypot(ev.clientX-x0,ev.clientY-y0)<5)return;
+        const can=document.querySelector('#layoutRoom .fcanvas');if(!can)return;const r=can.getBoundingClientRect(),s=r.width/(freeCfg(C().layout).w*CELL)||1;
+        if(!drag.g){drag.moved=true;drag.g=document.createElement('div');drag.g.className='fghost';drag.g.textContent=K.label;document.body.appendChild(drag.g)}
+        Object.assign(drag.g.style,{width:b.w*CELL*s+'px',height:b.h*CELL*s+'px',left:ev.clientX-b.w*CELL*s/2+'px',top:ev.clientY-b.h*CELL*s/2+'px'});
+        drag.g.classList.toggle('out',!cellAt(can,ev).inside)};
+      btn.onpointerup=ev=>{btn.onpointermove=btn.onpointerup=null;const dr=drag;drag=null;if(!dr||!dr.moved)return;skip=true;setTimeout(()=>skip=false,0);
+        if(dr.g)dr.g.remove();const can=document.querySelector('#layoutRoom .fcanvas');if(!can)return;const p=cellAt(can,ev);
+        if(p.inside)freeAdd(k,p.cx-b.w/2,p.cy-b.h/2)}}})}
+// the side panel: room size and the selected item's settings
+function renderFreePanel(){const L=C().layout,F=freeCfg(L),it=freeSel&&freeItem(L,freeSel),el=$('freePanel');
+  if(freeSel&&!it)freeSel=null;
+  let h='';
+  if(it){const K=FREE_KINDS[it.kind],b=itemBox(it);
+    h+=`<div class="fsel"><div class="row" style="margin:0 0 8px;align-items:center">${swatch(it.kind)}<b style="flex:1">${esc(K.label)}</b><button class="small" id="fpDone">Done</button></div>
+      <label class="fld">Name <input type="text" id="fpName" value="${esc(it.name||'')}" placeholder="${esc(freeNames(L)[it.id])}"></label>`;
+    if(it.kind==='table'||it.kind==='station')h+=`<div class="row"><label>Seats <input type="number" id="fpSeats" min="1" max="8" value="${itemSeatCount(it)}" style="width:56px"></label>
+      <label>Shape <select id="fpShape"><option value="grid">2 across</option><option value="row">One row</option><option value="col">One column</option></select></label></div>`;
+    if(it.kind==='pair')h+=`<div class="row"><button class="small" id="fpTurn">↻ Turn (${it.vert?'front to back':'side by side'})</button></div>`;
+    if(K.size)h+=`<div class="row"><label>Width <input type="number" id="fpW" min="1" max="${F.w}" value="${b.w}" style="width:56px"></label><label>Depth <input type="number" id="fpH" min="1" max="${F.h}" value="${b.h}" style="width:56px"></label><button class="small" id="fpTurn">↻ Turn</button></div>`;
+    h+=`<div class="row" style="margin-bottom:0"><button class="small" id="fpDup">Duplicate</button><button class="small danger" id="fpDel">Delete</button></div></div>`}
+  else h+=`<p class="muted" style="font-size:12.5px;margin:0 0 10px">Click an item on the map to rename it, change its seats or size, or delete it.</p>`;
+  h+=`<label class="fld" style="margin-top:10px">Desks are called <input type="text" id="fpDeskWord" value="${esc(F.deskWord||'')}" placeholder="Desk" maxlength="24"></label>
+    <p class="muted" style="font-size:12px;margin:2px 0 0">Desks are numbered with this name (${esc(freeDeskWord(L))} 1, ${esc(freeDeskWord(L))} 2…). To rename one desk, click it.</p>`;
+  const need=F.items.reduce((m,o)=>{const b=itemBox(o);return {w:Math.max(m.w,o.x+b.w),h:Math.max(m.h,o.y+b.h)}},{w:10,h:8});
+  h+=`<div style="font-size:13px;margin:10px 0 4px"><b>Room size</b> <span class="muted">(in squares; a desk is 4 × 3)</span></div>
+    <div class="row"><label>Width <input type="number" id="fpRW" min="${need.w}" max="80" value="${F.w}" style="width:60px"></label><label>Depth <input type="number" id="fpRH" min="${need.h}" max="60" value="${F.h}" style="width:60px"></label></div>
+    <div class="row"><button class="small danger" id="fpClear" ${F.items.length?'':'disabled'}>Clear the room</button></div>
+    <p class="muted" style="font-size:12.5px;margin:0">Drag items from the bar above the map. Drag an item to move it; drag the corner of a desk, aisle or other item to resize it. With an item selected, arrow keys move it and Delete removes it. Items snap to the grid and can't overlap. Students at the same table or station count as next to each other, and so do desks that touch side by side. An aisle (or a gap) between desks means they aren't next to each other.</p>`;
+  el.innerHTML=h;
+  const on=(id,ev,fn)=>{const x=$(id);if(x)x[ev]=fn};
+  if(it){on('fpDone','onclick',()=>{freeSel=null;renderLayout()});
+    on('fpName','onchange',e=>{it.name=e.target.value.trim();save();renderLayout()});
+    on('fpSeats','onchange',e=>freeChange(it,o=>o.n=Math.max(1,Math.min(8,parseInt(e.target.value)||1))));
+    if($('fpShape')){$('fpShape').value=it.shape||'grid';$('fpShape').onchange=e=>freeChange(it,o=>o.shape=e.target.value)}
+    on('fpTurn','onclick',()=>freeChange(it,o=>{if(o.kind==='pair')o.vert=!o.vert;else{const b=itemBox(o);o.w=b.h;o.h=b.w}}));
+    on('fpW','onchange',e=>freeChange(it,o=>o.w=Math.max(1,parseInt(e.target.value)||1)));
+    on('fpH','onchange',e=>freeChange(it,o=>o.h=Math.max(1,parseInt(e.target.value)||1)));
+    on('fpDup','onclick',()=>{const c=JSON.parse(JSON.stringify(it));c.id=uid();delete c.name;const b=itemBox(c),p=freeFind(L,b.w,b.h,it.x+b.w,it.y,null);
+      if(!p)return alert('There is no open space for a copy.');c.x=p.x;c.y=p.y;F.items.push(c);freeSel=c.id;save();renderLayout();setStatus('Duplicated')});
+    on('fpDel','onclick',()=>freeDelete(it.id))}
+  const size=(id,k,lo,hi)=>on(id,'onchange',e=>{F[k]=Math.max(lo,Math.min(hi,parseInt(e.target.value)||lo));save();renderLayout()});
+  on('fpDeskWord','onchange',e=>{F.deskWord=e.target.value.trim();save();renderLayout();setStatus(`Desks are called "${freeDeskWord(L)}"`)});
+  size('fpRW','w',need.w,80);size('fpRH','h',need.h,60);
+  on('fpClear','onclick',()=>{if(!confirm('Remove everything from this custom room?'))return;F.items=[];L.disabled=L.disabled.filter(s=>s[0]!=='F');freeSel=null;save();renderLayout()})}
 // shrink the room map so it fits the space available (never enlarges)
 function fitRoom(el){const w=el.querySelector('.roomwrap');if(!w||!el.offsetParent)return;w.style.zoom='';
   const avail=el.clientWidth-24,need=w.offsetWidth;if(need>avail&&avail>250)w.style.zoom=(avail/need).toFixed(3)}
@@ -1308,11 +1585,11 @@ $('addPastBtn').onclick=()=>{
     if($('imgFront').value==='bottom') rows=[...rows].reverse();
     const ncol=Math.max(...rows.map(r=>r.length));
     const cols=[...Array(ncol).keys()].filter(ci=>rows.some(r=>r[ci])); // empty columns (aisles) are ignored
-    if($('matchLayout').checked){L.feat.rows=true;if(!L.type)L.type='rows';L.rowDefs=rows.map(()=>({blocks:[cols.length],align:'center',curve:false}));L.disabled=L.disabled.filter(d=>!/^0-/.test(d));c.current={};c.locks={}}
+    if($('matchLayout').checked&&(L.type!=='free'||confirm('This class uses a Custom room. Switch it to rows of seats that match this file? (Your custom room is kept, and you can switch back to it in Room Settings.)'))){L.feat.rows=true;if(!L.type||L.type==='free')L.type='rows';L.rowDefs=rows.map(()=>({blocks:[cols.length],align:'center',curve:false}));L.disabled=L.disabled.filter(d=>!/^0-/.test(d));c.current={};c.locks={}}
     const r=addNames(rows.flat().filter(Boolean));let ni=0; // r.ids follows the same order as the names
     rows.forEach((row,ri)=>cols.forEach((ci,k)=>{const n=row[ci];if(!n)return;
       const id=`0-${ri}-${k}`,sid=r.ids[ni++];
-      if(L.feat.rows&&ri<L.rowDefs.length&&k<rowLen(L,ri)&&!L.disabled.includes(id)){seats[id]=sid;count++}else skipped++}));
+      if(L.type!=='free'&&L.feat.rows&&ri<L.rowDefs.length&&k<rowLen(L,ri)&&!L.disabled.includes(id)){seats[id]=sid;count++}else skipped++}));
   } else {
     const names=getNamesList();if(!names.length)return alert('There are no names to record.');
     const r=addNames(names);const order=[];
@@ -1382,7 +1659,7 @@ async function readFile(file){
     if(ext==='rtf'||head.startsWith('{\\rtf')){
       handleRows(rtfToRows(new TextDecoder('latin1').decode(new Uint8Array(buf))),file.name);
     } else {
-      if(!window.XLSX){try{await loadScript('xlsx-reader.js').catch(()=>loadScript('/seater/xlsx-reader.js'))}catch(e){throw new Error('Could not find xlsx-reader.js. Keep it in the same folder as this page.')}}
+      if(!window.XLSX){try{await loadScript('xlsx-reader.js')}catch(e){throw new Error('Could not find xlsx-reader.js. Keep it in the same folder as this page.')}}
       workbook=XLSX.read(new Uint8Array(buf),{type:'array'});
       const names=workbook.SheetNames.filter(n=>{const ws=workbook.Sheets[n];return ws&&ws['!ref']});
       if(!names.length)throw new Error('That spreadsheet looks empty.');
@@ -1509,7 +1786,7 @@ function renderPlace(){
   c.place.forEach(r=>{const d=document.createElement('div');d.className='tile '+r.mode;
     d.innerHTML=`<div style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><div style="flex:1">${r.ids.map(i=>`<span class="pill ${r.mode==='must'?'ok':'bad'}">${esc(nameOf(i))}</span>`).join(' ')}</div><button class="small danger">Remove</button></div>
       <div class="placeline"><select class="pm" aria-label="Must or can't"><option value="must">must sit</option><option value="never">can't sit</option></select><select class="pa" aria-label="Where">${areaOptions(r.area,L)}</select></div>
-      ${r.area==='lab'&&!(L.feat.walls&&stationCount(L))?'<p style="color:var(--bad);font-size:12px;margin:0 0 4px">This room has no wall stations (see Room Settings).</p>':''}
+      ${r.area==='lab'&&!labSeats(L).length?'<p style="color:var(--bad);font-size:12px;margin:0 0 4px">This room has no stations (see Room Settings).</p>':''}
       <input type="text" class="nt" value="${esc(r.note||'')}" placeholder="Note" style="width:100%;font-size:12.5px;padding:3px 6px">`;
     d.querySelector('.pm').value=r.mode;
     d.querySelector('.pm').onchange=e=>{r.mode=e.target.value;save();renderPlace()};
@@ -1547,8 +1824,9 @@ const TYPES=[
   {k:'science',name:'Science lab',desc:'Desks in the middle, lab stations along the walls, plus a demo table.'},
   {k:'tables',name:'Table groups',desc:'Students sit together at tables or pods.'},
   {k:'ushape',name:'U-shape',desc:'Seats in a horseshoe that opens to the front.'},
-  {k:'computer',name:'Computer lab',desc:'Desks in the middle with computer stations along the walls.'}];
-function typeName(k){const t=TYPES.find(x=>x.k===k);return t?t.name:'Custom room'}
+  {k:'computer',name:'Computer lab',desc:'Desks in the middle with computer stations along the walls.'},
+  {k:'free',name:'Custom',desc:'Drag desks, tables, lab stations, aisles and more anywhere on a map of your room.'}];
+function typeName(k){const t=TYPES.find(x=>x.k===k);return t?t.name:'Earlier room'}
 // small picture of each classroom type for the picker
 function typeSvg(k){
   const R=(x,y,w,h,f,s,rx=2)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" stroke="${s}" stroke-width="1.2"/>`;
@@ -1561,17 +1839,24 @@ function typeSvg(k){
     const sw=k==='computer'?13:16;g+=stn(7,30,sw,18)+stn(7,54,sw,18)+stn(150-7-sw,30,sw,18)+stn(150-7-sw,54,sw,18)+stn(38,80,22,12)+stn(64,80,22,12)+stn(90,80,22,12)}
   if(k==='tables'){for(let r=0;r<2;r++)for(let c=0;c<3;c++)g+=R(22+c*38,36+r*30,28,20,'#fbf5ec','#b58b5a',5)}
   if(k==='ushape'){for(let i=0;i<4;i++){g+=desk(30,32+i*14)+desk(109,32+i*14)}for(let i=0;i<6;i++)g+=desk(36+i*13,80)}
+  if(k==='free'){g=R(2,2,146,96,'#fcfcfd','#98a2b3',8)+R(40,7,70,6,'#fff','#98a2b3',1);
+    g+=`<g stroke="#ecebe7" stroke-width="1">${[...Array(13).keys()].map(i=>`<line x1="${8+i*11}" y1="18" x2="${8+i*11}" y2="92"/>`).join('')}${[...Array(7).keys()].map(i=>`<line x1="8" y1="${20+i*12}" x2="140" y2="${20+i*12}"/>`).join('')}</g>`;
+    g+=desk(14,26)+desk(28,26)+desk(14,48)+R(52,30,30,20,'#fbf5ec','#b58b5a',4)+stn(120,24,18,26)+R(92,20,4,56,'#f3f2ef','#b8bfcc',1)+desk(104,62)+R(22,74,40,9,'#f6ead9','#b58b5a',1.5);
+    g+=`<path d="M70 72 l14 -10" stroke="#3d5a80" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="3 3"/><rect x="82" y="56" width="11" height="8" rx="1.5" fill="#fff" stroke="#3d5a80" stroke-width="1.6"/>`}
   return `<svg viewBox="0 0 150 100" aria-hidden="true">${g}</svg>`}
 let pickerOpen=false; // true while changing the type of a room that is already set up
 function renderTypePicker(){const L=C().layout;
   $('typeGrid').innerHTML=TYPES.map(t=>`<button class="type-tile${L.type===t.k?' current':''}" data-k="${t.k}">${typeSvg(t.k)}<b>${t.name}</b><span>${t.desc}</span></button>`).join('');
   $('typeGrid').querySelectorAll('.type-tile').forEach(b=>b.onclick=()=>applyType(b.dataset.k));
   $('pickerCancelWrap').style.display=L.type?'':'none'}
-function applyType(k){const L=C().layout,P=PRESETS[k];L.feat={...P.feat};if(P.word)L.lab.word=P.word;L.type=k;pickerOpen=false;
+function applyType(k){const L=C().layout,P=PRESETS[k];
+  if(k==='free'){const F=freeCfg(L);L.type='free';pickerOpen=false;freeSel=null;
+    if(!F.items.length)F.items.push({id:uid(),kind:'teacher',x:Math.round((F.w-8)/2),y:0,w:8,h:3});
+    save();renderLayout();setStatus('Classroom type set to Custom');return}L.feat={...P.feat};if(P.word)L.lab.word=P.word;L.type=k;pickerOpen=false;
   Object.keys(FEAT_SEC).forEach(f=>{if(P.feat[f])openSec(f)});save();renderLayout();setStatus('Classroom type set to '+typeName(k))}
 function renderTypeBar(){const L=C().layout;
   $('typeBarBtns').innerHTML=TYPES.map(t=>`<button class="tb-btn${L.type===t.k?' current':''}" data-k="${t.k}" title="${esc(t.desc)}" aria-pressed="${L.type===t.k}">${typeSvg(t.k)}${t.name}</button>`).join('')+
-    (TYPES.some(t=>t.k===L.type)?'':`<button class="tb-btn current" disabled aria-pressed="true">Custom room</button>`);
+    (TYPES.some(t=>t.k===L.type)?'':`<button class="tb-btn current" disabled aria-pressed="true">Earlier room</button>`);
   $('typeBarBtns').querySelectorAll('.tb-btn[data-k]').forEach(b=>b.onclick=()=>{if(b.dataset.k!==L.type)applyType(b.dataset.k)})}
 $('pickerCancel').onclick=()=>{pickerOpen=false;renderLayout()};
 // ---- copy this class's room to other classes ----
@@ -1608,8 +1893,21 @@ function renderLayout(){
   $('typePicker').style.display=showPicker?'':'none';$('layoutMain').style.display=$('typeBar').style.display=showPicker?'none':'';
   if(showPicker){renderTypePicker();return}
   renderTypeBar();renderDeskSizes();
+  const isFree=L.type==='free';
+  ['freeBar','secFree'].forEach(id=>$(id).style.display=isFree?'':'none');
+  ['secFeat','secFront'].forEach(id=>$(id).style.display=isFree?'none':'');
+  $('layoutHelp').innerHTML=isFree?'Drag items from the bar above onto the map, and drag them around to match your room. The whiteboard is the front of the room. <b>Click an item</b> to rename it or change its seats or size.'
+    :'Click any seat to turn it off (for example, a missing desk or a broken station), and click again to turn it back on. Use <b>Turn off</b> on a table or station to turn the whole thing off. <b>Click a station\'s name</b> to rename it, and click the board, teacher desk or demo table to rename those. <b>Drag a wall station</b> to move it to another spot or wall.';
   document.querySelectorAll('.featcb').forEach(cb=>cb.checked=!!F[cb.dataset.f]);
-  $('secRows').style.display=F.rows?'':'none';$('secTables').style.display=F.tables?'':'none';$('secU').style.display=F.ushape?'':'none';$('secWalls').style.display=F.walls?'':'none';
+  $('secRows').style.display=F.rows&&!isFree?'':'none';$('secTables').style.display=F.tables&&!isFree?'':'none';$('secU').style.display=F.ushape&&!isFree?'':'none';$('secWalls').style.display=F.walls&&!isFree?'':'none';
+  $('showNums').checked=!!L.showNums;$('numOrder').value=L.numOrder||'chairs';$('showLabels').checked=L.showLabels!==false;
+  $('fillOrder').value=L.fillOrder||'desks';$('fillFront').checked=L.fillFront!==false;$('frontRows').value=L.frontRows;
+  if(isFree){renderFreeBar();renderFreePanel();
+    const s=freeSeats(L).filter(x=>!x.disabled),it=freeCfg(L).items,cnt=k=>it.filter(o=>o.kind===k).length;
+    const parts=[];const nd=s.filter(x=>{const o=freeItem(L,x.item);return o.kind==='desk'||o.kind==='pair'}).length,nt=s.filter(x=>freeItem(L,x.item).kind==='table').length,ns=s.filter(x=>x.lab).length;
+    if(nd)parts.push(`${nd} at ${plural(freeDeskWord(L)).toLowerCase()}`);if(nt)parts.push(`${nt} at ${cnt('table')} table${cnt('table')===1?'':'s'}`);if(ns)parts.push(`${ns} at ${cnt('station')} station${cnt('station')===1?'':'s'}`);
+    $('layoutSummary').textContent=`${s.length} seats${parts.length?` (${parts.join(' + ')})`:''} for ${C().students.length} students.`;
+    return renderRoom($('layoutRoom'),'layout')}
   $('labLeft').value=B.left;$('labBack').value=B.back;$('labRight').value=B.right;$('labSpots').value=B.spots;$('labWord').value=B.word||'';
   $('fillOrder').value=L.fillOrder||'desks';$('fillFront').checked=L.fillFront!==false;$('frontRows').value=L.frontRows;
   $('numRows').value=L.rowDefs.length;$('seatWord').value=L.seatWord||'';
@@ -1717,13 +2015,16 @@ function renderHistory(){
 $('heatStudent').onchange=()=>{histMode='student';renderHistory()};
 $('histChartSel').onchange=e=>{histChartId=e.target.value||null;histMode=histChartId?'chart':'student';renderHistory()};
 function renderLabHistory(c,st){
-  const L=c.layout,order=L.feat.walls?stationOrder(L):[],n=order.length,per={};order.forEach(s=>per[s]={});const been=new Set();
+  // stations as {key,name}; a seat's key is its group (L3 for a wall station, F<id> for a custom-room station)
+  const L=c.layout,order=L.type==='free'?freeSorted(L).filter(o=>o.kind==='station').map(o=>({key:'F'+o.id,name:freeName(L,o)}))
+    :(L.feat.walls?stationOrder(L).map(s=>({key:'L'+s,name:stationName(L,s)})):[]);
+  const n=order.length,per={};order.forEach(s=>per[s.key]={});const been=new Set();
   $('labHistTitle').textContent=`Who has sat at each ${(labCfg(L).word||'station').toLowerCase()} station?`;
-  c.charts.forEach(ch=>Object.entries(ch.seats).forEach(([seat,sid])=>{if(!isLab(seat)||!stu(sid))return;const P=parseSeat(seat);been.add(sid);
-    if(per[P.st])per[P.st][sid]=(per[P.st][sid]||0)+1}));
-  $('labHistBody').innerHTML=n?order.map(i=>{const m=per[i],list=Object.entries(m).sort((a,b)=>b[1]-a[1]||nameOf(a[0]).localeCompare(nameOf(b[0])));
-    return `<tr><td><b>${esc(stationName(L,i))}</b></td><td>${list.map(([sid,k])=>`<span class="pill">${esc(nameOf(sid))}${k>1?' ×'+k:''}</span>`).join('')||'<span class="muted">No one yet</span>'}</td></tr>`}).join('')
-    :'<tr><td colspan="2" class="muted">This room has no stations along the walls (see Room Settings).</td></tr>';
+  c.charts.forEach(ch=>Object.entries(ch.seats).forEach(([seat,sid])=>{if(!stu(sid))return;const P=parseSeat(seat);if(P.type!=='wall')return;been.add(sid);
+    if(per[P.group])per[P.group][sid]=(per[P.group][sid]||0)+1}));
+  $('labHistBody').innerHTML=n?order.map(s=>{const m=per[s.key],list=Object.entries(m).sort((a,b)=>b[1]-a[1]||nameOf(a[0]).localeCompare(nameOf(b[0])));
+    return `<tr><td><b>${esc(s.name)}</b></td><td>${list.map(([sid,k])=>`<span class="pill">${esc(nameOf(sid))}${k>1?' ×'+k:''}</span>`).join('')||'<span class="muted">No one yet</span>'}</td></tr>`}).join('')
+    :'<tr><td colspan="2" class="muted">This room has no stations (see Room Settings).</td></tr>';
   const never=c.students.filter(s=>!been.has(s.id));
   $('neverLabCount').textContent=`(${never.length})`;
   $('neverLab').innerHTML=never.map(s=>`<span class="pill">${esc(fmtName(s))}</span>`).join('')||'<span class="muted">Everyone has been at a station.</span>';
@@ -1748,7 +2049,7 @@ $('flipView').onchange=e=>{C().layout.flip=e.target.checked;save();renderChart()
 
 /* ============ Classes ============ */
 function renderClasses(){$('classSel').innerHTML=db.classes.map(c=>`<option value="${c.id}" ${c.id===db.activeId?'selected':''}>${esc(c.name)}</option>`).join('')}
-$('classSel').onchange=e=>{db.activeId=e.target.value;selected=null;pickerOpen=false;viewId=null;editingId=null;histChartId=null;filledFor=undefined;save();renderAll()};
+$('classSel').onchange=e=>{db.activeId=e.target.value;selected=null;pickerOpen=false;freeSel=null;viewId=null;editingId=null;histChartId=null;filledFor=undefined;save();renderAll()};
 $('addClass').onclick=()=>{const n=prompt('Class name (e.g. Period 3 – Biology):');if(!n)return;
   const c=newClass(n.trim());const cur=C();if(cur&&confirm('Copy the room layout from '+cur.name+'?'))c.layout=JSON.parse(JSON.stringify(cur.layout));
   db.classes.push(c);db.activeId=c.id;save();renderAll()};
