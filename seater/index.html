@@ -261,6 +261,16 @@ main{border:1px solid var(--line);border-top:1px solid var(--line);border-radius
 .station .ghead h4.rename:hover{background:#fff;border-radius:4px}
 .gtoggle{font-size:10.5px;padding:0 6px;line-height:16px;border-radius:999px;color:var(--muted);background:#fff}
 .gname-input{font-size:11.5px!important;padding:1px 4px!important;width:96px;text-align:center}
+/* Seating Rules sub-tabs and area rules */
+.subtabs{display:inline-flex;gap:4px;background:#efefec;border-radius:12px;padding:4px;margin-bottom:16px;flex-wrap:wrap}
+.subtab{border:none;background:none;border-radius:9px;padding:8px 14px;font-weight:600;color:var(--muted)}
+.subtab:hover{background:rgba(255,255,255,.6);color:var(--ink)}
+.subtab.active{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(20,20,20,.12)}
+.subn{font-weight:500;color:var(--muted)}
+.tile.must{border-top-color:#3d8a6a}.tile.never{border-top-color:#c2413a}
+.placeline{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;margin:6px 0}
+.placeline select{padding:4px 6px}
+.pill.ok{background:#e6f2ec;color:#2f6b52}
 /* copy room settings */
 .tb-copy{margin-left:auto;font-weight:700;background:var(--ink);border-color:var(--ink);color:#fff;padding:8px 14px}
 .tb-copy:hover{background:var(--accent);border-color:var(--accent)}
@@ -309,7 +319,7 @@ html[data-theme="dark"] .site-nav{--sn-bg:#18202A;--sn-ink:#E5EAF0;--sn-muted:#9
 <nav id="tabs">
   <button data-tab="roster" class="active">Roster &amp; Import</button>
   <button data-tab="layout">Room Settings</button>
-  <button data-tab="apart">Keep Apart</button>
+  <button data-tab="apart">Seating Rules</button>
   <button data-tab="chart">Seating Chart</button>
   <button data-tab="history">Seat History</button>
   <button data-tab="data">Backup</button>
@@ -333,7 +343,7 @@ html[data-theme="dark"] .site-nav{--sn-bg:#18202A;--sn-ink:#E5EAF0;--sn-muted:#9
         <div class="legend noprint editonly">
           <span><i class="sw" style="border-color:var(--bad);background:var(--bad-soft)"></i>Keep-apart conflict</span>
           <span><i class="sw" style="border-color:#f79009;background:var(--warn-soft)"></i>Sat here before</span>
-          <span><i class="sw" style="border-color:#7a5af8;background:#f4f1ff"></i>Needs front, not in front</span>
+          <span><i class="sw" style="border-color:#7a5af8;background:#f4f1ff"></i>Not where their seating rule says</span>
         </div>
         <div class="print-title" id="printTitle"></div>
         <div id="chartRoom" class="room"></div>
@@ -428,7 +438,38 @@ html[data-theme="dark"] .site-nav{--sn-bg:#18202A;--sn-ink:#E5EAF0;--sn-muted:#9
 
   <!-- APART -->
   <section class="tab" id="tab-apart">
-    <div class="split apartx">
+    <div class="subtabs" role="tablist" aria-label="Seating rules">
+      <button class="subtab" data-sub="apart" role="tab">Keep students apart <span class="subn" id="subApartN"></span></button>
+      <button class="subtab" data-sub="place" role="tab">Where students sit <span class="subn" id="subPlaceN"></span></button>
+    </div>
+    <div class="split apartx" id="subPlace" style="display:none">
+      <div class="card">
+        <h3>Add a seating rule</h3>
+        <p class="muted" style="font-size:12.5px;margin:0 0 10px">Use this for students who need to sit in a certain part of the room, or who shouldn't sit somewhere (for example, no lab station).</p>
+        <div class="row" style="align-items:center">
+          <b style="font-size:13px">These students</b>
+          <select id="placeMode" aria-label="Must or can't"><option value="must">must sit</option><option value="never">can't sit</option></select>
+          <select id="placeArea" aria-label="Where"></select>
+        </div>
+        <label class="fld" style="margin:0 0 10px">Note (optional) <input type="text" id="placeNote" placeholder="e.g. vision, 504 plan, safety"></label>
+        <div class="row" style="margin-top:4px">
+          <b style="font-size:13px">Students</b>
+          <input type="text" id="placeFilter" placeholder="Filter names…" style="flex:1;min-width:160px">
+          <span class="muted" id="placeSelCount" style="font-size:12.5px"></span>
+          <button class="small" id="placeClearSel">Clear</button>
+        </div>
+        <div class="checklist" id="placeChecklist"></div>
+        <div class="row" style="margin-top:10px;margin-bottom:0">
+          <button class="primary" id="addPlaceBtn">Add rule</button>
+        </div>
+      </div>
+      <div>
+        <h3 style="margin:4px 0 10px;font-size:15px">Seating rules <span class="muted" id="placeCount"></span></h3>
+        <div id="placeList" class="grp-grid"></div>
+        <p class="muted" style="font-size:12.5px;margin:12px 0 0" id="placeHelp"></p>
+      </div>
+    </div>
+    <div class="split apartx" id="subApart">
       <div class="card">
         <h3>Add a keep-apart group</h3>
         <div class="row">
@@ -586,7 +627,7 @@ html[data-theme="dark"] .site-nav{--sn-bg:#18202A;--sn-ink:#E5EAF0;--sn-muted:#9
             <label class="fld">When there are more seats than students, fill
               <select id="fillOrder"><option value="desks">the middle of the room first (rows, tables, U-shape)</option><option value="lab">wall stations first</option><option value="any">any seat (no preference)</option></select></label>
             <div class="row"><label><input type="checkbox" id="fillFront"> Fill seats closest to the front first</label></div>
-            <div class="row"><label title="How many rows (or rows of tables) count as the front, for students marked 'Front'">Front rows for "Front" students <input type="number" id="frontRows" min="1" max="5" style="width:60px"></label></div>
+            <div class="row"><label title="How many rows (or rows of tables) count as the front, for students marked 'Front' and for 'front row' seating rules">Rows that count as the front row(s) <input type="number" id="frontRows" min="1" max="5" style="width:60px"></label></div>
           </div>
         </details>
       </aside>
@@ -653,7 +694,7 @@ let selected=null; // {type:'seat',id} | {type:'stu',id}
 
 function uid(){return Math.random().toString(36).slice(2,10)}
 function newClass(name){
-  return {id:uid(),name,students:[],apart:[],charts:[],current:{},locks:{},
+  return {id:uid(),name,students:[],apart:[],place:[],charts:[],current:{},locks:{},
     layout:{type:null,rowDefs:[...Array(6)].map(()=>({blocks:[6],align:'center',curve:false})),seatWord:'Desk',
       feat:{rows:true,tables:false,ushape:false,walls:false,desk1:true,desk2:false},
       tables:{count:6,seats:4,perRow:3,shape:'rect',word:'Table'},ushape:{left:5,back:8,right:5},
@@ -675,7 +716,7 @@ function normalizeDb(){
       if(st.name!==undefined){if(st.first===undefined)st.first=st.name;delete st.name;stripped=true}
       if(st.last!==undefined){delete st.last;stripped=true}
       const f=firstNameOf(st.first);if(f!==st.first){st.first=f||st.first||'?';stripped=true}});
-    (c.apart||[]).forEach((g,i)=>{if(!g.name)g.name=`Group ${i+1}`});
+    (c.apart||[]).forEach((g,i)=>{if(!g.name)g.name=`Group ${i+1}`});if(!c.place)c.place=[];
     if(L.showLabels===undefined)L.showLabels=true;if(!L.numOrder)L.numOrder='chairs';
     if(!L.lab)L.lab={left:3,back:3,right:3,spots:4};if(!L.lab.names)L.lab.names=[];
     if(!L.fillOrder)L.fillOrder='desks';
@@ -787,17 +828,29 @@ function rowInfo(L){
   return {rows,center:maxW/2};
 }
 function sideOf(d,tol){return Math.abs(d)<tol?0:Math.sign(d)}
+// ---- "Where students sit" rules: a student must (or can't) sit in an area of the room ----
+const AREAS=['front','near','back','lab'];
+function areaLabel(a,L){L=L||C().layout;const w=((labCfg(L).word)||'lab').toLowerCase();
+  return {front:`in the front row${(L.frontRows||1)>1?'s':''}`,near:'close to the front (front half of the room)',back:'in the back half of the room',lab:`at a ${w} station`}[a]||a}
+function inArea(G,a){return a==='front'?!!G.front:a==='near'?G.frac<0.5:a==='back'?G.frac>=0.5:a==='lab'?G.type==='wall':false}
+// every rule that applies to one student, including the roster's "Front" checkbox
+function rulesFor(c,sid){const out=(c.place||[]).filter(r=>r.ids.includes(sid)).map(r=>({mode:r.mode,area:r.area}));
+  const s=c.students.find(x=>x.id===sid);if(s&&s.front)out.push({mode:'must',area:'front'});return out}
+function ruleBroken(r,G){const has=inArea(G,r.area);return r.mode==='must'?!has:has}
+function ruleText(r,L){return `${r.mode==='must'?'must sit':"can't sit"} ${areaLabel(r.area,L)}`}
 function seatGeo(id,RI){const L=C().layout,P=parseSeat(id);
-  if(P.type==='wall'){const W=stationWall(L,P.st);const side=W.wall==='left'?-1:W.wall==='right'?1:Math.sign(W.pos-(W.len-1)/2);return {...P,side,front:false,depth:0}}
-  if(P.type==='table'){const T=L.tables,col=P.t%T.perRow,tr=Math.floor(P.t/T.perRow),cols=Math.min(T.perRow,T.count);
-    return {...P,side:sideOf(col-(cols-1)/2,0.1),front:tr<L.frontRows,depth:tr}}
-  if(P.type==='u'){const U=L.ushape;let side,front=false;
-    if(P.k<U.left){side=-1;front=P.k<L.frontRows}
+  // frac: how far back the seat is, from 0 (front) to 1 (back); used for "front half" / "back half" seating rules
+  if(P.type==='wall'){const W=stationWall(L,P.st);const side=W.wall==='left'?-1:W.wall==='right'?1:Math.sign(W.pos-(W.len-1)/2);
+    return {...P,side,front:false,depth:0,frac:W.wall==='back'?1:(W.pos+0.5)/W.len}}
+  if(P.type==='table'){const T=L.tables,col=P.t%T.perRow,tr=Math.floor(P.t/T.perRow),cols=Math.min(T.perRow,T.count),trs=Math.max(1,Math.ceil(T.count/T.perRow));
+    return {...P,side:sideOf(col-(cols-1)/2,0.1),front:tr<L.frontRows,depth:tr,frac:(tr+0.5)/trs}}
+  if(P.type==='u'){const U=L.ushape;let side,front=false,frac=1;
+    if(P.k<U.left){side=-1;front=P.k<L.frontRows;frac=(P.k+0.5)/(U.left+1)}
     else if(P.k<U.left+U.back){side=sideOf(P.k-U.left-(U.back-1)/2,0.1)}
-    else{side=1;front=(U.left+U.back+U.right-1-P.k)<L.frontRows}
-    return {...P,side,front,depth:0}}
+    else{side=1;const j=U.left+U.back+U.right-1-P.k;front=j<L.frontRows;frac=(j+0.5)/(U.right+1)}
+    return {...P,side,front,depth:0,frac}}
   RI=RI||rowInfo(L);const row=RI.rows[P.r];const x=row?row.xs[P.c]:0;
-  return {...P,x,block:row?row.blk[P.c]:0,side:sideOf(x-RI.center,0.3),front:P.r<L.frontRows,depth:P.r};
+  return {...P,x,block:row?row.blk[P.c]:0,side:sideOf(x-RI.center,0.3),front:P.r<L.frontRows,depth:P.r,frac:(P.r+0.5)/Math.max(1,L.rowDefs.length)};
 }
 // "next to each other" in the plain sense (used for recent-neighbor tracking)
 function isNeighbor(a,b){const A=seatGeo(a),B=seatGeo(b);return geoNeighbor(A,B)}
@@ -866,7 +919,7 @@ function generate(){
   const nbrSide=[];
   for(let i=0;i<seatIds.length;i++)for(let j=i+1;j<seatIds.length;j++)
     if(geoNeighbor(geo[i],geo[j])) nbrSide.push([i,j]);
-  const front=new Set(c.students.filter(s=>s.front).map(s=>s.id));
+  const placeOf={};c.students.forEach(s=>{const r=rulesFor(c,s.id);if(r.length)placeOf[s.id]=r}); // "where students sit" rules (incl. Front)
   const lastSeats=st.last?st.last.seats:{};
   const lastSeatOf={};Object.entries(lastSeats).forEach(([k,v])=>lastSeatOf[v]=k);
   // per (student,seat) penalty cache
@@ -877,7 +930,7 @@ function generate(){
     if(last===id) p+=40;
     else if(LP&&LP.group&&LP.group===G.group) p+=25; // same table / station as last time
     else if(LP&&LP.type==='row'&&G.type==='row'&&LP.r===G.r) p+=3; // same row, mild
-    if(front.has(sid)&&!G.front) p+=500;
+    if(placeOf[sid])for(const r of placeOf[sid])if(ruleBroken(r,G))p+=600;
     // which seats stay empty when there are more seats than students
     const depthMax=Math.max(numRows(L),Math.ceil(L.tables.count/L.tables.perRow),1);const big=depthMax*6+15;
     if(G.type==='wall'){if(L.fillOrder==='desks')p+=big;else if(L.fillOrder==='any'&&L.fillFront!==false)p+=Math.round((depthMax-1)*3)}
@@ -943,7 +996,7 @@ function makeSeat(id,mode,opts,ctx){
       const n=(st.seatCount[sid]||{})[id]||0;
       d.innerHTML+=`<button class="lock ${c.locks[id]?'on':''}" title="Keep this student here when generating">🔒</button><span class="nm">${esc(nameOf(sid))}</span>`+(n?`<span class="tag">sat here ${n}×</span>`:'');
       if(ctx.conflicts.has(id)) d.classList.add('conflict');
-      else if(stu(sid).front&&!P.front) d.classList.add('front-miss');
+      else if(rulesFor(c,sid).some(r=>ruleBroken(r,P))){d.classList.add('front-miss');d.title='Not where their seating rule says: '+rulesFor(c,sid).filter(r=>ruleBroken(r,P)).map(r=>ruleText(r,L)).join('; ')}
       else if(n) d.classList.add('repeat');
       d.draggable=true;
       d.ondragstart=e=>e.dataTransfer.setData('text/plain','seat:'+id);
@@ -1164,6 +1217,9 @@ function renderChart(){
   const seatsN=activeSeats(c.layout).length;
   if(c.students.length>seatsN) iss.push(`<b>${c.students.length}</b> students but only <b>${seatsN}</b> seats.`);
   if(conf.pairs.length) iss.push(`<span style="color:var(--bad)">Keep-apart conflict: ${conf.pairs.map(x=>`${esc(nameOf(x.a))} &amp; ${esc(nameOf(x.b))} (${x.why})`).join('; ')}</span>`+(conf.pairs.length?' <span class="muted">Try generating again. If it keeps happening, the rules may be too strict for this room.</span>':''));
+  {const RIx=rowInfo(c.layout),miss=[];for(const [k,v] of Object.entries(c.current)){if(!stu(v))continue;const G=seatGeo(k,RIx);
+      rulesFor(c,v).filter(r=>ruleBroken(r,G)).forEach(r=>miss.push(`${esc(nameOf(v))} (${esc(ruleText(r,c.layout))})`))}
+    if(miss.length)iss.push(`<span style="color:#5925dc">Seating rule not met: ${miss.join('; ')}.</span> <span class="muted">Try generating again, or move these students by hand. If it keeps happening, there may not be enough seats in that area.</span>`)}
   let rep=0,same=0;const lastOf={};if(st.last)Object.entries(st.last.seats).forEach(([k,v])=>lastOf[v]=k);
   for(const [k,v] of Object.entries(c.current)){if((st.seatCount[v]||{})[k])rep++;if(lastOf[v]===k)same++}
   if(Object.keys(c.current).length&&c.charts.length) iss.push(`${rep} student(s) are in a seat they've used before; ${same} are in the same seat as the last saved chart.`);
@@ -1193,6 +1249,7 @@ function dupNames(c){const cnt={};c.students.forEach(s=>{const k=nameKey(s);cnt[
 function removeStudent(c,s){
   c.students=c.students.filter(x=>x.id!==s.id);
   c.apart.forEach(g=>g.ids=g.ids.filter(x=>x!==s.id));c.apart=c.apart.filter(g=>g.ids.length>1);
+  (c.place||[]).forEach(r=>r.ids=r.ids.filter(x=>x!==s.id));c.place=(c.place||[]).filter(r=>r.ids.length);
   c.charts.forEach(ch=>{for(const k in ch.seats)if(ch.seats[k]===s.id)delete ch.seats[k]});
   for(const k in c.current)if(c.current[k]===s.id)delete c.current[k];
 }
@@ -1423,7 +1480,52 @@ function renderApart(){
     d.querySelector('button.danger').onclick=()=>{if(!confirm(`Remove "${g.name}"?`))return;c.apart=c.apart.filter(x=>x!==g);save();renderApart()};
     list.appendChild(d)});
   if(!c.apart.length)list.innerHTML='<span class="muted">None yet. Add a group using the form on the left.</span>';
+  renderPlace();
 }
+// ---- Seating Rules: sub-tabs ----
+function showSub(s){db.ui.rulesSub=s;document.querySelectorAll('.subtab').forEach(b=>{const on=b.dataset.sub===s;b.classList.toggle('active',on);b.setAttribute('aria-selected',on)});
+  $('subApart').style.display=s==='apart'?'':'none';$('subPlace').style.display=s==='place'?'':'none'}
+document.querySelectorAll('.subtab').forEach(b=>b.onclick=()=>{showSub(b.dataset.sub);save()});
+// ---- Seating Rules: where students sit ----
+function areaOptions(sel,L){return AREAS.map(a=>`<option value="${a}" ${a===sel?'selected':''}>${esc(areaLabel(a,L))}</option>`).join('')}
+function renderPlace(){
+  const c=C(),L=c.layout,f=$('placeFilter').value.toLowerCase();
+  $('subApartN').textContent=c.apart.length?`(${c.apart.length})`:'';
+  const nFront=c.students.filter(s=>s.front).length;$('subPlaceN').textContent=(c.place.length+nFront)?`(${c.place.length+(nFront?1:0)})`:'';
+  showSub(db.ui.rulesSub||'apart');
+  const keep=$('placeArea').value||'lab';$('placeArea').innerHTML=areaOptions(keep,L);
+  const cl=$('placeChecklist');const checked=new Set([...cl.querySelectorAll('input:checked')].map(i=>i.value));cl.innerHTML='';
+  c.students.filter(s=>fmtName(s).toLowerCase().includes(f)).forEach(s=>{const l=document.createElement('label');l.innerHTML=`<input type="checkbox" value="${s.id}" ${checked.has(s.id)?'checked':''}> ${esc(fmtName(s))}`;cl.appendChild(l)});
+  if(!c.students.length)cl.innerHTML='<span class="muted">Add students first.</span>';
+  const upd=()=>{const n=cl.querySelectorAll('input:checked').length;$('placeSelCount').textContent=n?`${n} selected`:''};
+  cl.querySelectorAll('input').forEach(i=>i.onchange=upd);upd();
+  const list=$('placeList');list.innerHTML='';$('placeCount').textContent=`(${c.place.length+(nFront?1:0)})`;
+  // the roster's "Front" checkbox shows here as a rule too
+  if(nFront){const d=document.createElement('div');d.className='tile must';
+    d.innerHTML=`<div style="font-weight:700;margin-bottom:4px">Front (from the roster)</div>
+      <div>${c.students.filter(s=>s.front).map(s=>`<span class="pill ok">${esc(fmtName(s))}</span>`).join(' ')}</div>
+      <div class="placeline">must sit ${esc(areaLabel('front',L))}</div>
+      <p class="muted" style="font-size:12px;margin:0">Change these with the <b>Front</b> checkboxes in Roster &amp; Import.</p>`;list.appendChild(d)}
+  c.place.forEach(r=>{const d=document.createElement('div');d.className='tile '+r.mode;
+    d.innerHTML=`<div style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><div style="flex:1">${r.ids.map(i=>`<span class="pill ${r.mode==='must'?'ok':'bad'}">${esc(nameOf(i))}</span>`).join(' ')}</div><button class="small danger">Remove</button></div>
+      <div class="placeline"><select class="pm" aria-label="Must or can't"><option value="must">must sit</option><option value="never">can't sit</option></select><select class="pa" aria-label="Where">${areaOptions(r.area,L)}</select></div>
+      ${r.area==='lab'&&!(L.feat.walls&&stationCount(L))?'<p style="color:var(--bad);font-size:12px;margin:0 0 4px">This room has no wall stations (see Room Settings).</p>':''}
+      <input type="text" class="nt" value="${esc(r.note||'')}" placeholder="Note" style="width:100%;font-size:12.5px;padding:3px 6px">`;
+    d.querySelector('.pm').value=r.mode;
+    d.querySelector('.pm').onchange=e=>{r.mode=e.target.value;save();renderPlace()};
+    d.querySelector('.pa').onchange=e=>{r.area=e.target.value;save();renderPlace()};
+    d.querySelector('.nt').onchange=e=>{r.note=e.target.value.trim();save()};
+    d.querySelector('button.danger').onclick=()=>{if(!confirm('Remove this seating rule?'))return;c.place=c.place.filter(x=>x!==r);save();renderPlace()};
+    list.appendChild(d)});
+  if(!c.place.length&&!nFront)list.innerHTML='<span class="muted">None yet. Add a rule using the form on the left.</span>';
+  $('placeHelp').innerHTML=`"Front row${(L.frontRows||1)>1?'s':''}" means the first ${L.frontRows||1} row${(L.frontRows||1)>1?'s':''} of seats or tables (change this in Room Settings → Filling seats). "Front half" and "back half" split the room front to back. When you generate a chart, these rules are followed whenever there are enough seats in that area.`;
+}
+$('placeFilter').oninput=renderPlace;
+$('placeClearSel').onclick=()=>{$('placeChecklist').querySelectorAll('input').forEach(i=>i.checked=false);$('placeSelCount').textContent=''};
+$('addPlaceBtn').onclick=()=>{const ids=[...$('placeChecklist').querySelectorAll('input:checked')].map(i=>i.value);
+  if(!ids.length)return alert('Check at least 1 student.');
+  C().place.push({id:uid(),ids,mode:$('placeMode').value,area:$('placeArea').value,note:$('placeNote').value.trim()});
+  $('placeNote').value='';$('placeChecklist').querySelectorAll('input').forEach(i=>i.checked=false);save();renderPlace();setStatus('Seating rule added')};
 $('apartClearSel').onclick=()=>{$('apartChecklist').querySelectorAll('input').forEach(i=>i.checked=false);$('apartSelCount').textContent=''};
 $('apartFilter').oninput=renderApart;
 $('addApartBtn').onclick=()=>{const ids=[...$('apartChecklist').querySelectorAll('input:checked')].map(i=>i.value);
